@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>DIPTYCH — A Record Label in Two Panels</title>
+<meta name="description" content="DIPTYCH Records. Four LPs, two EPs, five acts. Two panels, one catalogue.">
+<script>
+/* Gate motion before first paint: .motion only if reduced-motion is NOT set. */
+(function(){
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add(rm ? 'rm' : 'motion');
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g0:#0A0C0E; --g1:#101317;
+  --ink:#EDE7DC; --ink2:#9EA5A8; --mut:#6C7378;
+  --amber:#E8913C; --teal:#2E6B72;
+  --hair:rgba(237,231,220,.13);
+  --syne:'Syne',sans-serif; --sora:'Sora',sans-serif;
+  --ease:cubic-bezier(.22,.68,.24,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-padding-top:74px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+html,body{overflow-x:clip}
+body{
+  background:var(--g0);color:var(--ink);
+  font:400 15px/1.65 var(--sora);
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(232,145,60,.28);color:var(--ink)}
+:focus-visible{outline:1px solid var(--amber);outline-offset:3px}
+img{display:block}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1240px,92vw);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* film grain */
+.grain{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.045;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- kick labels ---------- */
+.kick{display:flex;align-items:center;gap:14px;font:600 10.5px/1 var(--sora);
+  letter-spacing:.15em;color:var(--ink2);text-transform:uppercase}
+.kick::after{content:"";flex:1;height:1px;background:var(--hair)}
+.kdot{width:6px;height:6px;border-radius:50%;flex:none}
+.kdot.a{background:var(--amber)} .kdot.t{background:var(--teal)}
+.kick-aside{color:var(--mut);letter-spacing:.14em;font-weight:500;flex:none}
+.sec-idx{position:absolute;z-index:0;pointer-events:none;user-select:none;
+  font:800 clamp(120px,20vw,250px)/1 var(--syne);color:transparent;
+  -webkit-text-stroke:1px rgba(237,231,220,.08)}
+
+/* ---------- nav ---------- */
+#nav{position:fixed;top:0;left:0;right:0;height:58px;z-index:100;
+  display:flex;align-items:center;gap:clamp(18px,3vw,40px);
+  padding-inline:clamp(16px,3vw,32px);
+  background:rgba(10,12,14,.72);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
+  border-bottom:1px solid var(--hair);transition:background .4s}
+#nav.scrolled{background:rgba(10,12,14,.9)}
+.brand{font:700 15px/1 var(--syne);letter-spacing:.04em}
+.bdot{color:var(--amber)}
+.links{display:flex;gap:clamp(16px,2.4vw,30px);margin-left:auto}
+.links a{font:500 10.5px/1 var(--sora);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink2);transition:color .25s}
+.links a:hover{color:var(--amber)}
+.pill{display:inline-flex;align-items:center;gap:9px;flex:none;
+  border:1px solid var(--hair);border-radius:999px;padding:9px 17px;
+  font:600 10.5px/1 var(--sora);letter-spacing:.14em;color:var(--ink);
+  transition:border-color .3s,color .3s}
+.pill:hover{border-color:var(--amber);color:var(--amber)}
+.pd{width:5px;height:5px;border-radius:50%;background:var(--amber);flex:none}
+html.motion .pd{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- portal hero ---------- */
+.portal{height:250vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+  isolation:isolate;background:var(--g0)}
+.hero-media{position:absolute;inset:0;z-index:1;will-change:transform;transform:scale(1)}
+.hero-media img{width:100%;height:100%;object-fit:cover;
+  filter:saturate(.82) contrast(1.06) brightness(.92)}
+.wash{position:absolute;inset:0;z-index:2;mix-blend-mode:overlay;opacity:.34;
+  background:linear-gradient(118deg,var(--amber),var(--teal))}
+.veil{position:absolute;inset:0;z-index:3;
+  background:radial-gradient(120% 92% at 50% 44%,transparent 40%,rgba(10,12,14,.74) 100%)}
+
+/* doors */
+.panel{position:absolute;top:0;bottom:0;width:50.6%;z-index:5;background:var(--g1);
+  will-change:transform}
+.panel-l{left:0;transform:translateX(-103%)}
+.panel-r{right:0;transform:translateX(103%)}
+.panel-l::after,.panel-r::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--hair)}
+.panel-l::after{right:0}.panel-r::after{left:0}
+html.motion .panel-l,html.motion .panel-r{transform:none}
+.door-letter{position:absolute;top:50%;transform:translateY(-50%);
+  font:800 min(40vh,32vw)/1 var(--syne);color:transparent;
+  -webkit-text-stroke:1px rgba(237,231,220,.10)}
+.panel-l .door-letter{right:10%}
+.panel-r .door-letter{left:10%}
+.door-tag{position:absolute;top:50%;transform:translateY(-50%) rotate(180deg);
+  writing-mode:vertical-rl;font:500 10.5px/1 var(--sora);
+  letter-spacing:.3em;text-transform:uppercase;color:var(--mut)}
+.panel-l .door-tag{right:24px}
+.panel-r .door-tag{left:24px;transform:translateY(-50%)}
+
+/* seam dots — the only glow on the page */
+.pdot{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;z-index:6;
+  will-change:transform;
+  transform:translate(calc(-50% - 42vw),calc(-50% - 40vh))}
+.pdot-a{background:var(--amber);box-shadow:0 0 14px 2px rgba(232,145,60,.75);
+  transform:translate(calc(-50% - 42vw),calc(-50% - 40vh))}
+.pdot-b{background:var(--teal);box-shadow:0 0 14px 2px rgba(46,107,114,.9);
+  transform:translate(calc(-50% + 42vw),calc(-50% + 40vh))}
+html.motion .pdot-a,html.motion .pdot-b{transform:translate(-50%,-50%)}
+
+/* the wordmark */
+.wm{position:absolute;left:50%;top:50%;z-index:7;white-space:nowrap;
+  font:800 clamp(72px,12.5vw,205px)/1 var(--syne);color:var(--ink);
+  letter-spacing:-.03em;transform:translate(-50%,-50%) scale(1.46);
+  will-change:transform}
+.wm span{display:inline-block;will-change:transform}
+.wm-a{transform:translateX(-46%)}
+.wm-b{transform:translateX(46%)}
+html.motion .wm{letter-spacing:.085em;transform:translate(-50%,-50%)}
+html.motion .wm-a,html.motion .wm-b{transform:translateX(0)}
+.wm-cap{position:absolute;left:50%;bottom:10.5%;transform:translateX(-50%);z-index:7;
+  display:flex;align-items:center;gap:12px;white-space:nowrap;
+  font:500 10.5px/1 var(--sora);letter-spacing:.24em;text-transform:uppercase;color:var(--ink2)}
+.wm-cap .kdot{width:5px;height:5px}
+html.motion .wm-cap{opacity:0}
+
+/* corner metadata */
+.corner{position:absolute;z-index:8;display:flex;align-items:center;gap:10px;
+  font:500 10.5px/1.5 var(--sora);letter-spacing:.15em;text-transform:uppercase;color:var(--mut)}
+.corner .kdot{width:5px;height:5px}
+.tl{top:78px;left:clamp(16px,3vw,32px)}
+.tr{top:78px;right:clamp(16px,3vw,32px)}
+.bl{bottom:22px;left:clamp(16px,3vw,32px)}
+.br{bottom:22px;right:clamp(16px,3vw,32px)}
+html.motion .hintdot{animation:pulse 2s ease-in-out infinite}
+
+/* ---------- statement fold ---------- */
+.statement{min-height:100vh;position:relative;display:grid;align-content:center;
+  padding-block:clamp(96px,14vh,160px);overflow:hidden}
+.statement .idx{top:6%;left:-1vw}
+.stmt-in{position:relative;z-index:1;margin-left:clamp(0px,6vw,90px)}
+.statement blockquote{font:700 clamp(24px,3.6vw,52px)/1.14 var(--syne);
+  letter-spacing:-.02em;max-width:24ch;margin-top:34px}
+.hl{color:var(--amber)}
+.facts{display:flex;flex-wrap:wrap;gap:14px 34px;margin-top:44px;
+  font:500 10.5px/1 var(--sora);letter-spacing:.15em;color:var(--mut);text-transform:uppercase}
+.facts span{display:flex;align-items:center;gap:10px}
+.fdot{width:5px;height:5px;border-radius:50%;flex:none}
+.fdot.fa{background:var(--amber)} .fdot.ft{background:var(--teal)} .fdot.fi{background:var(--ink2)}
+.orbit{position:absolute;top:13%;right:-14vw;width:clamp(220px,34vw,430px);
+  aspect-ratio:1;border-radius:50%;overflow:hidden;opacity:.5;z-index:0;will-change:transform}
+.orbit img{width:100%;height:100%;object-fit:cover;filter:saturate(.65) contrast(1.06) brightness(.85)}
+.orbit::after{content:"";position:absolute;inset:0;border-radius:50%;mix-blend-mode:overlay;
+  background:linear-gradient(135deg,rgba(232,145,60,.4),rgba(46,107,114,.4))}
+.orbit-ring{position:absolute;top:calc(13% - 16px);right:calc(-14vw - 16px);
+  width:calc(clamp(220px,34vw,430px) + 32px);aspect-ratio:1;border-radius:50%;
+  border:1px solid var(--hair);z-index:0;pointer-events:none}
+
+/* ---------- releases + deck ---------- */
+.releases{position:relative;background:var(--g1);border-top:1px solid var(--hair);
+  padding-block:clamp(96px,14vh,170px)}
+.releases .sec-idx{top:-30px;right:2vw}
+.rel-grid{display:grid;grid-template-columns:minmax(320px,5fr) minmax(360px,7fr);
+  gap:clamp(40px,6vw,90px);align-items:center;position:relative;z-index:1}
+.releases h2{font:700 clamp(30px,4.6vw,64px)/1.05 var(--syne);letter-spacing:-.025em;margin:30px 0 22px}
+.lede{color:var(--ink2);max-width:46ch;font-size:15px}
+.btn-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:11px;padding:15px 24px;
+  border:1px solid var(--hair);font:600 10.5px/1 var(--sora);
+  letter-spacing:.15em;text-transform:uppercase;color:var(--ink);
+  transition:border-color .3s,color .3s}
+.btn:hover{border-color:var(--amber);color:var(--amber)}
+.btn--amber{border-color:rgba(232,145,60,.55);color:var(--amber)}
+.btn--amber:hover{border-color:var(--amber);color:var(--ink)}
+.b-dot{width:5px;height:5px;border-radius:50%;flex:none;background:var(--teal)}
+.btn--amber .b-dot{background:var(--amber)}
+
+.deck-zone{display:flex;flex-direction:column;align-items:center;gap:22px}
+.deck{position:relative;width:min(460px,100%);aspect-ratio:1;
+  cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.deck.grabbing{cursor:grabbing}
+.deck::before{content:"";position:absolute;inset:12px;border:1px solid var(--hair)}
+.deck:focus-visible{outline:1px solid var(--amber);outline-offset:10px}
+.card{position:absolute;inset:0;background:var(--g1);border:1px solid var(--hair);
+  border-radius:3px;overflow:hidden;will-change:transform;
+  box-shadow:0 30px 60px -18px rgba(0,0,0,.78),0 8px 18px rgba(0,0,0,.5);
+  transition:transform .55s var(--ease)}
+.card img{width:100%;height:100%;object-fit:cover;pointer-events:none;
+  filter:saturate(.55) contrast(1.08) brightness(.9)}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color;
+  opacity:.4;background:linear-gradient(135deg,rgba(232,145,60,.55),rgba(46,107,114,.55))}
+.card:nth-child(1){z-index:6}
+.card:nth-child(2){z-index:5;transform:translate(18px,-14px) rotate(2.6deg) scale(.965)}
+.card:nth-child(3){z-index:4;transform:translate(-22px,10px) rotate(-3.2deg) scale(.935)}
+.card:nth-child(4){z-index:3;transform:translate(14px,18px) rotate(1.8deg) scale(.91)}
+.card:nth-child(5){z-index:2;transform:translate(-16px,-20px) rotate(-2.2deg) scale(.885)}
+.card:nth-child(6){z-index:1;transform:translate(20px,6px) rotate(3.4deg) scale(.86)}
+.card-code{position:absolute;top:14px;left:14px;z-index:2;padding:7px 10px;
+  background:rgba(10,12,14,.78);border:1px solid var(--hair);
+  font:600 10.5px/1 var(--sora);letter-spacing:.15em;color:var(--amber)}
+.card-meta{position:absolute;left:0;right:0;bottom:0;z-index:2;
+  padding:14px 16px;background:rgba(10,12,14,.88);border-top:1px solid var(--hair)}
+.card-meta strong{display:block;font:700 15px/1.3 var(--syne);letter-spacing:.01em}
+.card-meta em{display:block;font:400 11px/1.5 var(--sora);font-style:normal;
+  letter-spacing:.08em;color:var(--mut);text-transform:uppercase;margin-top:3px}
+.deck-hud{text-align:center}
+.hint{font:500 10.5px/1 var(--sora);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.hint .hsep{color:var(--amber)}
+.dots{display:flex;justify-content:center;gap:10px;margin-top:16px}
+.dots i{width:6px;height:6px;border-radius:50%;border:1px solid var(--hair);transition:all .35s}
+.dots i.on{background:var(--amber);border-color:var(--amber)}
+.dcap{margin-top:14px;font:500 12px/1.6 var(--sora);letter-spacing:.1em;color:var(--ink2)}
+.dcap .dcl{color:var(--mut);letter-spacing:.18em;font-size:10px;margin-right:10px}
+.dcap .code{color:var(--amber)}
+
+/* ---------- roster ---------- */
+.roster{position:relative;padding-block:clamp(96px,14vh,170px);border-top:1px solid var(--hair)}
+.roster .sec-idx{top:-20px;left:0}
+.roster .kick{margin-bottom:14px}
+.rlist{position:relative;z-index:1;margin-top:40px;border-bottom:1px solid var(--hair)}
+.rrow{display:grid;grid-template-columns:minmax(210px,340px) 1fr auto;
+  align-items:center;gap:20px;padding:26px 0;border-top:1px solid var(--hair);
+  transition:background .3s}
+.rrow:hover{background:rgba(237,231,220,.022)}
+.rlabel{display:flex;align-items:center;gap:12px;
+  font:500 10.5px/1.5 var(--sora);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.rdash{width:16px;height:1px;background:var(--teal);flex:none;transition:width .3s}
+.rrow:hover .rdash{width:30px;background:var(--amber)}
+.rname{font:700 clamp(26px,3.6vw,50px)/1.05 var(--syne);letter-spacing:-.02em;
+  transition:transform .4s var(--ease)}
+.rrow:hover .rname{transform:translateX(12px)}
+.rn-dot{color:var(--amber);opacity:0;transition:opacity .3s}
+.rrow:hover .rn-dot{opacity:1}
+.rcount{font:600 14px/1 var(--syne);letter-spacing:.05em;color:var(--ink2);
+  text-align:right;transition:color .3s;white-space:nowrap}
+.rrow:hover .rcount{color:var(--amber)}
+
+/* ---------- dates ---------- */
+.dates{position:relative;background:var(--g1);border-top:1px solid var(--hair);
+  padding-block:clamp(96px,14vh,170px)}
+.dates .sec-idx{top:-30px;right:2vw}
+.ttable{position:relative;z-index:1;margin-top:44px}
+.tgrid{display:grid;grid-template-columns:112px 1.45fr 1.25fr 130px;gap:18px;align-items:baseline}
+.thead{padding-bottom:14px;border-bottom:1px solid var(--hair);
+  font:600 10.5px/1 var(--sora);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.trow{padding:22px 0;border-top:1px solid var(--hair);transition:background .3s}
+.trow:hover{background:rgba(237,231,220,.022)}
+.d-date{font:700 19px/1.2 var(--syne);letter-spacing:.01em;transition:color .3s}
+.trow:hover .d-date{color:var(--amber)}
+.d-event{font:500 13px/1.5 var(--sora);letter-spacing:.04em}
+.d-venue{font:400 12.5px/1.5 var(--sora);letter-spacing:.06em;color:var(--ink2);text-transform:uppercase}
+.d-entry a{font:600 10.5px/1 var(--sora);letter-spacing:.14em;color:var(--amber);
+  text-underline-offset:5px;transition:opacity .25s}
+.d-entry a:hover{text-decoration:underline;opacity:.8}
+
+/* ---------- close ---------- */
+.close{position:relative;border-top:1px solid var(--hair);padding-top:clamp(96px,14vh,170px)}
+.close h2{font:700 clamp(30px,4.6vw,64px)/1.05 var(--syne);letter-spacing:-.025em;margin:30px 0 18px}
+.fine{color:var(--ink2);max-width:56ch}
+.close-btns{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:46px}
+.strip{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 28px;
+  margin-top:clamp(70px,10vh,120px);padding-block:22px;border-top:1px solid var(--hair);
+  font:500 10.5px/1.6 var(--sora);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.crop{overflow:hidden;margin-top:26px;font-size:clamp(84px,17vw,320px);height:.66em;line-height:.82}
+.giant{font:800 1em/.82 var(--syne);letter-spacing:-.02em;white-space:nowrap;text-align:center;
+  transform:translateY(.16em);color:transparent;-webkit-text-stroke:1.5px rgba(237,231,220,.3)}
+.gdot{color:var(--amber);-webkit-text-stroke:0}
+
+/* ---------- reveals (motion only) ---------- */
+html.motion .rv{opacity:0;transform:translateY(26px);
+  transition:opacity .8s ease,transform .8s var(--ease);transition-delay:var(--d,0ms)}
+html.motion .rv.in{opacity:1;transform:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:1020px){
+  .rel-grid{grid-template-columns:1fr}
+  .deck-zone{margin-top:20px}
+  .orbit{right:-24vw;opacity:.38}
+  .orbit-ring{right:calc(-24vw - 16px)}
+}
+@media (max-width:860px){.sec-idx{display:none}}
+@media (max-width:760px){
+  .links{display:none}
+  .corner.tr,.corner.bl{display:none}
+  .rrow{grid-template-columns:1fr auto}
+  .rlabel{grid-column:1/-1}
+  .thead{display:none}
+  .trow{grid-template-columns:1fr 1fr;gap:8px 18px;padding:20px 0}
+  .d-date{grid-column:1;grid-row:1}
+  .d-entry{grid-column:2;grid-row:1;justify-self:end}
+  .d-event{grid-column:1/-1;grid-row:2}
+  .d-venue{grid-column:1/-1;grid-row:3}
+  .close-btns{flex-direction:column;align-items:stretch}
+  .btn{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .portal{height:140vh}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body id="top">
+<div class="grain" aria-hidden="true"></div>
+
+<header id="nav">
+  <a class="brand" href="#top">DIPTYCH<span class="bdot">.</span></a>
+  <nav class="links" aria-label="Primary">
+    <a href="#catalogue">Catalogue</a>
+    <a href="#roster">Roster</a>
+    <a href="#dates">Dates</a>
+    <a href="#close">Contact</a>
+  </nav>
+  <a class="pill" href="#catalogue"><i class="pd" aria-hidden="true"></i>DPTY-006 · OUT NOW</a>
+</header>
+
+<main>
+<!-- ============ PORTAL HERO ============ -->
+<section class="portal" id="portal" aria-label="Portal">
+  <div class="stage" id="stage">
+    <div class="hero-media" id="media">
+      <img src="https://picsum.photos/seed/diptych-portal-amber-night/1920/1200" alt="A dim room caught between amber light and teal shadow">
+    </div>
+    <div class="wash" id="wash" aria-hidden="true"></div>
+    <div class="veil" aria-hidden="true"></div>
+
+    <div class="panel panel-l" id="pL" aria-hidden="true">
+      <span class="door-letter">A</span>
+      <span class="door-tag">Side A · DPTY · 33⅓ RPM</span>
+    </div>
+    <div class="panel panel-r" id="pR" aria-hidden="true">
+      <span class="door-letter">B</span>
+      <span class="door-tag">Side B · DPTY · 33⅓ RPM</span>
+    </div>
+
+    <span class="pdot pdot-a" id="dotA" aria-hidden="true"></span>
+    <span class="pdot pdot-b" id="dotB" aria-hidden="true"></span>
+
+    <h1 class="wm" id="wm"><span class="wm-a" id="wmA">DIP</span><span class="wm-b" id="wmB">TYCH</span></h1>
+    <p class="wm-cap" id="wmCap">A label in two panels <span class="kdot t" aria-hidden="true"></span> est. 2019</p>
+
+    <p class="corner tl"><span class="kdot a" aria-hidden="true"></span>Diptych Records · est. 2019</p>
+    <p class="corner tr">Berlin · 52.54°N 13.26°E</p>
+    <p class="corner bl"><span class="kdot t" aria-hidden="true"></span>Cat. DPTY-001 → 006</p>
+    <p class="corner br"><span class="kdot a hintdot" aria-hidden="true"></span><span id="hint">Scroll to open</span></p>
+  </div>
+</section>
+
+<!-- ============ 01 STATEMENT ============ -->
+<section class="statement" id="statement" aria-labelledby="stmt-h">
+  <span class="idx sec-idx" aria-hidden="true">01</span>
+  <div class="orbit-ring" aria-hidden="true"></div>
+  <div class="orbit" id="orbit" aria-hidden="true">
+    <img src="https://picsum.photos/seed/diptych-turntable-ritual/900/900" alt="">
+  </div>
+  <div class="wrap stmt-in">
+    <p class="kick rv"><span class="kdot t" aria-hidden="true"></span>01 · Statement</p>
+    <blockquote class="rv" id="stmt-h" style="--d:120ms">A record is a door built in two leaves. We cut the quiet side as carefully as the loud one — and we <span class="hl">open both at once</span>.</blockquote>
+    <p class="facts rv" style="--d:260ms">
+      <span><i class="fdot fa" aria-hidden="true"></i>Est. 2019</span>
+      <span><i class="fdot ft" aria-hidden="true"></i>Six pressings</span>
+      <span><i class="fdot fi" aria-hidden="true"></i>Five acts</span>
+    </p>
+  </div>
+</section>
+
+<!-- ============ 02 CATALOGUE ============ -->
+<section class="releases" id="catalogue" aria-labelledby="rel-h">
+  <span class="idx sec-idx" aria-hidden="true">02</span>
+  <div class="wrap rel-grid">
+    <div>
+      <p class="kick rv"><span class="kdot a" aria-hidden="true"></span>02 · Catalogue</p>
+      <h2 class="rv" id="rel-h" style="--d:100ms">Sleeves you can throw.</h2>
+      <p class="lede rv" style="--d:200ms">Four LPs and two EPs since 2019 — cut loud, pressed slow, numbered by hand. Pull a sleeve off the stack; the next record is always underneath.</p>
+      <div class="btn-row rv" style="--d:300ms">
+        <a class="btn" href="#roster"><i class="b-dot" aria-hidden="true"></i>See who plays on them</a>
+        <a class="btn btn--amber" href="mailto:orders@diptych.records?subject=DPTY-006"><i class="b-dot" aria-hidden="true"></i>Order DPTY-006</a>
+      </div>
+    </div>
+
+    <div class="deck-zone rv" style="--d:200ms">
+      <div class="deck" id="deck" tabindex="0" role="group"
+           aria-roledescription="card deck"
+           aria-label="Catalogue deck. Six sleeves. Drag a sleeve sideways or press left and right arrow keys to throw it off the stack.">
+        <article class="card" data-code="DPTY-006" data-artist="Onda Veil" data-title="Second Pressing">
+          <img src="https://picsum.photos/seed/onda-veil-second-pressing/700/700" alt="Sleeve: Onda Veil — Second Pressing">
+          <span class="card-code">DPTY-006</span>
+          <div class="card-meta"><strong>Onda Veil</strong><em>Second Pressing · LP · 2026 · 8 pieces</em></div>
+        </article>
+        <article class="card" data-code="DPTY-005" data-artist="Mara Voss × Onda Veil" data-title="Half Door">
+          <img src="https://picsum.photos/seed/mara-voss-onda-veil-half-door/700/700" alt="Sleeve: Mara Voss × Onda Veil — Half Door">
+          <span class="card-code">DPTY-005</span>
+          <div class="card-meta"><strong>Mara Voss × Onda Veil</strong><em>Half Door · LP · 2023 · shared pressing</em></div>
+        </article>
+        <article class="card" data-code="DPTY-004" data-artist="Dust Choir" data-title="Bronze Hours">
+          <img src="https://picsum.photos/seed/dust-choir-bronze-hours/700/700" alt="Sleeve: Dust Choir — Bronze Hours">
+          <span class="card-code">DPTY-004</span>
+          <div class="card-meta"><strong>Dust Choir</strong><em>Bronze Hours · EP · 2022 · 5 pieces</em></div>
+        </article>
+        <article class="card" data-code="DPTY-003" data-artist="Iona Reel" data-title="Salt Circles">
+          <img src="https://picsum.photos/seed/iona-reel-salt-circles/700/700" alt="Sleeve: Iona Reel — Salt Circles">
+          <span class="card-code">DPTY-003</span>
+          <div class="card-meta"><strong>Iona Reel</strong><em>Salt Circles · LP · 2021 · 9 pieces</em></div>
+        </article>
+        <article class="card" data-code="DPTY-002" data-artist="Kessler Tapes" data-title="Field / Reverse">
+          <img src="https://picsum.photos/seed/kessler-tapes-field-reverse/700/700" alt="Sleeve: Kessler Tapes — Field / Reverse">
+          <span class="card-code">DPTY-002</span>
+          <div class="card-meta"><strong>Kessler Tapes</strong><em>Field / Reverse · EP · 2020 · 4 pieces</em></div>
+        </article>
+        <article class="card" data-code="DPTY-001" data-artist="Mara Voss" data-title="Low Light Liturgy">
+          <img src="https://picsum.photos/seed/mara-voss-low-light-liturgy/700/700" alt="Sleeve: Mara Voss — Low Light Liturgy">
+          <span class="card-code">DPTY-001</span>
+          <div class="card-meta"><strong>Mara Voss</strong><em>Low Light Liturgy · LP · 2019 · 7 pieces</em></div>
+        </article>
+      </div>
+      <div class="deck-hud">
+        <p class="hint">Drag a sleeve off the stack <span class="hsep">·</span> or use ← →</p>
+        <div class="dots" id="deckDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="dcap"><span class="dcl">On top</span><span id="deckCaption"></span></p>
+      </div>
+      <p class="sr" id="deckLive" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 ROSTER ============ -->
+<section class="roster" id="roster" aria-labelledby="ros-h">
+  <span class="idx sec-idx" aria-hidden="true">03</span>
+  <div class="wrap">
+    <p class="kick rv" id="ros-h"><span class="kdot t" aria-hidden="true"></span>03 · Roster <span class="kick-aside">Five acts · one desk</span></p>
+    <div class="rlist">
+      <article class="rrow rv">
+        <span class="rlabel"><i class="rdash" aria-hidden="true"></i>Voice &amp; tape · Dublin → Berlin</span>
+        <h3 class="rname">Mara Voss<span class="rn-dot">.</span></h3>
+        <span class="rcount">2 pressings</span>
+      </article>
+      <article class="rrow rv" style="--d:70ms">
+        <span class="rlabel"><i class="rdash" aria-hidden="true"></i>Loop electronics · Leipzig</span>
+        <h3 class="rname">Kessler Tapes<span class="rn-dot">.</span></h3>
+        <span class="rcount">1 pressing</span>
+      </article>
+      <article class="rrow rv" style="--d:140ms">
+        <span class="rlabel"><i class="rdash" aria-hidden="true"></i>Modular &amp; field recordings · Glasgow</span>
+        <h3 class="rname">Iona Reel<span class="rn-dot">.</span></h3>
+        <span class="rcount">1 pressing</span>
+      </article>
+      <article class="rrow rv" style="--d:210ms">
+        <span class="rlabel"><i class="rdash" aria-hidden="true"></i>Brass, static, four hands · Rotterdam</span>
+        <h3 class="rname">Dust Choir<span class="rn-dot">.</span></h3>
+        <span class="rcount">1 pressing</span>
+      </article>
+      <article class="rrow rv" style="--d:280ms">
+        <span class="rlabel"><i class="rdash" aria-hidden="true"></i>Two guitars, one room · Lisboa</span>
+        <h3 class="rname">Onda Veil<span class="rn-dot">.</span></h3>
+        <span class="rcount">2 pressings</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 DATES ============ -->
+<section class="dates" id="dates" aria-labelledby="dat-h">
+  <span class="idx sec-idx" aria-hidden="true">04</span>
+  <div class="wrap">
+    <p class="kick rv" id="dat-h"><span class="kdot a" aria-hidden="true"></span>04 · Dates <span class="kick-aside">All 2026 · our own rooms, no charts quoted</span></p>
+    <div class="ttable">
+      <div class="tgrid thead" aria-hidden="true"><span>Date</span><span>Night</span><span>Room</span><span>Entry</span></div>
+      <div class="trow tgrid rv" role="row">
+        <span class="d-date">Mar 14</span>
+        <span class="d-event">DPTY-006 Launch Night</span>
+        <span class="d-venue">Ohm · Berlin</span>
+        <span class="d-entry"><a href="mailto:tickets@diptych.records?subject=Mar+14">Tickets ↗</a></span>
+      </div>
+      <div class="trow tgrid rv" style="--d:60ms" role="row">
+        <span class="d-date">Mar 28</span>
+        <span class="d-event">Mara Voss — Low Light Liturgy, live</span>
+        <span class="d-venue">De Zuil · Rotterdam</span>
+        <span class="d-entry"><a href="mailto:tickets@diptych.records?subject=Mar+28">Tickets ↗</a></span>
+      </div>
+      <div class="trow tgrid rv" style="--d:120ms" role="row">
+        <span class="d-date">Apr 11</span>
+        <span class="d-event">Iona Reel — Salt Circles, live</span>
+        <span class="d-venue">Village Underground · London</span>
+        <span class="d-entry"><a href="mailto:tickets@diptych.records?subject=Apr+11">Tickets ↗</a></span>
+      </div>
+      <div class="trow tgrid rv" style="--d:180ms" role="row">
+        <span class="d-date">Apr 25</span>
+        <span class="d-event">Kessler Tapes — Tape Loop Session</span>
+        <span class="d-venue">Alice · Copenhagen</span>
+        <span class="d-entry"><a href="mailto:tickets@diptych.records?subject=Apr+25">RSVP ↗</a></span>
+      </div>
+      <div class="trow tgrid rv" style="--d:240ms" role="row">
+        <span class="d-date">May 09</span>
+        <span class="d-event">Dust Choir — Bronze Hours, live</span>
+        <span class="d-venue">Pogłos · Warszawa</span>
+        <span class="d-entry"><a href="mailto:tickets@diptych.records?subject=May+09">Tickets ↗</a></span>
+      </div>
+      <div class="trow tgrid rv" style="--d:300ms" role="row">
+        <span class="d-date">May 30</span>
+        <span class="d-event">Diptych Day — full catalogue, one room</span>
+        <span class="d-venue">Label HQ · Berlin</span>
+        <span class="d-entry"><a href="mailto:tickets@diptych.records?subject=May+30">Free — RSVP ↗</a></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 CLOSE ============ -->
+<section class="close" id="close" aria-labelledby="cls-h">
+  <div class="wrap">
+    <p class="kick rv"><span class="kdot t" aria-hidden="true"></span>05 · Contact</p>
+    <h2 class="rv" id="cls-h" style="--d:100ms">Send us the other side.</h2>
+    <p class="fine rv" style="--d:200ms">Demos, dates and correspondence — post@diptych.records. We answer within the week, usually with tape hiss.</p>
+    <div class="close-btns rv" style="--d:300ms">
+      <a class="btn btn--amber" href="mailto:post@diptych.records?subject=Demo"><i class="b-dot" aria-hidden="true"></i>Send a demo</a>
+      <a class="btn" href="#top">Back to the top ↑</a>
+    </div>
+  </div>
+  <div class="wrap strip rv">
+    <span>© 2026 Diptych Records</span>
+    <span>DPTY-001 → 006</span>
+    <span>Set in Syne &amp; Sora</span>
+  </div>
+  <div class="crop" aria-hidden="true"><div class="giant">DIPTYCH<span class="gdot">.</span></div></div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var doc=document, root=doc.documentElement;
+var MOTION=root.classList.contains('motion');
+var $=function(s,c){return (c||doc).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||doc).querySelectorAll(s))};
+var clamp=function(v,a,b){a=a==null?0:a;b=b==null?1:b;return Math.min(b,Math.max(a,v))};
+var lerp=function(a,b,t){return a+(b-a)*t};
+var easeIO=function(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
+var easeO=function(t){return 1-Math.pow(1-t,3)};
+
+var nav=$('#nav'), hero=$('#portal'), media=$('#media'), wash=$('#wash'),
+    pL=$('#pL'), pR=$('#pR'), wm=$('#wm'), wmA=$('#wmA'), wmB=$('#wmB'),
+    wmCap=$('#wmCap'), hint=$('#hint'), dotA=$('#dotA'), dotB=$('#dotB'), orbit=$('#orbit');
+
+/* ---------- measurements ---------- */
+var vh=0, heroDist=1;
+function measure(){ vh=window.innerHeight; heroDist=Math.max(1,hero.offsetHeight-vh); }
+
+/* ---------- scroll-bound portal (plays both ways) ---------- */
+function update(){
+  var y=window.scrollY||window.pageYOffset;
+  nav.classList.toggle('scrolled',y>30);
+  var p=clamp(y/heroDist);
+  var pn=easeIO(clamp(p/0.72));            /* doors + dots  */
+  var pt=easeO(clamp(p/0.92));             /* title         */
+
+  pL.style.transform='translate3d('+(-pn*103).toFixed(3)+'%,0,0)';
+  pR.style.transform='translate3d('+(pn*103).toFixed(3)+'%,0,0)';
+  media.style.transform='scale('+lerp(1.18,1,easeO(clamp(p/0.8))).toFixed(4)+')';
+  wash.style.opacity=(0.34*easeIO(clamp((p-0.12)/0.62))).toFixed(3);
+
+  var dx=(pn*42).toFixed(3), dy=(pn*40).toFixed(3);
+  dotA.style.transform='translate(calc(-50% - '+dx+'vw),calc(-50% - '+dy+'vh))';
+  dotB.style.transform='translate(calc(-50% + '+dx+'vw),calc(-50% + '+dy+'vh))';
+
+  wm.style.transform='translate(-50%,-50%) scale('+(1+0.46*pt).toFixed(4)+')';
+  wm.style.letterSpacing=(0.085-0.115*pt).toFixed(4)+'em';   /* wide -> tight */
+  wmA.style.transform='translateX('+(-46*pt).toFixed(3)+'%)';
+  wmB.style.transform='translateX('+(46*pt).toFixed(3)+'%)';
+  wmCap.style.opacity=clamp((p-0.55)/0.3).toFixed(3);
+  hint.style.opacity=(1-clamp(p/0.16)).toFixed(3);
+
+  /* statement orbit: drift + rotate on scroll */
+  var r=orbit.getBoundingClientRect();
+  if(r.bottom>0&&r.top<vh){
+    var q=clamp((vh-r.top)/(vh+r.height));
+    orbit.style.transform='translateY('+lerp(46,-64,q).toFixed(1)+'px) rotate('+lerp(-10,16,q).toFixed(2)+'deg)';
+  }
+}
+var ticking=false;
+function frame(){ticking=false;update();}
+function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(frame);}}
+
+/* ---------- reveal once (motion only) ---------- */
+if(MOTION&&'IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);} });
+  },{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+  $$('.rv').forEach(function(el){io.observe(el)});
+}
+
+/* ---------- throwable deck ---------- */
+var deck=$('#deck'), cards=$$('.card',deck), dots=$$('#deckDots i'),
+    caption=$('#deckCaption'), live=$('#deckLive');
+var order=cards.slice();
+var OFF=[[0,0,0,1],[18,-14,2.6,.965],[-22,10,-3.2,.935],[14,18,1.8,.91],[-16,-20,-2.2,.885],[20,6,3.4,.86]];
+var busy=false, dragging=null, sx=0, sy=0, dx=0, dy=0;
+
+function updateHUD(){
+  var top=order[0], i=cards.indexOf(top);
+  dots.forEach(function(d,k){d.classList.toggle('on',k===i)});
+  caption.innerHTML='<span class="code">'+top.dataset.code+'</span> — '+
+    top.dataset.artist+' · “'+top.dataset.title+'”';
+  live.textContent='On top: '+top.dataset.code+', '+top.dataset.artist+', '+top.dataset.title;
+  cards.forEach(function(c){c.setAttribute('aria-hidden',c===top?'false':'true')});
+}
+function layout(animate){
+  order.forEach(function(c,i){
+    var d=Math.min(i,OFF.length-1), o=OFF[d];
+    if(animate===false){c.style.transition='none';}
+    c.style.zIndex=order.length-i;
+    c.style.transform='translate('+o[0]+'px,'+o[1]+'px) rotate('+o[2]+'deg) scale('+o[3]+')';
+    if(animate===false){void c.offsetWidth;c.style.transition='';}
+  });
+  updateHUD();
+}
+function throwCard(c,dir){
+  if(busy)return; busy=true;
+  var w=deck.offsetWidth;
+  c.style.transition='transform .62s cubic-bezier(.22,.68,.24,1)';
+  c.style.transform='translate('+(dir*w*1.08)+'px,-58px) rotate('+(dir*26)+'deg) scale(1.02)';
+  order.splice(order.indexOf(c),1); order.push(c);
+  window.setTimeout(function(){
+    layout(false);           /* snap thrown card to bottom, no fly-back */
+    busy=false;
+  },640);
+}
+deck.addEventListener('pointerdown',function(e){
+  if(busy)return;
+  dragging=order[0]; sx=e.clientX; sy=e.clientY; dx=dy=0;
+  dragging.style.transition='none';
+  if(dragging.setPointerCapture){try{dragging.setPointerCapture(e.pointerId)}catch(_){}}
+  deck.classList.add('grabbing');
+});
+window.addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  dx=e.clientX-sx; dy=e.clientY-sy;
+  dragging.style.transform='translate('+dx+'px,'+(dy*0.18).toFixed(1)+'px) rotate('+(dx*0.055).toFixed(2)+'deg) scale(1.03)';
+});
+function release(){
+  if(!dragging)return;
+  var c=dragging; dragging=null; deck.classList.remove('grabbing');
+  if(Math.abs(dx)>deck.offsetWidth/10){ throwCard(c,dx>0?1:-1); }
+  else{ c.style.transition=''; layout(true); }
+}
+window.addEventListener('pointerup',release);
+window.addEventListener('pointercancel',release);
+deck.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'){e.preventDefault();if(!busy)throwCard(order[0],1);}
+  else if(e.key==='ArrowLeft'){e.preventDefault();if(!busy)throwCard(order[0],-1);}
+});
+deck.addEventListener('dragstart',function(e){e.preventDefault()});
+layout(true);
+
+/* ---------- wiring ---------- */
+function onResize(){measure();if(MOTION)update();}
+window.addEventListener('resize',onResize);
+window.addEventListener('load',function(){measure();if(MOTION)update();});
+
+if(MOTION){
+  measure();
+  window.addEventListener('scroll',onScroll,{passive:true});
+  frame();
+  /* verify the portal actually travels: measured panel width, not assumed */
+  window.setTimeout(function(){
+    var travel=easeIO(clamp((700/heroDist)/0.72))*pL.offsetWidth;
+    window.console&&console.info('[diptych] portal travel over first 700px of scroll ≈ '+Math.round(travel)+'px '+(travel>100?'✓':'— check constants'));
+  },700);
+}
+})();
+</script>
+</body>
+</html>

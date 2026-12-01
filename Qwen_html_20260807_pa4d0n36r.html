@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Turnkey Consultancy - Strategic consulting, operational clarity, and practical systems designed to help businesses grow stronger.">
+  <title>Turnkey Consultancy - Built for Business. Forged for Growth.</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  
+  <!-- GSAP & Lenis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.0.42/dist/lenis.min.js"></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --black-chrome: #0a0a0a;
+      --gunmetal: #2a2a2a;
+      --titanium: #4a4a4a;
+      --chrome: #c0c0c0;
+      --light-chrome: #e0e0e0;
+      --dark-steel: #1a1a1a;
+      --accent-blue: #2a3441;
+      --cold-white: #f0f0f0;
+      
+      --metal-gradient-primary: linear-gradient(135deg, #1a1a1a 0%, #3a3a3a 50%, #1a1a1a 100%);
+      --metal-gradient-chrome: linear-gradient(135deg, #4a4a4a 0%, #c0c0c0 50%, #4a4a4a 100%);
+      --metal-gradient-bevel: linear-gradient(135deg, #e0e0e0 0%, #6a6a6a 50%, #2a2a2a 100%);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--black-chrome);
+      color: var(--light-chrome);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .metal-world {
+      position: relative;
+      min-height: 100vh;
+      background: 
+        radial-gradient(ellipse at top, rgba(74, 74, 74, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom, rgba(74, 74, 74, 0.05) 0%, transparent 50%),
+        var(--black-chrome);
+    }
+
+    /* Navigation */
+    .metal-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 1.5rem 3rem;
+      background: linear-gradient(180deg, rgba(26, 26, 26, 0.95) 0%, rgba(10, 10, 10, 0.98) 100%);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(192, 192, 192, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .metal-nav.scrolled {
+      padding: 1rem 3rem;
+      background: rgba(10, 10, 10, 0.98);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .nav-logo:hover {
+      transform: scale(1.05);
+    }
+
+    .logo-emblem {
+      width: 50px;
+      height: 50px;
+    }
+
+    .metal-logo {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 2px 8px rgba(192, 192, 192, 0.3));
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      background: var(--metal-gradient-chrome);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-items {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .nav-item {
+      position: relative;
+      padding: 0.75rem 1.5rem;
+      background: transparent;
+      border: 1px solid rgba(192, 192, 192, 0.1);
+      border-radius: 4px;
+      color: var(--light-chrome);
+      font-weight: 600;
+      font-size: 0.875rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .nav-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(192, 192, 192, 0.1), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .nav-item:hover::before {
+      left: 100%;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      transform: scale(1.05);
+    }
+
+    .nav-item.active {
+      background: rgba(192, 192, 192, 0.05);
+      border-color: rgba(192, 192, 192, 0.3);
+    }
+
+    .nav-cta {
+      padding: 0.875rem 2rem;
+      background: var(--metal-gradient-primary);
+      border: 1px solid rgba(192, 192, 192, 0.3);
+      border-radius: 4px;
+      color: var(--light-chrome);
+      font-weight: 700;
+      font-size: 0.875rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .nav-cta:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(192, 192, 192, 0.3);
+    }
+
+    .button-highlight {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(192, 192, 192, 0.2), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .nav-cta:hover .button-highlight {
+      left: 100%;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      max-width: 1200px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-emblem-container {
+      position: relative;
+      margin-bottom: 3rem;
+      perspective: 1000px;
+    }
+
+    .hero-emblem {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin: 0 auto;
+      transform-style: preserve-3d;
+      opacity: 0;
+    }
+
+    .hero-logo-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 10px 40px rgba(192, 192, 192, 0.4));
+    }
+
+    .emblem-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(192, 192, 192, 0.2) 0%, transparent 70%);
+      filter: blur(40px);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+      50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.1); }
+    }
+
+    .light-sweep {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100px;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+      filter: blur(20px);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .hero-headline {
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .headline-line {
+      display: block;
+      background: var(--metal-gradient-chrome);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--chrome);
+      max-width: 700px;
+      margin: 0 auto 3rem;
+      line-height: 1.6;
+      opacity: 0;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+    }
+
+    .metal-button {
+      position: relative;
+      padding: 1.25rem 3rem;
+      background: var(--metal-gradient-primary);
+      border: 2px solid rgba(192, 192, 192, 0.3);
+      border-radius: 4px;
+      color: var(--light-chrome);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .metal-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(192, 192, 192, 0.2), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .metal-button:hover::before {
+      left: 100%;
+    }
+
+    .metal-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 40px rgba(192, 192, 192, 0.2);
+    }
+
+    .metal-button:active {
+      transform: scale(0.95);
+    }
+
+    .metal-button-outline {
+      background: transparent;
+      border: 2px solid rgba(192, 192, 192, 0.3);
+    }
+
+    .hero-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1;
+    }
+
+    .metal-surface {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 2px,
+          rgba(192, 192, 192, 0.02) 2px,
+          rgba(192, 192, 192, 0.02) 4px
+        );
+      opacity: 0.3;
+    }
+
+    .metal-reflection {
+      position: absolute;
+      top: 20%;
+      left: 10%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(192, 192, 192, 0.1) 0%, transparent 70%);
+      filter: blur(60px);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    /* Section Styles */
+    section {
+      position: relative;
+      padding: 8rem 2rem;
+    }
+
+    .section-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .metal-text {
+      background: var(--metal-gradient-chrome);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-size: 1.125rem;
+      color: var(--chrome);
+      margin-bottom: 4rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Engine Section */
+    .engine-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .engine-container {
+      text-align: center;
+    }
+
+    .engine-visual {
+      width: 400px;
+      height: 400px;
+      margin: 4rem auto;
+      position: relative;
+    }
+
+    .engine-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 20px 60px rgba(192, 192, 192, 0.3));
+    }
+
+    /* Services Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 4rem;
+    }
+
+    .service-card {
+      position: relative;
+      padding: 2.5rem;
+      background: var(--metal-gradient-primary);
+      border: 1px solid rgba(192, 192, 192, 0.15);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(50px);
+    }
+
+    .card-surface {
+      position: relative;
+      z-index: 2;
+    }
+
+    .service-icon-container {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 1.5rem;
+      padding: 1rem;
+      background: rgba(192, 192, 192, 0.05);
+      border: 1px solid rgba(192, 192, 192, 0.2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+
+    .service-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+      background: var(--metal-gradient-chrome);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .service-description {
+      color: var(--chrome);
+      line-height: 1.6;
+    }
+
+    .card-edge {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--metal-gradient-bevel);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .service-card:hover .card-edge {
+      opacity: 1;
+    }
+
+    .service-card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Process Timeline */
+    .process-timeline {
+      margin-top: 4rem;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 4px;
+      background: rgba(192, 192, 192, 0.1);
+      border-radius: 2px;
+      margin-bottom: 4rem;
+      overflow: hidden;
+    }
+
+    .timeline-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background: var(--metal-gradient-chrome);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    .timeline-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 4rem;
+    }
+
+    .process-step {
+      display: flex;
+      gap: 2rem;
+      align-items: flex-start;
+      position: relative;
+      opacity: 0;
+      transform: translateX(-50px);
+    }
+
+    .step-marker {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      background: var(--metal-gradient-primary);
+      border: 2px solid rgba(192, 192, 192, 0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .step-number {
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: var(--metal-gradient-chrome);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .step-content {
+      flex: 1;
+    }
+
+    .step-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.05em;
+      background: var(--metal-gradient-chrome);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .step-description {
+      color: var(--chrome);
+      line-height: 1.6;
+    }
+
+    /* Results Section */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 3rem;
+      margin-top: 4rem;
+    }
+
+    .metric-card {
+      padding: 3rem 2rem;
+      background: var(--metal-gradient-primary);
+      border: 1px solid rgba(192, 192, 192, 0.15);
+      border-radius: 8px;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.8);
+    }
+
+    .metric-label {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      margin-bottom: 2rem;
+      color: var(--chrome);
+    }
+
+    .gauge-container {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto;
+    }
+
+    .metal-gauge {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 4px 20px rgba(192, 192, 192, 0.2));
+    }
+
+    .counter-container {
+      margin-top: 2rem;
+    }
+
+    .metal-counter {
+      position: relative;
+      padding: 2rem;
+      background: rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(192, 192, 192, 0.3);
+      border-radius: 4px;
+    }
+
+    .counter-value {
+      font-size: 3rem;
+      font-weight: 900;
+      background: var(--metal-gradient-chrome);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .indicator-container {
+      margin-top: 2rem;
+    }
+
+    .metal-indicator-track {
+      position: relative;
+      height: 30px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(192, 192, 192, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .indicator-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--metal-gradient-chrome);
+      border-radius: 4px;
+      transition: width 1.5s ease-out;
+    }
+
+    .indicator-value {
+      font-size: 2rem;
+      font-weight: 900;
+      background: var(--metal-gradient-chrome);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .results-note {
+      text-align: center;
+      margin-top: 3rem;
+      color: var(--chrome);
+      font-size: 0.875rem;
+      opacity: 0;
+    }
+
+    /* Contact Section */
+    .contact-section {
+      padding: 8rem 2rem 4rem;
+    }
+
+    .contact-portal {
+      max-width: 800px;
+      margin: 0 auto;
+      opacity: 0;
+      transform: scale(0.8);
+    }
+
+    .portal-frame {
+      padding: 4rem;
+      background: var(--metal-gradient-primary);
+      border: 2px solid rgba(192, 192, 192, 0.2);
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .portal-title {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .portal-subtitle {
+      text-align: center;
+      color: var(--chrome);
+      margin-bottom: 3rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-field.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--chrome);
+    }
+
+    .metal-input {
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(192, 192, 192, 0.2);
+      border-radius: 4px;
+      color: var(--light-chrome);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+
+    .metal-input:focus {
+      outline: none;
+      border-color: rgba(192, 192, 192, 0.5);
+      box-shadow: 0 0 0 3px rgba(192, 192, 192, 0.1);
+    }
+
+    .metal-input::placeholder {
+      color: var(--titanium);
+    }
+
+    .submit-button {
+      width: 100%;
+      padding: 1.5rem;
+      background: var(--metal-gradient-primary);
+      border: 2px solid rgba(192, 192, 192, 0.3);
+      border-radius: 4px;
+      color: var(--light-chrome);
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .submit-button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .submit-button:hover:not(:disabled) {
+      transform: scale(1.02);
+    }
+
+    .submit-button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* Footer */
+    .metal-footer {
+      padding: 3rem 2rem;
+      background: rgba(0, 0, 0, 0.8);
+      border-top: 1px solid rgba(192, 192, 192, 0.1);
+      text-align: center;
+    }
+
+    .footer-content p {
+      color: var(--chrome);
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-tagline {
+      font-size: 0.875rem;
+      opacity: 0.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .metal-nav {
+        padding: 1rem 1.5rem;
+      }
+      
+      .nav-items {
+        display: none;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .portal-frame {
+        padding: 2rem;
+      }
+      
+      .hero-cta-group {
+        flex-direction: column;
+      }
+      
+      .process-step {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      
+      .engine-visual {
+        width: 300px;
+        height: 300px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="metal-world">
+    <!-- Navigation -->
+    <nav class="metal-nav">
+      <div class="nav-container">
+        <div class="nav-logo" onclick="scrollToSection('home')">
+          <div class="logo-emblem">
+            <svg viewBox="0 0 60 60" class="metal-logo">
+              <defs>
+                <linearGradient id="chromeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#1a1a1a" />
+                  <stop offset="30%" style="stop-color:#4a4a4a" />
+                  <stop offset="50%" style="stop-color:#c0c0c0" />
+                  <stop offset="70%" style="stop-color:#4a4a4a" />
+                  <stop offset="100%" style="stop-color:#1a1a1a" />
+                </linearGradient>
+              </defs>
+              <circle cx="30" cy="30" r="28" fill="url(#chromeGradient)" stroke="#2a2a2a" stroke-width="2"/>
+              <text x="30" y="38" text-anchor="middle" fill="#e0e0e0" font-size="20" font-weight="bold">T</text>
+            </svg>
+          </div>
+          <span class="logo-text">TURNKEY</span>
+        </div>
+
+        <div class="nav-items">
+          <button class="nav-item active" onclick="scrollToSection('home')">Home</button>
+          <button class="nav-item" onclick="scrollToSection('services')">Services</button>
+          <button class="nav-item" onclick="scrollToSection('approach')">Approach</button>
+          <button class="nav-item" onclick="scrollToSection('results')">Results</button>
+          <button class="nav-item" onclick="scrollToSection('contact')">Contact</button>
+        </div>
+
+        <button class="nav-cta" onclick="scrollToSection('contact')">
+          <span class="button-text">LET'S BUILD</span>
+          <div class="button-highlight"></div>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+      <div class="hero-content">
+        <div class="hero-emblem-container">
+          <div class="hero-emblem">
+            <div class="emblem-glow"></div>
+            <svg viewBox="0 0 200 200" class="hero-logo-svg">
+              <defs>
+                <radialGradient id="heroChrome" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" style="stop-color:#c0c0c0" />
+                  <stop offset="30%" style="stop-color:#6a6a6a" />
+                  <stop offset="60%" style="stop-color:#2a2a2a" />
+                  <stop offset="100%" style="stop-color:#0a0a0a" />
+                </radialGradient>
+                <linearGradient id="heroBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#e0e0e0" />
+                  <stop offset="50%" style="stop-color:#4a4a4a" />
+                  <stop offset="100%" style="stop-color:#1a1a1a" />
+                </linearGradient>
+              </defs>
+              
+              <circle cx="100" cy="100" r="95" fill="url(#heroChrome)" stroke="url(#heroBevel)" stroke-width="3"/>
+              <circle cx="100" cy="100" r="80" fill="none" stroke="#4a4a4a" stroke-width="1"/>
+              <circle cx="100" cy="100" r="70" fill="none" stroke="#3a3a3a" stroke-width="0.5"/>
+              <rect x="60" y="60" width="80" height="80" fill="url(#heroChrome)" rx="5"/>
+              <text x="100" y="115" text-anchor="middle" fill="#e0e0e0" font-size="50" font-weight="900">T</text>
+            </svg>
+            <div class="light-sweep"></div>
+          </div>
+        </div>
+
+        <div class="hero-text">
+          <h1 class="hero-headline">
+            <span class="headline-line">BUILT FOR BUSINESS.</span>
+            <span class="headline-line">FORGED FOR GROWTH.</span>
+          </h1>
+          
+          <p class="hero-subtitle">
+            Strategic consulting, operational clarity, and practical systems 
+            designed to help businesses grow stronger.
+          </p>
+
+          <div class="hero-cta-group">
+            <button class="cta-primary metal-button" onclick="scrollToSection('contact')">
+              <span class="button-text">START A CONVERSATION</span>
+            </button>
+
+            <button class="cta-secondary metal-button-outline" onclick="scrollToSection('services')">
+              <span class="button-text">EXPLORE TURNKEY</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-background">
+        <div class="metal-surface"></div>
+        <div class="metal-reflection"></div>
+      </div>
+    </section>
+
+    <!-- Turnkey Engine Section -->
+    <section id="engine" class="engine-section">
+      <div class="engine-container">
+        <h2 class="section-title metal-text">THE TURNKEY ENGINE</h2>
+        <p class="section-subtitle">Strategy + Systems + Operations + Growth</p>
+
+        <div class="engine-visual">
+          <svg viewBox="0 0 400 400" class="engine-svg">
+            <defs>
+              <radialGradient id="engineCore" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" style="stop-color:#c0c0c0" />
+                <stop offset="50%" style="stop-color:#6a6a6a" />
+                <stop offset="100%" style="stop-color:#2a2a2a" />
+              </radialGradient>
+              
+              <linearGradient id="ring1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#4a4a4a" />
+                <stop offset="50%" style="stop-color:#c0c0c0" />
+                <stop offset="100%" style="stop-color:#4a4a4a" />
+              </linearGradient>
+            </defs>
+
+            <circle cx="200" cy="200" r="180" fill="none" stroke="url(#ring1)" stroke-width="8" opacity="0.6"/>
+            <circle cx="200" cy="200" r="140" fill="none" stroke="#4a4a4a" stroke-width="4"/>
+            <circle cx="200" cy="200" r="100" fill="none" stroke="#6a6a6a" stroke-width="3"/>
+            <circle cx="200" cy="200" r="60" fill="url(#engineCore)" stroke="#c0c0c0" stroke-width="2"/>
+
+            <g id="gear-teeth"></g>
+            <g id="inner-circles"></g>
+
+            <text x="200" y="215" text-anchor="middle" fill="#e0e0e0" font-size="40" font-weight="900">T</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services-section">
+      <div class="section-container">
+        <h2 class="section-title metal-text">OUR SERVICES</h2>
+        <p class="section-subtitle">Every business has a machine. Turnkey connects the system.</p>
+
+        <div class="services-grid" id="services-grid"></div>
+      </div>
+    </section>
+
+    <!-- Process Section -->
+    <section id="approach" class="process-section">
+      <div class="section-container">
+        <h2 class="section-title metal-text">THE FORGING PROCESS</h2>
+        <p class="section-subtitle">From raw potential to refined execution</p>
+
+        <div class="process-timeline">
+          <div class="timeline-track">
+            <div class="timeline-progress" id="timeline-progress"></div>
+          </div>
+
+          <div class="timeline-steps" id="timeline-steps"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="results-section">
+      <div class="section-container">
+        <h2 class="section-title metal-text">PERFORMANCE DASHBOARD</h2>
+        <p class="section-subtitle">Measured outcomes from our strategic engagements</p>
+
+        <div class="metrics-grid" id="metrics-grid"></div>
+
+        <div class="results-note">
+          <p>* Sample metrics shown. Actual results vary by engagement.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+      <div class="section-container">
+        <div class="contact-portal">
+          <div class="portal-frame">
+            <h2 class="portal-title metal-text">READY TO BUILD WHAT'S NEXT?</h2>
+            <p class="portal-subtitle">Start the conversation. Let's forge something exceptional together.</p>
+
+            <form id="contact-form" class="contact-form">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="name">Name</label>
+                  <input type="text" id="name" name="name" required class="metal-input" placeholder="Your name">
+                </div>
+
+                <div class="form-field">
+                  <label for="company">Company</label>
+                  <input type="text" id="company" name="company" required class="metal-input" placeholder="Company name">
+                </div>
+
+                <div class="form-field">
+                  <label for="email">Email</label>
+                  <input type="email" id="email" name="email" required class="metal-input" placeholder="email@company.com">
+                </div>
+
+                <div class="form-field">
+                  <label for="phone">Phone</label>
+                  <input type="tel" id="phone" name="phone" class="metal-input" placeholder="+1 (555) 123-4567">
+                </div>
+
+                <div class="form-field full-width">
+                  <label for="challenge">Business Challenge</label>
+                  <select id="challenge" name="challenge" required class="metal-input">
+                    <option value="">Select a challenge...</option>
+                    <option value="growth">Growth Strategy</option>
+                    <option value="operations">Operations</option>
+                    <option value="sales">Sales & Business Development</option>
+                    <option value="process">Process Optimization</option>
+                    <option value="consulting">Strategic Consulting</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-field full-width">
+                  <label for="message">Message</label>
+                  <textarea id="message" name="message" rows="5" class="metal-input" placeholder="Tell us about your business challenge..."></textarea>
+                </div>
+              </div>
+
+              <button type="submit" class="submit-button metal-button" id="submit-button">
+                <span class="button-text">START THE BUILD</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="metal-footer">
+      <div class="footer-content">
+        <p>&copy; 2026 Turnkey Consultancy. All rights reserved.</p>
+        <p class="footer-tagline">Turnkey is the engine behind better business.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Initialize Lenis smooth scrolling
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smooth: true,
+      smoothTouch: true
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // Register GSAP ScrollTrigger
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Scroll to section function
+    function scrollToSection(id) {
+      const element = document.getElementById(id);
+      if (element) {
+        lenis.scrollTo(element);
+      }
+    }
+
+    // Navigation scroll behavior
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('.metal-nav');
+      if (window.scrollY > 50) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+
+      // Update active nav item
+      const sections = ['home', 'services', 'approach', 'results', 'contact'];
+      const navItems = document.querySelectorAll('.nav-item');
+      
+      sections.forEach((section, index) => {
+        const element = document.getElementById(section);
+        if (element) {
+          const rect = element.getBoundingClientRect();
+          if (rect.top <= 150 && rect.bottom >= 150) {
+            navItems.forEach(item => item.classList.remove('active'));
+            if (navItems[index]) navItems[index].classList.add('active');
+          }
+        }
+      });
+    });
+
+    // Hero animations
+    window.addEventListener('load', () => {
+      // Emblem animation
+      gsap.to('.hero-emblem', {
+        opacity: 1,
+        scale: 1,
+        rotationY: 0,
+        duration: 1.5,
+        delay: 0.5,
+        ease: 'back.out(1.7)'
+      });
+
+      // Light sweep animation
+      const lightSweep = document.querySelector('.light-sweep');
+      gsap.to(lightSweep, {
+        x: '200%',
+        opacity: 1,
+        duration: 2,
+        repeat: -1,
+        repeatDelay: 3,
+        ease: 'power2.inOut'
+      });
+
+      // Headlines
+      gsap.to('.headline-line', {
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        delay: 1.5,
+        stagger: 0.2,
+        ease: 'power2.out'
+      });
+
+      // Subtitle
+      gsap.to('.hero-subtitle', {
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        delay: 2,
+        ease: 'power2.out'
+      });
+
+      // CTAs
+      gsap.to('.hero-cta-group', {
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        delay: 2.3,
+        ease: 'power2.out'
+      });
+    });
+
+    // Generate gear teeth for engine
+    const gearTeeth = document.getElementById('gear-teeth');
+    for (let i = 0; i < 12; i++) {
+      const angle = (i * 30) * Math.PI / 180;
+      const x = 200 + 160 * Math.cos(angle);
+      const y = 200 + 160 * Math.sin(angle);
+      
+      const tooth = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      tooth.setAttribute('x', x - 10);
+      tooth.setAttribute('y', y - 10);
+      tooth.setAttribute('width', '20');
+      tooth.setAttribute('height', '20');
+      tooth.setAttribute('fill', '#4a4a4a');
+      tooth.setAttribute('stroke', '#c0c0c0');
+      tooth.setAttribute('stroke-width', '1');
+      tooth.setAttribute('transform', `rotate(${i * 30}, ${x}, ${y})`);
+      gearTeeth.appendChild(tooth);
+    }
+
+    // Generate inner circles
+    const innerCircles = document.getElementById('inner-circles');
+    for (let i = 0; i < 8; i++) {
+      const angle = (i * 45) * Math.PI / 180;
+      const x = 200 + 80 * Math.cos(angle);
+      const y = 200 + 80 * Math.sin(angle);
+      
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', x);
+      circle.setAttribute('cy', y);
+      circle.setAttribute('r', '10');
+      circle.setAttribute('fill', '#2a2a2a');
+      circle.setAttribute('stroke', '#c0c0c0');
+      circle.setAttribute('stroke-width', '1.5');
+      innerCircles.appendChild(circle);
+    }
+
+    // Engine scroll rotation
+    gsap.to('.engine-visual', {
+      rotate: 360,
+      scale: 1.2,
+      scrollTrigger: {
+        trigger: '.engine-section',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: 1
+      }
+    });
+
+    // Generate services
+    const serviceData = [
+      { title: 'GROWTH STRATEGY', description: 'Strategic planning to scale your business sustainably and profitably', icon: '📈' },
+      { title: 'OPERATIONS', description: 'Streamline processes, eliminate inefficiencies, and optimize workflows', icon: '⚙️' },
+      { title: 'SALES & BUSINESS DEVELOPMENT', description: 'Build systems that consistently generate revenue and expand market reach', icon: '📊' },
+      { title: 'PROCESS OPTIMIZATION', description: 'Refine workflows for maximum efficiency and predictable outcomes', icon: '🔧' },
+      { title: 'VENDOR & PARTNER GROWTH', description: 'Expand strategic partnerships and supplier networks', icon: '🤝' },
+      { title: 'STRATEGIC CONSULTING', description: 'Expert guidance for complex business challenges and decisions', icon: '💼' }
+    ];
+
+    const servicesGrid = document.getElementById('services-grid');
+    serviceData.forEach((service, index) => {
+      const card = document.createElement('div');
+      card.className = 'service-card metal-panel';
+      card.innerHTML = `
+        <div class="card-surface">
+          <div class="service-icon-container">
+            <span class="service-icon-emoji">${service.icon}</span>
+          </div>
+          <h3 class="service-title">${service.title}</h3>
+          <p class="service-description">${service.description}</p>
+          <div class="card-edge"></div>
+        </div>
+      `;
+      servicesGrid.appendChild(card);
+
+      // Animate on scroll
+      gsap.to(card, {
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        delay: index * 0.1,
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 80%',
+          toggleActions: 'play none none none'
+        }
+      });
+    });
+
+    // Generate process steps
+    const processSteps = [
+      { number: '01', title: 'DISCOVER', description: 'Understand the business, its challenges, goals, and opportunities' },
+      { number: '02', title: 'DIAGNOSE', description: 'Find friction, weaknesses, bottlenecks, and opportunities for improvement' },
+      { number: '03', title: 'DESIGN', description: 'Build the strategy, framework, and operational blueprint' },
+      { number: '04', title: 'IMPLEMENT', description: 'Put systems into action with clear accountability and milestones' },
+      { number: '05', title: 'OPTIMIZE', description: 'Measure results, track KPIs, and continuously improve' }
+    ];
+
+    const timelineSteps = document.getElementById('timeline-steps');
+    processSteps.forEach((step, index) => {
+      const stepEl = document.createElement('div');
+      stepEl.className = 'process-step';
+      stepEl.innerHTML = `
+        <div class="step-marker metal-node">
+          <span class="step-number">${step.number}</span>
+        </div>
+        <div class="step-content">
+          <h3 class="step-title">${step.title}</h3>
+          <p class="step-description">${step.description}</p>
+        </div>
+      `;
+      timelineSteps.appendChild(stepEl);
+
+      gsap.to(stepEl, {
+        opacity: 1,
+        x: 0,
+        duration: 0.6,
+        delay: index * 0.15,
+        scrollTrigger: {
+          trigger: stepEl,
+          start: 'top 80%',
+          toggleActions: 'play none none none'
+        }
+      });
+    });
+
+    // Timeline progress
+    ScrollTrigger.create({
+      trigger: '.process-section',
+      start: 'top center',
+      end: 'bottom center',
+      onUpdate: (self) => {
+        const progress = document.getElementById('timeline-progress');
+        progress.style.width = `${self.progress * 100}%`;
+      }
+    });
+
+    // Generate metrics
+    const metrics = [
+      { label: 'EFFICIENCY', value: '47%', type: 'gauge', rotation: 169 },
+      { label: 'GROWTH', value: '3.2x', type: 'counter' },
+      { label: 'PERFORMANCE', value: '92%', type: 'indicator', position: 92 }
+    ];
+
+    const metricsGrid = document.getElementById('metrics-grid');
+    metrics.forEach((metric, index) => {
+      const card = document.createElement('div');
+      card.className = 'metric-card metal-panel';
+      
+      let metricHTML = `<h3 class="metric-label">${metric.label}</h3>`;
+      
+      if (metric.type === 'gauge') {
+        metricHTML += `
+          <div class="gauge-container">
+            <svg viewBox="0 0 200 200" class="metal-gauge">
+              <defs>
+                <radialGradient id="gaugeChrome${index}" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" style="stop-color:#4a4a4a" />
+                  <stop offset="70%" style="stop-color:#2a2a2a" />
+                  <stop offset="100%" style="stop-color:#1a1a1a" />
+                </radialGradient>
+                <linearGradient id="gaugeBevel${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#c0c0c0" />
+                  <stop offset="50%" style="stop-color:#4a4a4a" />
+                  <stop offset="100%" style="stop-color:#1a1a1a" />
+                </linearGradient>
+              </defs>
+              <circle cx="100" cy="100" r="95" fill="url(#gaugeChrome${index})" stroke="url(#gaugeBevel${index})" stroke-width="4"/>
+              <circle cx="100" cy="100" r="15" fill="#2a2a2a" stroke="#c0c0c0" stroke-width="2"/>
+              <g transform="rotate(${metric.rotation}, 100, 100)">
+                <rect x="98" y="30" width="4" height="70" fill="#c0c0c0" rx="2"/>
+                <circle cx="100" cy="100" r="8" fill="#4a4a4a" stroke="#c0c0c0" stroke-width="1"/>
+              </g>
+              <text x="100" y="160" text-anchor="middle" fill="#c0c0c0" font-size="28" font-weight="bold">${metric.value}</text>
+            </svg>
+          </div>
+        `;
+      } else if (metric.type === 'counter') {
+        metricHTML += `
+          <div class="counter-container">
+            <div class="metal-counter">
+              <div class="counter-display">
+                <span class="counter-value">${metric.value}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (metric.type === 'indicator') {
+        metricHTML += `
+          <div class="indicator-container">
+            <div class="metal-indicator-track">
+              <div class="indicator-fill" data-position="${metric.position}"></div>
+            </div>
+            <div class="indicator-value">${metric.value}</div>
+          </div>
+        `;
+      }
+      
+      card.innerHTML = metricHTML;
+      metricsGrid.appendChild(card);
+
+      gsap.to(card, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.6,
+        delay: index * 0.2,
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 80%',
+          toggleActions: 'play none none none',
+          onEnter: () => {
+            // Animate indicator fill
+            const fill = card.querySelector('.indicator-fill');
+            if (fill) {
+              const position = fill.getAttribute('data-position');
+              setTimeout(() => {
+                fill.style.width = `${position}%`;
+              }, 300);
+            }
+          }
+        }
+      });
+    });
+
+    // Results note animation
+    gsap.to('.results-note', {
+      opacity: 1,
+      duration: 0.8,
+      delay: 0.5,
+      scrollTrigger: {
+        trigger: '.results-note',
+        start: 'top 80%',
+        toggleActions: 'play none none none'
+      }
+    });
+
+    // Contact portal animation
+    gsap.to('.contact-portal', {
+      opacity: 1,
+      scale: 1,
+      duration: 0.8,
+      scrollTrigger: {
+        trigger: '.contact-portal',
+        start: 'top 80%',
+        toggleActions: 'play none none none'
+      }
+    });
+
+    // Form submission
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = document.getElementById('submit-button');
+      const buttonText = button.querySelector('.button-text');
+      
+      button.disabled = true;
+      buttonText.textContent = 'CONNECTING...';
+      
+      // Simulate submission
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      buttonText.textContent = 'CONNECTED ✓';
+      
+      // Reset after 3 seconds
+      setTimeout(() => {
+        buttonText.textContent = 'START THE BUILD';
+        button.disabled = false;
+        document.getElementById('contact-form').reset();
+      }, 3000);
+    });
+  </script>
+</body>
+</html>

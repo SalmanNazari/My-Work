@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kam Air – Trustable Wings</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+    body { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    input[type=range] {
+      -webkit-appearance: none; appearance: none;
+      height: 8px; background: #e2e8f0; border-radius: 5px; outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 20px; height: 20px; background: #F97316; border-radius: 50%;
+      cursor: pointer; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <div id="root"></div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "framer-motion": "https://esm.sh/framer-motion@10.16.4",
+        "lucide-react": "https://esm.sh/lucide-react@0.263.1",
+        "htm": "https://esm.sh/htm@3.1.1"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import React, { useState, useEffect, useRef } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { motion, AnimatePresence, LayoutGroup, useInView } from 'framer-motion';
+    import * as LucideIcons from 'lucide-react';
+    import htm from 'htm';
+
+    const html = htm.bind(React.createElement);
+
+    // Icons
+    const {
+      Plane, Menu, X, Search, Users, Calendar, ArrowRightLeft, ChevronDown,
+      Globe, Phone, Mail, MapPin, Clock, Star, Shield, Gift, ChevronRight,
+      ArrowRight, Plus, Minus, Smartphone, Apple, PlayCircle, CheckCircle, AlertCircle, Circle
+    } = LucideIcons;
+
+    // ---------- MOCK DATA ----------
+    const AIRPORTS = [
+      { code: 'KBL', city: 'Kabul', country: 'Afghanistan', name: 'Hamid Karzai International' },
+      { code: 'DXB', city: 'Dubai', country: 'UAE', name: 'Dubai International' },
+      { code: 'AUH', city: 'Abu Dhabi', country: 'UAE', name: 'Abu Dhabi International' },
+      { code: 'JED', city: 'Jeddah', country: 'Saudi Arabia', name: 'King Abdulaziz International' },
+      { code: 'TAS', city: 'Tashkent', country: 'Uzbekistan', name: 'Islam Karimov International' },
+      { code: 'DEL', city: 'Delhi', country: 'India', name: 'Indira Gandhi International' },
+      { code: 'IST', city: 'Istanbul', country: 'Turkey', name: 'Istanbul Airport' },
+      { code: 'MZR', city: 'Mazar‑i‑Sharif', country: 'Afghanistan', name: 'Mawlana Jalal ad‑Din Muhammad Balkhi' },
+      { code: 'KDU', city: 'Kandahar', country: 'Afghanistan', name: 'Kandahar International' },
+    ];
+
+    const MOCK_FLIGHTS = [
+      { flightNumber: 'RQ‑101', origin: 'KBL', destination: 'DXB', departureTime: '2026-08-01T08:00:00', status: 'In Air', aircraft: 'Airbus A340', altitude: 37000, speed: 870, eta: '2026-08-01T11:30:00', progress: 0.6 },
+      { flightNumber: 'RQ‑205', origin: 'KBL', destination: 'JED', departureTime: '2026-07-31T22:00:00', status: 'On Time', aircraft: 'Boeing 737', altitude: 0, speed: 0, eta: '2026-08-01T03:15:00', progress: 0 },
+      { flightNumber: 'RQ‑312', origin: 'MZR', destination: 'IST', departureTime: '2026-08-02T06:30:00', status: 'Landed', aircraft: 'Airbus A340', altitude: 0, speed: 0, eta: '2026-08-02T12:00:00', progress: 1 },
+    ];
+
+    const DESTINATIONS = [
+      { id: 'dxb', title: 'Dubai', country: 'UAE', price: 450, image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&h=400&fit=crop', category: 'Middle East', duration: '3h 15m', route: 'KBL ⇄ DXB' },
+      { id: 'auh', title: 'Abu Dhabi', country: 'UAE', price: 378, image: 'https://images.unsplash.com/photo-1577732416684-6e5853b8e959?w=600&h=400&fit=crop', category: 'Middle East', duration: '3h 0m', route: 'KBL ⇄ AUH' },
+      { id: 'jed', title: 'Jeddah', country: 'Saudi Arabia', price: 780, image: 'https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=600&h=400&fit=crop', category: 'Middle East', duration: '5h 20m', route: 'KBL ⇄ JED' },
+      { id: 'tas', title: 'Tashkent', country: 'Uzbekistan', price: 320, image: 'https://images.unsplash.com/photo-1596783074918-c84cb065b7fc?w=600&h=400&fit=crop', category: 'Central Asia', duration: '1h 45m', route: 'KBL ⇄ TAS' },
+      { id: 'del', title: 'Delhi', country: 'India', price: 510, image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&h=400&fit=crop', category: 'Central Asia', duration: '2h 50m', route: 'KBL ⇄ DEL' },
+      { id: 'ist', title: 'Istanbul', country: 'Turkey', price: 620, image: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=600&h=400&fit=crop', category: 'Special Offers', duration: '5h 0m', route: 'KBL ⇄ IST' },
+      { id: 'mzr', title: 'Mazar‑i‑Sharif', country: 'Afghanistan', price: 120, image: 'https://images.unsplash.com/photo-1596831918282-cbb9b1a58d6f?w=600&h=400&fit=crop', category: 'Popular Routes', duration: '50m', route: 'KBL ⇄ MZR' },
+      { id: 'kdu', title: 'Kandahar', country: 'Afghanistan', price: 150, image: 'https://images.unsplash.com/photo-1596204477183-2a4b5c1d9f4e?w=600&h=400&fit=crop', category: 'Popular Routes', duration: '1h 10m', route: 'KBL ⇄ KDU' },
+    ];
+
+    // ---------- ANIMATION VARIANTS ----------
+    const fadeInUp = {
+      hidden: { opacity: 0, y: 40 },
+      visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } },
+    };
+    const staggerContainer = {
+      hidden: { opacity: 0 },
+      visible: { opacity: 1, transition: { staggerChildren: 0.15 } },
+    };
+
+    // Animated section wrapper
+    function AnimatedSection({ children, className }) {
+      const ref = useRef(null);
+      const isInView = useInView(ref, { once: true, margin: '-100px' });
+      return html`
+        <motion.section
+          ref=${ref}
+          initial="hidden"
+          animate=${isInView ? 'visible' : 'hidden'}
+          variants=${staggerContainer}
+          className=${className}
+        >
+          ${children}
+        </motion.section>
+      `;
+    }
+
+    // Simple Tab system (replaces Radix Tabs)
+    function Tab({ label, icon, active, onClick }) {
+      return html`
+        <button
+          onClick=${onClick}
+          className=${`flex items-center gap-1.5 flex-1 justify-center py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${active ? 'bg-white text-slate-900 shadow' : 'text-slate-600 hover:text-slate-800'}`}
+        >
+          ${icon} ${label}
+        </button>
+      `;
+    }
+
+    // Simple Select (replaces Radix Select)
+    function CustomSelect({ value, onChange, options, className }) {
+      const [open, setOpen] = useState(false);
+      const selected = options.find(o => o.value === value);
+      return html`
+        <div className=${`relative ${className}`}>
+          <button
+            type="button"
+            onClick=${() => setOpen(!open)}
+            className="w-full flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+          >
+            <span>${selected ? selected.label : 'Select'}</span>
+            <${ChevronDown} className="h-4 w-4 text-slate-400" />
+          </button>
+          ${open && html`
+            <div className="absolute z-20 mt-1 w-full bg-white rounded-xl shadow-xl border p-2 max-h-60 overflow-auto">
+              ${options.map(opt => html`
+                <div
+                  key=${opt.value}
+                  onClick=${() => { onChange(opt.value); setOpen(false); }}
+                  className="px-3 py-2 text-sm rounded-lg hover:bg-orange-50 cursor-pointer flex items-center justify-between"
+                >
+                  <span>${opt.label}</span>
+                  ${opt.value === value && html`<${CheckCircle} className="h-4 w-4 text-orange-500" />`}
+                </div>
+              `)}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // Main App
+    function App() {
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [activeEngineTab, setActiveEngineTab] = useState('book');
+      const [tripType, setTripType] = useState('round');
+      const [travelClass, setTravelClass] = useState('Economy');
+      const [origin, setOrigin] = useState(AIRPORTS[0].code);
+      const [destination, setDestination] = useState(AIRPORTS[1].code);
+      const [departureDate, setDepartureDate] = useState('');
+      const [returnDate, setReturnDate] = useState('');
+      const [adults, setAdults] = useState(1);
+      const [children, setChildren] = useState(0);
+      const [infants, setInfants] = useState(0);
+      const [showPassengers, setShowPassengers] = useState(false);
+      const [swapRotation, setSwapRotation] = useState(0);
+      const [activeFilter, setActiveFilter] = useState('Popular Routes');
+      const [trackerInput, setTrackerInput] = useState('');
+      const [trackedFlight, setTrackedFlight] = useState(MOCK_FLIGHTS[0]);
+      const [milesSlider, setMilesSlider] = useState(50);
+      const estimatedMiles = Math.round((milesSlider / 100) * 15000);
+
+      const originAirport = AIRPORTS.find(a => a.code === origin);
+      const destAirport = AIRPORTS.find(a => a.code === destination);
+
+      const handleSwap = () => {
+        setSwapRotation(prev => prev + 180);
+        setOrigin(destination);
+        setDestination(origin);
+      };
+
+      const filteredDestinations = DESTINATIONS.filter(d => d.category === activeFilter);
+
+      const handleTrack = () => {
+        const found = MOCK_FLIGHTS.find(f => f.flightNumber === trackerInput);
+        if (found) setTrackedFlight(found);
+      };
+
+      // Engine tab content
+      const engineTabs = [
+        { value: 'book', icon: html`<${Plane} className="h-4 w-4" />`, label: 'Book Flight' },
+        { value: 'manage', icon: html`<${Search} className="h-4 w-4" />`, label: 'Manage Booking' },
+        { value: 'checkin', icon: html`<${Star} className="h-4 w-4" />`, label: 'Web Check-in' },
+        { value: 'status', icon: html`<${Clock} className="h-4 w-4" />`, label: 'Flight Status' },
+      ];
+
+      return html`
+        <div className="min-h-screen bg-white text-slate-800 font-sans overflow-x-hidden">
+          <!-- HEADER -->
+          <header className="sticky top-0 z-50 bg-slate-900 text-white shadow-lg">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+              <div className="flex items-center gap-2">
+                <${Plane} className="h-8 w-8 text-orange-500" />
+                <div>
+                  <span className="font-heading text-xl font-bold tracking-tight">KAM AIR</span>
+                  <p className="text-xs text-orange-400 font-medium leading-none">Trustable Wings</p>
+                </div>
+              </div>
+              <nav className="hidden lg:flex items-center gap-6 text-sm font-medium">
+                ${['Plan & Book', 'Flight Status', 'Orange Miles', 'Fleet & Experience', 'Cargo', 'Contact'].map(item => html`
+                  <a key=${item} href="#" className="hover:text-orange-400 transition-colors">${item}</a>
+                `)}
+              </nav>
+              <div className="hidden lg:flex items-center gap-4">
+                <div className="flex items-center gap-1 text-sm bg-slate-800 rounded-lg px-3 py-1.5">
+                  <${Globe} className="h-4 w-4" /><span>EN</span><${ChevronDown} className="h-4 w-4" />
+                </div>
+                <div className="flex items-center gap-1 text-sm bg-slate-800 rounded-lg px-3 py-1.5">
+                  <span>$ USD</span><${ChevronDown} className="h-4 w-4" />
+                </div>
+                <button className="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-full text-sm font-semibold transition-all shadow-lg shadow-orange-500/20">
+                  Orange Miles Login
+                </button>
+              </div>
+              <button onClick=${() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden text-white">
+                ${mobileMenuOpen ? html`<${X} className="h-6 w-6" />` : html`<${Menu} className="h-6 w-6" />`}
+              </button>
+            </div>
+            <${AnimatePresence}>
+              ${mobileMenuOpen && html`
+                <motion.div
+                  initial=${{ opacity: 0, y: -20 }}
+                  animate=${{ opacity: 1, y: 0 }}
+                  exit=${{ opacity: 0, y: -20 }}
+                  className="lg:hidden bg-slate-800 border-t border-slate-700 px-4 py-6 space-y-4"
+                >
+                  ${['Plan & Book', 'Flight Status', 'Orange Miles', 'Fleet & Experience', 'Cargo', 'Contact'].map(item => html`
+                    <a key=${item} href="#" className="block text-sm font-medium hover:text-orange-400">${item}</a>
+                  `)}
+                  <button className="w-full bg-orange-500 text-white py-2 rounded-full text-sm font-semibold mt-4">Orange Miles Login</button>
+                </motion.div>
+              `}
+            </${AnimatePresence}>
+          </header>
+
+          <!-- HERO + BOOKING ENGINE -->
+          <section className="relative h-[700px] md:h-[600px] flex items-center overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-orange-900/40">
+              <video autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover opacity-30"
+                poster="https://images.unsplash.com/photo-1436491865332-7a61a109bb05?w=1920&h=1080&fit=crop">
+                <source src="https://cdn.coverr.co/videos/coverr-plane-flying-through-clouds-4584/1080p.mp4" type="video/mp4" />
+              </video>
+              <svg className="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 1440 700">
+                <motion.path
+                  d="M-100,500 C400,200 800,300 1300,150"
+                  stroke="#F97316" strokeWidth="2" fill="none"
+                  initial=${{ pathLength: 0 }}
+                  animate=${{ pathLength: 1 }}
+                  transition=${{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                />
+                <motion.circle
+                  r="6" fill="#F97316"
+                  initial=${{ offsetDistance: '0%' }}
+                  animate=${{ offsetDistance: '100%' }}
+                  transition=${{ duration: 3, repeat: Infinity, ease: 'linear' }}
+                  style=${{ offsetPath: "path('M-100,500 C400,200 800,300 1300,150')" }}
+                />
+              </svg>
+            </div>
+
+            <div className="relative z-10 max-w-7xl mx-auto px-4 w-full">
+              <div className="grid lg:grid-cols-2 gap-8 items-center">
+                <motion.div initial=${{ opacity: 0, x: -50 }} animate=${{ opacity: 1, x: 0 }} transition=${{ duration: 0.8 }}>
+                  <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-white leading-tight mb-4">
+                    Fly with Trustable Wings<br />
+                    <span className="text-orange-400">Connecting You to the World</span>
+                  </h1>
+                  <p className="text-lg text-slate-200 max-w-md">
+                    Discover Afghanistan’s premier airline with flights to over 15 destinations across Asia and the Middle East.
+                  </p>
+                </motion.div>
+
+                <motion.div
+                  initial=${{ opacity: 0, y: 50 }}
+                  animate=${{ opacity: 1, y: 0 }}
+                  transition=${{ delay: 0.3, duration: 0.6 }}
+                  className="bg-white rounded-3xl shadow-2xl p-6"
+                >
+                  <div className="w-full">
+                    <div className="flex gap-2 bg-slate-100 rounded-xl p-1.5 mb-6 overflow-x-auto">
+                      ${engineTabs.map(tab => html`
+                        <${Tab} key=${tab.value} ...${tab} active=${activeEngineTab === tab.value} onClick=${() => setActiveEngineTab(tab.value)} />
+                      `)}
+                    </div>
+
+                    ${activeEngineTab === 'book' && html`
+                      <div>
+                        <div className="flex items-center gap-4 mb-4">
+                          ${[
+                            { value: 'round', label: 'Round Trip' },
+                            { value: 'oneway', label: 'One Way' },
+                            { value: 'multi', label: 'Multi‑City' },
+                          ].map(opt => html`
+                            <button key=${opt.value} onClick=${() => setTripType(opt.value)}
+                              className=${`text-sm font-medium pb-1 border-b-2 transition-colors ${tripType === opt.value ? 'border-orange-500 text-orange-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
+                              ${opt.label}
+                            </button>
+                          `)}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-[1fr,auto,1fr] gap-3 mb-4">
+                          <div>
+                            <label className="text-xs text-slate-500 mb-1 block">From</label>
+                            <${CustomSelect}
+                              value=${origin}
+                              onChange=${(val) => setOrigin(val)}
+                              options=${AIRPORTS.map(a => ({ value: a.code, label: `${a.code} – ${a.city}` }))}
+                            />
+                          </div>
+                          <button onClick=${handleSwap} className="self-end mb-2 p-2 rounded-full hover:bg-orange-100 transition-all">
+                            <motion.div animate=${{ rotate: swapRotation }} transition=${{ duration: 0.3 }}>
+                              <${ArrowRightLeft} className="h-5 w-5 text-orange-500" />
+                            </motion.div>
+                          </button>
+                          <div>
+                            <label className="text-xs text-slate-500 mb-1 block">To</label>
+                            <${CustomSelect}
+                              value=${destination}
+                              onChange=${(val) => setDestination(val)}
+                              options=${AIRPORTS.map(a => ({ value: a.code, label: `${a.code} – ${a.city}` }))}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                          <div>
+                            <label className="text-xs text-slate-500 mb-1 block">Departure</label>
+                            <input type="date" value=${departureDate} onChange=${e => setDepartureDate(e.target.value)}
+                              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent" />
+                          </div>
+                          ${tripType !== 'oneway' && html`
+                            <div>
+                              <label className="text-xs text-slate-500 mb-1 block">Return</label>
+                              <input type="date" value=${returnDate} onChange=${e => setReturnDate(e.target.value)}
+                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent" />
+                            </div>
+                          `}
+                          <div className="relative">
+                            <label className="text-xs text-slate-500 mb-1 block">Passengers</label>
+                            <button
+                              type="button"
+                              onClick=${() => setShowPassengers(!showPassengers)}
+                              className="w-full text-left bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm hover:border-slate-300 transition flex items-center justify-between"
+                            >
+                              <span><${Users} className="inline h-4 w-4 mr-1" />${adults + children + infants} Passenger${adults + children + infants !== 1 ? 's' : ''}</span>
+                              <${ChevronDown} className="h-4 w-4" />
+                            </button>
+                            ${showPassengers && html`
+                              <div className="absolute z-20 mt-1 w-full bg-white rounded-2xl shadow-xl border p-4">
+                                ${[
+                                  { label: 'Adults (12+)', value: adults, setter: setAdults, min: 1 },
+                                  { label: 'Children (2-12)', value: children, setter: setChildren, min: 0 },
+                                  { label: 'Infants (<2)', value: infants, setter: setInfants, min: 0 },
+                                ].map(item => html`
+                                  <div key=${item.label} className="flex items-center justify-between py-1">
+                                    <span className="text-sm">${item.label}</span>
+                                    <div className="flex items-center gap-2">
+                                      <button onClick=${() => item.setter(Math.max(item.min, item.value - 1))}
+                                        className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition"><${Minus} className="h-3 w-3" /></button>
+                                      <span className="text-sm font-medium w-6 text-center">${item.value}</span>
+                                      <button onClick=${() => item.setter(item.value + 1)}
+                                        className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition"><${Plus} className="h-3 w-3" /></button>
+                                    </div>
+                                  </div>
+                                `)}
+                                <button onClick=${() => setShowPassengers(false)}
+                                  className="mt-3 w-full bg-orange-500 text-white py-2 rounded-lg text-sm font-semibold hover:bg-orange-600 transition">Done</button>
+                              </div>
+                            `}
+                          </div>
+                        </div>
+
+                        <div className="flex items-end gap-3">
+                          <div className="flex-1">
+                            <label className="text-xs text-slate-500 mb-1 block">Class</label>
+                            <${CustomSelect}
+                              value=${travelClass}
+                              onChange=${setTravelClass}
+                              options=${['Economy', 'Business', 'First Class'].map(c => ({ value: c, label: c }))}
+                            />
+                          </div>
+                          <motion.button
+                            whileHover=${{ scale: 1.02 }}
+                            whileTap=${{ scale: 0.98 }}
+                            className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3.5 rounded-xl font-semibold text-sm shadow-lg shadow-orange-500/20 flex items-center gap-2 transition-all"
+                          >
+                            Search Flights <${ArrowRight} className="h-4 w-4" />
+                          </motion.button>
+                        </div>
+                      </div>
+                    `}
+                    ${activeEngineTab !== 'book' && html`
+                      <div className="py-8 text-center text-slate-500">
+                        ${activeEngineTab === 'manage' ? 'Booking reference / Manage your trip placeholder.' :
+                          activeEngineTab === 'checkin' ? 'Web Check‑in placeholder.' :
+                          'Flight status by route or number.'}
+                      </div>
+                    `}
+                  </div>
+                </motion.div>
+              </div>
+            </div>
+          </section>
+
+          <!-- DESTINATIONS -->
+          <${AnimatedSection} className="max-w-7xl mx-auto px-4 py-20">
+            <motion.h2 variants=${fadeInUp} className="text-3xl md:text-4xl font-heading font-bold text-slate-900 mb-8">
+              Top Destinations & Special Offers
+            </motion.h2>
+            <motion.div variants=${fadeInUp} className="flex gap-2 mb-8 overflow-x-auto pb-2">
+              ${['Popular Routes', 'Middle East', 'Central Asia', 'Special Offers'].map(filter => html`
+                <button key=${filter} onClick=${() => setActiveFilter(filter)}
+                  className=${`px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${activeFilter === filter ? 'bg-slate-900 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                  ${filter}
+                </button>
+              `)}
+            </motion.div>
+            <${LayoutGroup}>
+              <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                ${filteredDestinations.map(dest => html`
+                  <motion.div layout key=${dest.id} variants=${fadeInUp}
+                    whileHover=${{ y: -6, scale: 1.02 }}
+                    className="bg-white rounded-2xl shadow-lg overflow-hidden group cursor-pointer border border-slate-100 hover:border-orange-200 transition-all relative">
+                    <div className="relative h-48 overflow-hidden">
+                      <img src=${dest.image} alt=${dest.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                      <div className="absolute bottom-3 left-3 text-white">
+                        <p className="text-xs font-medium opacity-80">${dest.route}</p>
+                        <h3 className="text-lg font-heading font-bold">${dest.title}</h3>
+                      </div>
+                    </div>
+                    <div className="p-4 flex items-center justify-between">
+                      <div>
+                        <p className="text-xs text-slate-500">Starting from</p>
+                        <p className="text-xl font-bold text-orange-600">$${dest.price}</p>
+                      </div>
+                      <div className="flex items-center gap-1 text-xs text-slate-400">
+                        <${Clock} className="h-3.5 w-3.5" /> ${dest.duration}
+                      </div>
+                    </div>
+                    <motion.div initial=${{ opacity: 0 }} whileHover=${{ opacity: 1 }}
+                      className="absolute inset-0 bg-black/10 flex items-center justify-center transition-opacity opacity-0 group-hover:opacity-100">
+                      <button className="bg-orange-500 text-white px-5 py-2.5 rounded-full font-semibold text-sm shadow-lg">Book Now</button>
+                    </motion.div>
+                  </motion.div>
+                `)}
+              </motion.div>
+            </${LayoutGroup}>
+          </${AnimatedSection}>
+
+          <!-- LIVE FLIGHT TRACKER -->
+          <${AnimatedSection} className="bg-slate-50 py-20">
+            <div className="max-w-7xl mx-auto px-4">
+              <motion.h2 variants=${fadeInUp} className="text-3xl md:text-4xl font-heading font-bold text-slate-900 mb-8">Live Flight Tracker</motion.h2>
+              <div className="grid lg:grid-cols-2 gap-8 items-start">
+                <motion.div variants=${fadeInUp} className="bg-white rounded-2xl shadow-lg overflow-hidden border border-slate-200">
+                  <div className="p-4 bg-slate-100 border-b flex items-center gap-3">
+                    <input type="text" placeholder="Flight number (e.g., RQ‑101)" value=${trackerInput} onChange=${e => setTrackerInput(e.target.value)}
+                      className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500" />
+                    <button onClick=${handleTrack} className="bg-orange-500 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-orange-600 transition">Track</button>
+                  </div>
+                  <div className="relative h-72 bg-[#eef2f6] flex items-center justify-center">
+                    <svg viewBox="0 0 800 400" className="w-full h-full p-2">
+                      <path d="M100,100 L700,100 L700,300 L100,300 Z" fill="#d1d5db" opacity="0.3" />
+                      <circle cx="200" cy="200" r="4" fill="#F97316" />
+                      <circle cx="600" cy="120" r="4" fill="#F97316" />
+                      <motion.path
+                        d="M200,200 C400,50 500,50 600,120"
+                        stroke="#F97316" strokeWidth="2" fill="none" strokeDasharray="5,5"
+                        initial=${{ pathLength: 0 }}
+                        animate=${{ pathLength: 1 }}
+                        transition=${{ duration: 2, ease: 'easeInOut' }}
+                      />
+                      <motion.g
+                        initial=${{ offsetDistance: '0%' }}
+                        animate=${{ offsetDistance: `${trackedFlight.progress * 100}%` }}
+                        transition=${{ duration: 1, ease: 'linear' }}
+                        style=${{ offsetPath: "path('M200,200 C400,50 500,50 600,120')" }}
+                      >
+                        <${Plane} className="h-5 w-5 text-orange-600" transform="rotate(45)" />
+                      </motion.g>
+                    </svg>
+                    <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur rounded-lg px-3 py-1.5 text-sm font-medium">
+                      ${trackedFlight.origin} → ${trackedFlight.destination}
+                    </div>
+                  </div>
+                </motion.div>
+                <motion.div variants=${fadeInUp} className="bg-white rounded-2xl shadow-lg p-6 border border-slate-200 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-heading font-bold">${trackedFlight.flightNumber}</h3>
+                    <span className=${`px-3 py-1 rounded-full text-xs font-semibold ${
+                      trackedFlight.status === 'In Air' ? 'bg-green-100 text-green-700' :
+                      trackedFlight.status === 'On Time' ? 'bg-blue-100 text-blue-700' :
+                      'bg-amber-100 text-amber-700'}`}>
+                      ${trackedFlight.status}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div><p className="text-slate-500">Aircraft</p><p className="font-semibold">${trackedFlight.aircraft}</p></div>
+                    <div><p className="text-slate-500">Estimated Arrival</p><p className="font-semibold">${new Date(trackedFlight.eta).toLocaleTimeString()}</p></div>
+                    <div><p className="text-slate-500">Altitude</p><p className="font-semibold">${trackedFlight.altitude.toLocaleString()} ft</p></div>
+                    <div><p className="text-slate-500">Speed</p><p className="font-semibold">${trackedFlight.speed} km/h</p></div>
+                  </div>
+                  <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <motion.div className="h-full bg-orange-500" initial=${{ width: 0 }}
+                      animate=${{ width: `${trackedFlight.progress * 100}%` }} transition=${{ duration: 1, ease: 'easeOut' }} />
+                  </div>
+                </motion.div>
+              </div>
+            </div>
+          </${AnimatedSection}>
+
+          <!-- ORANGE MILES -->
+          <${AnimatedSection} className="bg-slate-900 text-white py-20 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-orange-600/10 via-transparent to-transparent" />
+            <div className="max-w-7xl mx-auto px-4 relative z-10">
+              <motion.h2 variants=${fadeInUp} className="text-3xl md:text-4xl font-heading font-bold mb-6 text-center">
+                Orange Miles <span className="block text-orange-400 text-xl font-medium">Fly more, earn more, enjoy more</span>
+              </motion.h2>
+              <motion.div variants=${staggerContainer} className="grid md:grid-cols-3 gap-6 mb-12">
+                ${[
+                  { icon: html`<${Gift} className="h-6 w-6 text-orange-400" />`, title: 'Instant Accrual', desc: 'Earn miles on every Kam Air flight.' },
+                  { icon: html`<${Shield} className="h-6 w-6 text-orange-400" />`, title: 'Zero Blackout Dates', desc: 'Redeem miles for any seat, any day.' },
+                  { icon: html`<${Star} className="h-6 w-6 text-orange-400" />`, title: 'Priority Perks', desc: 'Priority check‑in, extra baggage, lounge access.' },
+                ].map(item => html`
+                  <motion.div key=${item.title} variants=${fadeInUp} className="bg-slate-800/60 backdrop-blur rounded-2xl p-6 border border-slate-700 hover:border-orange-500/50 transition-all">
+                    <div className="w-12 h-12 bg-orange-500/20 rounded-xl flex items-center justify-center mb-4">${item.icon}</div>
+                    <h3 className="text-lg font-semibold mb-2">${item.title}</h3>
+                    <p className="text-slate-300 text-sm">${item.desc}</p>
+                  </motion.div>
+                `)}
+              </motion.div>
+              <motion.div variants=${fadeInUp} className="max-w-md mx-auto bg-white rounded-2xl p-6 text-slate-800 shadow-xl">
+                <h4 className="font-heading font-bold text-lg mb-3">Estimate your Miles</h4>
+                <input type="range" min="0" max="100" value=${milesSlider} onChange=${e => setMilesSlider(Number(e.target.value))}
+                  className="w-full h-2 bg-slate-200 rounded-full appearance-none accent-orange-500 mb-2" />
+                <div className="flex justify-between text-xs text-slate-500 mb-4"><span>Short hop</span><span>Long haul</span></div>
+                <p className="text-center text-2xl font-bold text-orange-600">${estimatedMiles.toLocaleString()} Orange Miles</p>
+              </motion.div>
+              <motion.div variants=${fadeInUp} className="text-center mt-10">
+                <button className="bg-orange-500 hover:bg-orange-600 px-8 py-3.5 rounded-full font-semibold text-sm inline-flex items-center gap-2 shadow-lg shadow-orange-500/20 transition-all">
+                  Join Orange Miles in 60 Seconds <${ArrowRight} className="h-4 w-4" />
+                </button>
+              </motion.div>
+            </div>
+          </${AnimatedSection}>
+
+          <!-- FLEET & INFLIGHT -->
+          <${AnimatedSection} className="max-w-7xl mx-auto px-4 py-20">
+            <motion.h2 variants=${fadeInUp} className="text-3xl md:text-4xl font-heading font-bold text-slate-900 mb-8">Fleet & Inflight Experience</motion.h2>
+            <div className="w-full">
+              <div className="flex gap-2 bg-slate-100 rounded-xl p-1.5 mb-8 overflow-x-auto">
+                ${['Fleet Specs', 'Inflight Dining', 'Special Assistance'].map((label, idx) => {
+                  const value = ['fleet', 'dining', 'assist'][idx];
+                  return html`
+                    <button key=${value}
+                      onClick=${() => setActiveEngineTab(value)}
+                      className=${`px-5 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeEngineTab === value ? 'bg-white text-slate-900 shadow' : 'text-slate-600 hover:text-slate-800'}`}
+                    >${label}</button>
+                  `;
+                })}
+              </div>
+              ${activeEngineTab === 'fleet' && html`
+                <div className="grid md:grid-cols-2 gap-6">
+                  ${[
+                    { name: 'Boeing 737', seats: 145, range: '5,500 km', wingspan: '35.8 m', image: 'https://images.unsplash.com/photo-1559066653-62c8c25d0b75?w=600&h=400&fit=crop' },
+                    { name: 'Airbus A340', seats: 260, range: '12,400 km', wingspan: '60.3 m', image: 'https://images.unsplash.com/photo-1520437358207-323b43b50729?w=600&h=400&fit=crop' },
+                  ].map(plane => html`
+                    <motion.div key=${plane.name} variants=${fadeInUp} className="rounded-2xl overflow-hidden shadow-lg border hover:border-orange-200 transition-all">
+                      <img src=${plane.image} alt=${plane.name} className="h-52 w-full object-cover" />
+                      <div className="p-5 bg-white">
+                        <h3 className="font-heading font-bold text-lg mb-3">${plane.name}</h3>
+                        <div className="grid grid-cols-3 gap-4 text-sm">
+                          <div><p className="text-slate-500">Seats</p><p className="font-semibold">${plane.seats}</p></div>
+                          <div><p className="text-slate-500">Range</p><p className="font-semibold">${plane.range}</p></div>
+                          <div><p className="text-slate-500">Wingspan</p><p className="font-semibold">${plane.wingspan}</p></div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  `)}
+                </div>
+              `}
+              ${activeEngineTab === 'dining' && html`<div className="text-center py-12 text-slate-500">Premium meals and comfort services.</div>`}
+              ${activeEngineTab === 'assist' && html`<div className="text-center py-12 text-slate-500">Special assistance and refund protect guarantee.</div>`}
+            </div>
+          </${AnimatedSection}>
+
+          <!-- FOOTER -->
+          <footer className="bg-slate-900 text-slate-300 pt-16 pb-8 border-t border-slate-800">
+            <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+              <div>
+                <div className="flex items-center gap-2 mb-4">
+                  <${Plane} className="h-7 w-7 text-orange-500" />
+                  <span className="font-heading text-lg font-bold text-white">KAM AIR</span>
+                </div>
+                <p className="text-sm mb-4">Trustable Wings – Afghanistan’s flag carrier.</p>
+                <div className="flex gap-3">
+                  <${Smartphone} className="h-5 w-5 text-slate-400" />
+                  <${Apple} className="h-5 w-5 text-slate-400" />
+                  <${PlayCircle} className="h-5 w-5 text-slate-400" />
+                </div>
+              </div>
+              <div>
+                <h4 className="font-semibold text-white mb-3">Quick Links</h4>
+                <ul className="space-y-2 text-sm">
+                  ${['Conditions of Carriage', 'Travel Advisory', 'Cargo Services', 'Complaints', 'Passenger Rights'].map(link => html`
+                    <li key=${link}><a href="#" className="hover:text-orange-400 transition-colors">${link}</a></li>
+                  `)}
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold text-white mb-3">Contact</h4>
+                <ul className="space-y-2 text-sm">
+                  <li className="flex items-center gap-2"><${Phone} className="h-4 w-4 text-orange-400" /> 4422 (Within Afghanistan)</li>
+                  <li className="flex items-center gap-2"><${Phone} className="h-4 w-4 text-orange-400" /> +93 799 974 422 (Worldwide)</li>
+                  <li className="flex items-center gap-2"><${Mail} className="h-4 w-4 text-orange-400" /> info@kamair.com</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold text-white mb-3">Download App</h4>
+                <div className="flex flex-col gap-2">
+                  <button className="bg-white text-slate-800 px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2"><${Apple} className="h-4 w-4" /> App Store</button>
+                  <button className="bg-white text-slate-800 px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2"><${PlayCircle} className="h-4 w-4" /> Google Play</button>
+                </div>
+              </div>
+            </div>
+            <div className="max-w-7xl mx-auto px-4 border-t border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
+              <p>© ${new Date().getFullYear()} Kam Air. All rights reserved.</p>
+              <div className="flex gap-4 mt-2 sm:mt-0">
+                <a href="#" className="hover:text-orange-400">Privacy Policy</a>
+                <a href="#" className="hover:text-orange-400">Terms of Service</a>
+              </div>
+            </div>
+          </footer>
+        </div>
+      `;
+    }
+
+    const root = createRoot(document.getElementById('root'));
+    root.render(html`<${App} />`);
+  </script>
+</body>
+</html>

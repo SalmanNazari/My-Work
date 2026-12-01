@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Neon Brutalist</title>
+<meta name="description" content="An immersive digital playground where light, motion and code collide.">
+
+<!-- Typography: Cabinet Grotesk (display) + Space Grotesk (UI) -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#020617;
+  --magenta:#f967fb;
+  --cyan:#06b6d4;
+  --lime:#a3e635;
+  --glass-bg:rgba(255,255,255,0.03);
+  --glass-border:rgba(255,255,255,0.1);
+  --display:'Cabinet Grotesk','Space Grotesk',system-ui,sans-serif;
+  --body:'Space Grotesk',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+::selection{background:var(--magenta);color:var(--bg)}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:#fff;
+  font-family:var(--body);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:80rem;margin-inline:auto;padding-inline:32px}
+
+/* ============ BACKGROUND LAYERS ============ */
+/* 50px grid — 1px magenta lines @ 5% opacity */
+.grid-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(249,103,251,0.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(249,103,251,0.05) 1px,transparent 1px);
+  background-size:50px 50px;
+}
+/* three.js interaction layer */
+#gl{position:fixed;inset:0;z-index:1;pointer-events:none;width:100%;height:100%}
+
+/* ============ GLASS / NEON PRIMITIVES ============ */
+.glass{
+  background:var(--glass-bg);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:2px;
+}
+.gradient-text{
+  background:linear-gradient(90deg,var(--magenta),var(--cyan),var(--lime));
+  background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  animation:gradientShift 4s linear infinite;
+}
+@keyframes gradientShift{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes pulseGlow{
+  0%,100%{filter:drop-shadow(0 0 2px var(--cyan))}
+  50%{filter:drop-shadow(0 0 10px var(--cyan))}
+}
+
+/* ============ HEADER ============ */
+.site-header{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  background:rgba(2,6,23,0.65);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:24px 32px}
+.brand{display:flex;align-items:center;gap:18px;text-decoration:none;color:#fff}
+.logo-mark{
+  width:28px;height:28px;background:#fff;border-radius:4px;
+  transform:rotate(45deg);display:grid;place-items:center;
+  box-shadow:0 0 14px rgba(255,255,255,0.35);flex:none;
+}
+.logo-mark svg{width:13px;height:13px;transform:rotate(-45deg);fill:#000}
+.brand-name{
+  font-family:var(--display);font-weight:900;font-size:1.875rem;
+  text-transform:uppercase;letter-spacing:-0.02em;line-height:1;
+}
+.nav{display:flex;gap:44px}
+.nav a{
+  font-size:12px;letter-spacing:0.3em;text-transform:uppercase;
+  color:rgba(255,255,255,0.55);text-decoration:none;transition:color .2s,text-shadow .2s;
+}
+.nav a:hover{color:#fff;text-shadow:0 0 10px rgba(6,182,212,0.9)}
+.nav a.active{color:#fff}
+.btn-ghost{
+  font-size:12px;letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--magenta);text-decoration:none;
+  border:2px solid var(--magenta);border-radius:2px;
+  padding:12px 24px;background:transparent;transition:.25s;
+  box-shadow:0 0 15px rgba(249,103,251,0.35);
+}
+.btn-ghost:hover{background:var(--magenta);color:var(--bg);box-shadow:0 0 25px rgba(249,103,251,0.7)}
+@media(max-width:960px){.nav{display:none}}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;z-index:10;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:120px 24px 80px;
+}
+.hero-inner{display:flex;flex-direction:column;align-items:center;gap:44px}
+/* Neon status badge */
+.badge{
+  display:inline-flex;align-items:center;gap:14px;
+  padding:8px 16px;border-left:4px solid var(--cyan);
+  font-size:12px;letter-spacing:0.4em;text-transform:uppercase;color:var(--cyan);
+}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);flex:none;animation:pulseGlow 2s ease-in-out infinite}
+.headline{
+  font-family:var(--display);font-weight:900;text-transform:uppercase;
+  letter-spacing:-0.05em;line-height:0.8;
+  font-size:clamp(4.25rem,12vw,11rem);
+  display:flex;flex-direction:column;
+}
+.lede{
+  max-width:48rem;font-weight:300;
+  font-size:clamp(1rem,1.6vw,1.25rem);line-height:1.65;
+  color:rgba(255,255,255,0.75);
+}
+.cta-row{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.btn-primary{
+  display:inline-block;background:var(--lime);color:var(--bg);
+  font-family:var(--display);font-weight:800;font-size:15px;
+  text-transform:uppercase;letter-spacing:0.1em;text-decoration:none;
+  padding:20px 44px;border-radius:2px;
+  box-shadow:0 0 20px rgba(163,230,53,0.55);
+  transition:transform .2s,box-shadow .2s;
+}
+.btn-primary:hover{transform:translateY(-4px);box-shadow:0 0 38px rgba(163,230,53,0.85)}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:14px;
+  padding:14px 30px;border-radius:2px;text-decoration:none;
+  color:var(--magenta);font-size:13px;font-weight:500;
+  letter-spacing:0.2em;text-transform:uppercase;transition:.25s;
+}
+.btn-secondary .play{
+  width:34px;height:34px;border-radius:50%;flex:none;
+  display:grid;place-items:center;background:rgba(255,255,255,0.12);transition:.25s;
+}
+.btn-secondary .play svg{width:11px;height:11px;fill:#fff;transition:.25s}
+.btn-secondary:hover{border-color:rgba(249,103,251,0.6);box-shadow:0 0 15px rgba(249,103,251,0.35)}
+.btn-secondary:hover .play{background:var(--magenta);box-shadow:0 0 18px rgba(249,103,251,0.7)}
+.btn-secondary:hover .play svg{fill:var(--bg)}
+
+/* ============ FOOTER (add position:sticky;bottom:0 for sticky mode) ============ */
+.site-footer{
+  position:relative;z-index:20;
+  border-top:1px solid rgba(255,255,255,0.05);
+  background:rgba(0,0,0,0.4);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  padding:48px 24px;
+}
+.footer-inner{display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center}
+/* Interaction protocol card */
+.protocol-card{
+  padding:16px 24px;background:var(--glass-bg);
+  border:1px solid var(--magenta);border-radius:2px;
+  box-shadow:0 0 15px rgba(249,103,251,0.4);
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+  max-width:420px;
+}
+.cursor-icon{
+  width:40px;height:40px;fill:none;stroke:var(--magenta);stroke-width:2;stroke-linejoin:round;
+  animation:cursorPulse 2s ease-in-out infinite;
+}
+@keyframes cursorPulse{
+  0%,100%{filter:drop-shadow(0 0 4px rgba(249,103,251,0.6));transform:translate(0,0)}
+  50%{filter:drop-shadow(0 0 12px rgba(249,103,251,1));transform:translate(2px,2px)}
+}
+.protocol-label{color:var(--magenta);font-size:10px;font-weight:700;letter-spacing:0.35em;text-transform:uppercase}
+.protocol-desc{font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.6);line-height:1.8}
+/* Social grid — 56x56 glass cards */
+.social-grid{display:grid;grid-template-columns:repeat(2,56px);gap:16px;justify-items:center}
+.social{
+  width:56px;height:56px;display:grid;place-items:center;
+  border-radius:2px;color:rgba(255,255,255,0.85);transition:.25s;
+}
+.social svg{width:22px;height:22px}
+.social:hover{backdrop-filter:none;-webkit-backdrop-filter:none;transform:translateY(-3px)}
+.social.magenta:hover{border-color:var(--magenta);color:var(--magenta);background:rgba(249,103,251,0.08);box-shadow:0 0 18px rgba(249,103,251,0.6)}
+.social.cyan:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(6,182,212,0.08);box-shadow:0 0 18px rgba(6,182,212,0.6)}
+.social.lime:hover{border-color:var(--lime);color:var(--lime);background:rgba(163,230,53,0.08);box-shadow:0 0 18px rgba(163,230,53,0.6)}
+.social.white:hover{border-color:#fff;color:#fff;background:rgba(255,255,255,0.08);box-shadow:0 0 18px rgba(255,255,255,0.5)}
+.copyright{margin-top:44px;text-align:center;font-size:12px;letter-spacing:0.25em;text-transform:uppercase;color:rgba(255,255,255,0.5)}
+@media(max-width:800px){.footer-inner{grid-template-columns:1fr;justify-items:center}.protocol-card{align-items:center;text-align:center}}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="grid-bg" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#">
+      <span class="logo-mark"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg></span>
+      <span class="brand-name">Nexus</span>
+    </a>
+    <nav class="nav">
+      <a href="#">Work</a>
+      <a href="#">Services</a>
+      <a href="#">About</a>
+      <a href="#" class="active">Labs</a>
+    </nav>
+    <a class="btn-ghost" href="#">Get In Touch</a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<main>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="badge glass"><span class="dot"></span>System Online — Interactive Mode</div>
+      <h1 class="headline">
+        <span>Neon</span>
+        <span class="gradient-text">Brutalist</span>
+      </h1>
+      <p class="lede">An immersive digital playground where light, motion and code collide. Move your cursor to distort the field — click to shift the spectrum.</p>
+      <div class="cta-row">
+        <a class="btn-primary" href="#">Explore The Void</a>
+        <a class="btn-secondary glass" href="#">
+          <span class="play"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg></span>
+          Watch Showreel
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="protocol-card">
+      <svg class="cursor-icon" viewBox="0 0 24 24"><path d="M6 3v18l5-4.5 3 6.5 3-1.5-3-6.5 6-.5z"/></svg>
+      <h2 class="protocol-label">Interaction Protocol</h2>
+      <p class="protocol-desc">Move cursor to distort field · Click to shift color spectrum</p>
+    </div>
+    <div class="social-grid">
+      <a class="social glass magenta" href="#" aria-label="Twitter">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 5.8c-.7.3-1.5.6-2.3.7.8-.5 1.5-1.3 1.8-2.2-.8.5-1.7.8-2.6 1A4.1 4.1 0 0 0 12 8.9c0 .3 0 .6.1.9-3.4-.2-6.4-1.8-8.4-4.3-.4.6-.6 1.3-.6 2.1 0 1.4.7 2.7 1.8 3.4-.7 0-1.3-.2-1.9-.5v.1c0 2 1.4 3.7 3.3 4.1-.3.1-.7.1-1.1.1-.3 0-.5 0-.8-.1.5 1.6 2 2.8 3.9 2.8A8.3 8.3 0 0 1 2 19.5a11.6 11.6 0 0 0 6.3 1.8c7.5 0 11.7-6.3 11.7-11.7v-.5c.8-.6 1.5-1.3 2-2.1z"/></svg>
+      </a>
+      <a class="social glass cyan" href="#" aria-label="Instagram">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.6" fill="currentColor"/></svg>
+      </a>
+      <a class="social glass lime" href="#" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.5c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+      </a>
+      <a class="social glass white" href="#" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.5c0-1.31-.02-3-1.83-3-1.83 0-2.11 1.43-2.11 2.9V21H9z"/></svg>
+      </a>
+    </div>
+  </div>
+  <p class="copyright">© 2025 Nexus Studio — All Signals Reserved</p>
+</footer>
+
+<!-- ============ INTERACTION LAYER (three.js) ============ -->
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
+camera.position.set(0, 0, 16);
+
+/* Color spectrums — click cycles through them */
+const palettes = [
+  [0xf967fb, 0x06b6d4, 0xa3e635],
+  [0x06b6d4, 0xa3e635, 0xf967fb],
+  [0xa3e635, 0xf967fb, 0x06b6d4]
+];
+const paletteColors = palettes.map(p => p.map(h => new THREE.Color(h)));
+let paletteIndex = 0;
+
+const mouse = new THREE.Vector2(0, 0);
+const smoothMouse = new THREE.Vector2(0, 0);
+
+const POINTS = 24, SEG = 140, RADIAL = 10;
+
+class Tube {
+  constructor({baseY, amp, speed, phase, radius, z}){
+    Object.assign(this, {baseY, amp, speed, phase, radius, z});
+    this.material = new THREE.MeshBasicMaterial({
+      transparent:true, opacity:0.7,
+      blending:THREE.AdditiveBlending, depthWrite:false
+    });
+    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
+    scene.add(this.mesh);
+    this.points = Array.from({length:POINTS}, () => new THREE.Vector3());
+  }
+  update(t, mx, my, target){
+    for(let i = 0; i < POINTS; i++){
+      const u = i / (POINTS - 1);
+      let x = (u - 0.5) * 46;
+      let y = this.baseY
+        + Math.sin(t * this.speed + u * 5.5 + this.phase) * this.amp
+        + Math.sin(t * this.speed * 0.7 + u * 10 + this.phase * 1.7) * this.amp * 0.4;
+      /* cursor distortion field */
+      const dx = x - mx, dy = y - my;
+      const d2 = dx * dx + dy * dy;
+      const d = Math.sqrt(d2) + 1e-4;
+      const push = Math.exp(-d2 / 16) * 3.2;
+      x += (dx / d) * push * 0.55;
+      y += (dy / d) * push;
+      this.points[i].set(x, y, this.z);
+    }
+    const curve = new THREE.CatmullRomCurve3(this.points);
+    const geo = new THREE.TubeGeometry(curve, SEG, this.radius, RADIAL, false);
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = geo;
+    this.material.color.lerp(target, 0.05);
+  }
+}
+
+const tubes = [
+  new Tube({baseY: 2.4,  amp:1.5, speed:0.8, phase:0.0, radius:0.55, z:-3}),
+  new Tube({baseY:-0.2,  amp:2.1, speed:0.6, phase:2.0, radius:0.70, z: 0}),
+  new Tube({baseY:-2.8,  amp:1.6, speed:1.0, phase:4.0, radius:0.50, z: 3})
+];
+tubes.forEach((t,i) => t.material.color.set(palettes[0][i]));
+
+addEventListener('mousemove', e => {
+  mouse.x = (e.clientX / innerWidth) * 2 - 1;
+  mouse.y = -((e.clientY / innerHeight) * 2 - 1);
+});
+/* click shifts the spectrum (ignore UI clicks) */
+addEventListener('click', e => {
+  if (e.target.closest('a, button, header, footer, nav')) return;
+  paletteIndex = (paletteIndex + 1) % palettes.length;
+});
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock();
+
+function tick(){
+  const t = clock.getElapsedTime();
+  smoothMouse.lerp(mouse, 0.06);
+  const mx = smoothMouse.x * 17, my = smoothMouse.y * 9;
+  tubes.forEach((tube, i) => tube.update(t, mx, my, paletteColors[paletteIndex][i]));
+  camera.position.x += (smoothMouse.x * 2 - camera.position.x) * 0.05;
+  camera.position.y += (smoothMouse.y * 1.2 - camera.position.y) * 0.05;
+  camera.lookAt(0, 0, 0);
+  renderer.render(scene, camera);
+  if(!reduce) requestAnimationFrame(tick);
+}
+
+function resize(){
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  if(reduce) tick();
+}
+addEventListener('resize', resize);
+resize();
+tick();
+</script>
+</body>
+</html>

@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Essential - Beauty & Lifestyle</title>
+    <!-- Importing Google Fonts for a premium look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            color: #1a1a1a;
+            background-color: #ffffff;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, .serif {
+            font-family: 'Playfair Display', serif;
+            font-weight: 400;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* Buttons */
+        .btn-black {
+            display: inline-block;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+            border: 1px solid #1a1a1a;
+        }
+
+        .btn-black:hover {
+            opacity: 0.8;
+        }
+
+        .btn-outline {
+            display: inline-block;
+            background-color: transparent;
+            color: #1a1a1a;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid #1a1a1a;
+            transition: all 0.3s;
+        }
+
+        .btn-outline:hover {
+            background-color: #1a1a1a;
+            color: #ffffff;
+        }
+
+        /* Header */
+        header {
+            padding: 25px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-box {
+            width: 28px;
+            height: 28px;
+            background-color: #1a1a1a;
+            border-radius: 4px;
+        }
+
+        nav ul {
+            display: flex;
+            gap: 40px;
+            font-size: 13px;
+            font-weight: 400;
+            color: #888;
+        }
+
+        nav ul li:hover {
+            color: #1a1a1a;
+            cursor: pointer;
+        }
+
+        .cart-icon {
+            font-size: 20px;
+            line-height: 1;
+            border: 1px solid #e5e5e5;
+            padding: 8px 14px;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 0 40px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            color: #888;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            margin-bottom: 30px;
+            line-height: 1.1;
+            letter-spacing: -1px;
+        }
+
+        .hero-img {
+            margin-top: 60px;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 3/4.5;
+            background-color: #fdfbf7;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .hero-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Brand Statement Section */
+        .brand-section {
+            padding: 100px 0;
+            display: flex;
+            justify-content: space-between;
+            gap: 60px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .brand-label {
+            flex: 1;
+            font-size: 14px;
+            letter-spacing: 1px;
+            color: #888;
+        }
+
+        .brand-content {
+            flex: 2;
+        }
+
+        .brand-content p {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #444;
+            max-width: 600px;
+        }
+
+        /* Product Grid 1 */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+        }
+
+        .section-header h2 {
+            font-size: 28px;
+        }
+
+        .product-grid-1 {
+            padding: 60px 0;
+        }
+
+        .grid-container-3col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .product-card h3 {
+            font-size: 16px;
+            font-family: 'Lato', sans-serif;
+            font-weight: 400;
+        }
+
+        .product-img-container {
+            aspect-ratio: 1/1.2;
+            background-color: #f8f8f8;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .product-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Logos Carousel */
+        .logos-section {
+            padding: 40px 0;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .circle-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: #f4f4f4;
+            overflow: hidden;
+        }
+
+        .circle-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Sales Banner */
+        .sales-banner {
+            padding: 100px 0;
+            text-align: center;
+            background-color: #f9f8f6;
+            margin: 40px 0;
+        }
+
+        .sales-banner h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .stars {
+            font-size: 20px;
+            letter-spacing: 5px;
+            margin-bottom: 25px;
+        }
+
+        /* Values Section */
+        .values-section {
+            padding: 60px 0 100px;
+        }
+
+        .values-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .values-header h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .values-layout {
+            display: flex;
+            gap: 40px;
+            align-items: stretch;
+        }
+
+        .values-left {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .value-block {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .value-block h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+        }
+
+        .value-block p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        .value-img {
+            aspect-ratio: 16/10;
+            background-color: #f0f0f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .value-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .values-right {
+            flex: 1.8;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .value-grid-img {
+            background-color: #f0f0f0;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 1/1;
+        }
+
+        .value-grid-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Blog Section */
+        .blog-section {
+            padding: 60px 0 100px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 30px;
+            grid-template-areas: 
+                "featured featured ."
+                "small1 small2 small3";
+        }
+
+        .blog-featured {
+            grid-area: featured;
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+        }
+
+        .blog-featured img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .blog-featured-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 40px;
+            background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%);
+            color: #fff;
+            box-sizing: border-box;
+        }
+
+        .blog-featured-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .blog-featured-content a {
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        .blog-small {
+            grid-area: auto;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .blog-small-img {
+            aspect-ratio: 1/1.2;
+            background-color: #eee;
+            overflow: hidden;
+        }
+
+        .blog-small-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .blog-small-content {
+            padding: 10px 0;
+        }
+
+        .blog-small-content h4 {
+            font-family: 'Lato', sans-serif;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .blog-small-content a {
+            font-size: 12px;
+            text-decoration: underline;
+            color: #555;
+        }
+
+        /* FAQ Section */
+        .faq-section {
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        .faq-section h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 40px auto;
+            text-align: left;
+        }
+
+        .faq-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+        }
+
+        .faq-item span {
+            font-size: 16px;
+        }
+
+        .faq-item .plus {
+            font-size: 24px;
+            font-weight: 300;
+        }
+
+        /* Footer Banner */
+        .footer-banner {
+            background-color: #f0efed;
+            padding: 100px 0;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .footer-banner h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .footer-banner-img-container {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .fb-img {
+            width: 100px;
+            height: 140px;
+            background-color: #dcdcdc;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .fb-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Main Footer */
+        footer {
+            padding: 80px 0 20px;
+            background-color: #ffffff;
+        }
+
+        .footer-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 60px;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-socials span {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            padding: 40px 0;
+            border-top: 1px solid #f0f0f0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .footer-col h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-family: 'Lato', sans-serif;
+        }
+
+        .footer-col ul li, .footer-col p {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 12px;
+            line-height: 1.6;
+            cursor: pointer;
+        }
+
+        .footer-col ul li:hover {
+            color: #1a1a1a;
+        }
+
+        .footer-big-title {
+            text-align: center;
+            font-size: 150px;
+            font-family: 'Playfair Display', serif;
+            font-weight: 400;
+            letter-spacing: -5px;
+            color: #1a1a1a;
+            opacity: 0.05;
+            line-height: 1;
+            margin-top: 40px;
+            overflow: hidden;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-inner">
+            <div class="logo-box"></div>
+            <nav>
+                <ul>
+                    <li>Home</li>
+                    <li>Shop</li>
+                    <li>New Arrivals</li>
+                    <li>Stories</li>
+                </ul>
+            </nav>
+            <div class="cart-icon">🛒</div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="container hero">
+        <p class="breadcrumb">Home / Shop / Essentials</p>
+        <h1>Built To Buy,<br>Designed To Delight</h1>
+        <a href="#" class="btn-black">Shop Now</a>
+        <div class="hero-img">
+            <img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&h=800&fit=crop&crop=center" alt="Essential Product Bottle">
+        </div>
+    </section>
+
+    <!-- Brand Statement -->
+    <section class="container brand-section">
+        <div class="brand-label">Minimalist</div>
+        <div class="brand-content">
+            <p>Our story, we believe that good design should be both beautiful and practical. That's why we offer a collection of carefully curated essentials—each chosen for its purpose, quality, and timeless appeal.</p>
+        </div>
+    </section>
+
+    <!-- Product Grid 1 -->
+    <section class="container product-grid-1">
+        <div class="section-header">
+            <h2>Find Products That Perfectly Match<br>Your Lifestyle</h2>
+            <a href="#" class="btn-outline">Shop all</a>
+        </div>
+        <div class="grid-container-3col">
+            <div class="product-card">
+                <h3>Skin Harmonizer</h3>
+                <div class="product-img-container">
+                    <img src="https://images.unsplash.com/photo-1620916297397-a4a5402a3c6c?w=400&h=500&fit=crop&crop=center" alt="Skin Harmonizer">
+                </div>
+            </div>
+            <div class="product-card">
+                <h3>Color Corrector</h3>
+                <div class="product-img-container">
+                    <img src="https://images.unsplash.com/photo-1629198688000-71f23e745b6e?w=400&h=500&fit=crop&crop=center" alt="Color Corrector">
+                </div>
+            </div>
+            <div class="product-card">
+                <h3>Eye Contour</h3>
+                <div class="product-img-container">
+                    <img src="https://images.unsplash.com/photo-1618331835717-801e976710b2?w=400&h=500&fit=crop&crop=center" alt="Eye Contour">
+                </div>
+            </div>
+            <div class="product-card">
+                <h3>Stimulating Night Serum</h3>
+                <div class="product-img-container">
+                    <img src="https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?w=400&h=500&fit=crop&crop=center" alt="Night Serum">
+                </div>
+            </div>
+            <div class="product-card">
+                <h3>Balancing Tone</h3>
+                <div class="product-img-container">
+                    <img src="https://images.unsplash.com/photo-1617897903246-719242758050?w=400&h=500&fit=crop&crop=center" alt="Balancing Tone">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Logos Bar -->
+    <section class="container logos-section">
+        <div class="circle-logo"><img src="https://images.unsplash.com/photo-1599305090598-fe179d501227?w=150&h=150&fit=crop&crop=center" alt="Brand"></div>
+        <div class="circle-logo"><img src="https://images.unsplash.com/photo-1615397001111-1172fb3db154?w=150&h=150&fit=crop&crop=center" alt="Brand"></div>
+        <div class="circle-logo"><img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=150&h=150&fit=crop&crop=center" alt="Brand"></div>
+        <div class="circle-logo"><img src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=150&h=150&fit=crop&crop=center" alt="Brand"></div>
+        <div class="circle-logo"><img src="https://images.unsplash.com/photo-1515688594390-b649af70d282?w=150&h=150&fit=crop&crop=center" alt="Brand"></div>
+        <div class="circle-logo"><img src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=150&h=150&fit=crop&crop=center" alt="Brand"></div>
+        <div class="circle-logo"><img src="https://images.unsplash.com/photo-1515688594390-b649af70d282?w=150&h=150&fit=crop&crop=center" alt="Brand"></div>
+    </section>
+
+    <!-- Sales Banner -->
+    <section class="container sales-banner">
+        <h2>1200+ Products Got<br>Sold Last Month</h2>
+        <div class="stars">★★★★★</div>
+        <a href="#" class="btn-black">Shop Now</a>
+    </section>
+
+    <!-- Values Section -->
+    <section class="container values-section">
+        <div class="values-header">
+            <h2>Where Timeless Values Meet<br>Modern Vision</h2>
+            <a href="#" class="btn-outline">Discover our Story</a>
+        </div>
+        <div class="values-layout">
+            <!-- Left Column -->
+            <div class="values-left">
+                <div class="value-block">
+                    <h3>Sustainable Elegance</h3>
+                    <p>At the core of our philosophy, we revere the harmony between natural beauty and responsible living. Every formulation is carefully crafted to honor both.</p>
+                    <div class="value-img">
+                        <img src="https://images.unsplash.com/photo-1521575107034-e0fa0b594529?w=600&h=400&fit=crop&crop=center" alt="Sustainable">
+                    </div>
+                </div>
+                <div class="value-block">
+                    <h3>Natural Integrity</h3>
+                    <p>We invite you to explore a world where clarity meets nature's time-honored beauty. Rooted in transparency, our approach celebrates the purity of each ingredient.</p>
+                    <div class="value-img">
+                        <img src="https://images.unsplash.com/photo-1615383382582-0d52bc6c25e1?w=600&h=400&fit=crop&crop=center" alt="Natural">
+                    </div>
+                </div>
+                <div class="value-block">
+                    <h3>Conscious Design</h3>
+                    <p>Delicate details, purposeful forms. Essential embodies an enduring dedication to sustainable beauty that enriches both the skin and the spirit.</p>
+                    <div class="value-img">
+                        <img src="https://images.unsplash.com/photo-1615397001111-1172fb3db154?w=600&h=400&fit=crop&crop=center" alt="Conscious">
+                    </div>
+                </div>
+            </div>
+            <!-- Right Column (2x2 Grid) -->
+            <div class="values-right">
+                <div class="value-grid-img">
+                    <img src="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=400&h=400&fit=crop&crop=center" alt="Floral">
+                </div>
+                <div class="value-grid-img">
+                    <img src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=400&h=400&fit=crop&crop=center" alt="Night">
+                </div>
+                <div class="value-grid-img">
+                    <img src="https://images.unsplash.com/photo-1618331835717-801e976710b2?w=400&h=400&fit=crop&crop=center" alt="Ritual">
+                </div>
+                <div class="value-grid-img">
+                    <img src="https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?w=400&h=400&fit=crop&crop=center" alt="Aroma">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blog Section -->
+    <section class="container blog-section">
+        <div class="section-header">
+            <h2>Explore Beauty Reads Tailored to<br>Your Lifestyle</h2>
+            <a href="#" class="btn-outline">Shop all</a>
+        </div>
+        <div class="blog-grid">
+            <!-- Large Featured Item -->
+            <div class="blog-featured">
+                <img src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=800&h=600&fit=crop&crop=center" alt="featured">
+                <div class="blog-featured-content">
+                    <h3>Expert advice and simple routines to elevate your daily glow</h3>
+                    <a href="#">Read More</a>
+                </div>
+            </div>
+            <!-- Small Blog Item 1 -->
+            <div class="blog-small">
+                <div class="blog-small-img">
+                    <img src="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=300&h=400&fit=crop&crop=center" alt="blog">
+                </div>
+                <div class="blog-small-content">
+                    <h4>Clean Beauty</h4>
+                    <a href="#">Read More</a>
+                </div>
+            </div>
+            <!-- Small Blog Item 2 -->
+            <div class="blog-small">
+                <div class="blog-small-img">
+                    <img src="https://images.unsplash.com/photo-1618331835717-801e976710b2?w=300&h=400&fit=crop&crop=center" alt="blog">
+                </div>
+                <div class="blog-small-content">
+                    <h4>Clean Beauty</h4>
+                    <a href="#">Read More</a>
+                </div>
+            </div>
+            <!-- Small Blog Item 3 -->
+            <div class="blog-small">
+                <div class="blog-small-img">
+                    <img src="https://images.unsplash.com/photo-1521575107034-e0fa0b594529?w=300&h=400&fit=crop&crop=center" alt="blog">
+                </div>
+                <div class="blog-small-content">
+                    <h4>Clean Beauty</h4>
+                    <a href="#">Read More</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="container faq-section">
+        <h2>Your Questions Answered</h2>
+        <a href="#" class="btn-outline">Send us a message</a>
+        <div class="faq-container">
+            <div class="faq-item">
+                <span>What makes our products different?</span>
+                <span class="plus">+</span>
+            </div>
+            <div class="faq-item">
+                <span>Do you offer free shipping?</span>
+                <span class="plus">+</span>
+            </div>
+            <div class="faq-item">
+                <span>What is your return policy?</span>
+                <span class="plus">+</span>
+            </div>
+            <div class="faq-item">
+                <span>Do you offer discounts on promotions?</span>
+                <span class="plus">+</span>
+            </div>
+            <div class="faq-item">
+                <span>How can I track my order?</span>
+                <span class="plus">+</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Banner -->
+    <section class="footer-banner">
+        <h2>The Perfect Products Just A<br>Click Away</h2>
+        <div class="stars">★★★★★</div>
+        <a href="#" class="btn-black">Shop Now</a>
+        <div class="footer-banner-img-container">
+            <div class="fb-img"><img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=300&h=400&fit=crop&crop=center" alt="product"></div>
+            <div class="fb-img"><img src="https://images.unsplash.com/photo-1629198688000-71f23e745b6e?w=300&h=400&fit=crop&crop=center" alt="product"></div>
+        </div>
+    </section>
+
+    <!-- Main Footer -->
+    <footer class="container">
+        <div class="footer-top">
+            <div class="logo-box"></div>
+            <div class="footer-socials">
+                <span>🕊️</span>
+                <span>🐦</span>
+                <span>📷</span>
+            </div>
+        </div>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Essential</h4>
+                <ul>
+                    <li>Home</li>
+                    <li>Shop</li>
+                    <li>New Arrivals</li>
+                    <li>Stories</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Our Policies</h4>
+                <ul>
+                    <li>Shipping Policy</li>
+                    <li>Return Policy</li>
+                    <li>Privacy Policy</li>
+                    <li>Terms of Service</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <ul>
+                    <li>Contact Us</li>
+                    <li>hello@essential.com</li>
+                    <li>+1 (555) 123-4567</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Newsletter</h4>
+                <p>Sign up to receive updates on new arrivals and special offers.</p>
+            </div>
+        </div>
+        <div class="footer-big-title">ESSENTIAL</div>
+    </footer>
+
+</body>
+</html>

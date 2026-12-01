@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turnkey Consultancy — Growth, engineered for contractors & trade operators</title>
+<meta name="description" content="Turnkey Consultancy helps contractors, maintenance crews and facility-service companies win better work, protect margin and build operations that hold up under growth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..700&family=IBM+Plex+Mono:wght@400;500;600&family=Libre+Franklin:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --paper:#F3EFE6; --paper-2:#EAE4D4; --paper-3:#DFD7C2;
+  --ink:#191813; --ink-soft:#26241C; --ink-2:#31302A;
+  --gray:#8C8577; --gray-l:#B9B19E;
+  --navy:#22304A; --navy-deep:#161F31;
+  --accent:#F04E23; --accent-deep:#C23A10; --accent-soft:rgba(240,78,35,.14);
+  --tape:rgba(240,78,35,.82);
+  --shadow-hard:6px 6px 0 rgba(25,24,19,.9);
+  --shadow-soft:0 24px 60px -24px rgba(25,24,19,.35);
+  --ease:cubic-bezier(.22,.9,.24,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --f-display:'Anton',sans-serif;
+  --f-body:'Libre Franklin',sans-serif;
+  --f-serif:'Fraunces',serif;
+  --f-mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--f-body); background:var(--paper); color:var(--ink);
+  font-size:17px; line-height:1.6; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--accent);color:#1c120b}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px;border-radius:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:fixed;top:-60px;left:16px;z-index:999;background:var(--ink);color:var(--paper);padding:10px 18px;font-family:var(--f-mono);font-size:12px;transition:top .3s}
+.skip:focus{top:12px}
+
+/* ============ GRAIN + VIGNETTE ============ */
+.grain{position:fixed;inset:-50%;z-index:98;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 8s steps(10) infinite}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-2%,2%)}40%{transform:translate(2%,-1%)}60%{transform:translate(-1%,-2%)}80%{transform:translate(1%,2%)}}
+.vignette{position:fixed;inset:0;z-index:97;pointer-events:none;background:radial-gradient(120% 120% at 50% 45%,transparent 68%,rgba(25,24,19,.14))}
+
+/* ============ LOADER ============ */
+#loader{position:fixed;inset:0;z-index:200;background:var(--ink);display:grid;place-items:center;transition:transform .8s var(--ease-out) .1s;color:var(--paper)}
+#loader.done{transform:translateY(-101%)}
+.loader-mark{font-family:var(--f-display);font-size:clamp(2.4rem,7vw,5rem);letter-spacing:.04em;display:flex;align-items:baseline;overflow:hidden}
+.loader-mark span{display:inline-block;animation:lrise .7s var(--ease-out) both;animation-delay:calc(var(--i)*.05s)}
+@keyframes lrise{from{transform:translateY(110%)}to{transform:translateY(0)}}
+.loader-mark .ast{color:var(--accent);margin-left:.1em;animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-sub{position:absolute;bottom:10vh;font-family:var(--f-mono);font-size:11px;letter-spacing:.3em;color:var(--gray-l)}
+
+/* ============ PROGRESS + NAV ============ */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:120}
+.nav{position:fixed;top:3px;left:0;right:0;z-index:110;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(18px,4vw,54px);transition:background .4s,box-shadow .4s,border-color .4s;border-bottom:1px solid transparent}
+.nav.scrolled{background:rgba(243,239,230,.9);backdrop-filter:blur(10px);border-color:rgba(25,24,19,.14);box-shadow:0 10px 30px -20px rgba(25,24,19,.4)}
+.logo{display:flex;align-items:baseline;gap:8px;text-decoration:none;font-family:var(--f-display);font-size:1.35rem;letter-spacing:.03em}
+.logo .ast{color:var(--accent);display:inline-block;animation:spin 9s linear infinite}
+.logo small{font-family:var(--f-mono);font-size:9px;letter-spacing:.32em;color:var(--gray);transform:translateY(-2px)}
+.nav-links{display:flex;gap:clamp(14px,2.2vw,30px);list-style:none}
+.nav-links a{text-decoration:none;font-size:.83rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;position:relative;padding:4px 0;color:var(--ink-soft)}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1);transform-origin:left}
+.nav-cta{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;background:var(--ink);color:var(--paper);padding:11px 18px;border:1px solid var(--ink);transition:.3s var(--ease)}
+.nav-cta:hover{background:var(--accent);border-color:var(--accent);color:#1c120b;transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.menu-btn{display:none;background:none;border:none;width:44px;height:44px;position:relative;z-index:130}
+.menu-btn span{position:absolute;left:10px;right:10px;height:2px;background:var(--ink);transition:.35s var(--ease)}
+.menu-btn span:nth-child(1){top:16px}.menu-btn span:nth-child(2){top:22px}.menu-btn span:nth-child(3){top:28px}
+body.menu-open .menu-btn span:nth-child(1){top:22px;transform:rotate(45deg)}
+body.menu-open .menu-btn span:nth-child(2){opacity:0}
+body.menu-open .menu-btn span:nth-child(3){top:22px;transform:rotate(-45deg)}
+#mobileMenu{position:fixed;inset:0;z-index:125;background:var(--ink);color:var(--paper);transform:translateY(-102%);transition:transform .65s var(--ease-out);display:flex;flex-direction:column;justify-content:center;padding:80px clamp(24px,8vw,80px)}
+body.menu-open #mobileMenu{transform:translateY(0)}
+body.menu-open{overflow:hidden}
+#mobileMenu a{font-family:var(--f-display);font-size:clamp(2.2rem,9vw,4rem);text-decoration:none;text-transform:uppercase;line-height:1.15;display:flex;align-items:baseline;gap:14px;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .6s var(--ease-out),color .3s}
+#mobileMenu a small{font-family:var(--f-mono);font-size:11px;color:var(--accent);letter-spacing:.2em}
+#mobileMenu a:hover{color:var(--accent)}
+body.menu-open #mobileMenu a{opacity:1;transform:none;transition-delay:calc(.15s + var(--i)*.06s)}
+.mmenu-foot{margin-top:6vh;font-family:var(--f-mono);font-size:11px;letter-spacing:.2em;color:var(--gray)}
+
+/* ============ SHARED ============ */
+section{position:relative;scroll-margin-top:84px}
+.wrap{width:min(1240px,92%);margin:0 auto;position:relative}
+.chapter{display:flex;align-items:center;gap:14px;font-family:var(--f-mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;margin-bottom:26px}
+.chapter b{color:var(--accent-deep);font-weight:600}
+.dark .chapter b{color:var(--accent)}
+.chapter::after{content:"";height:1px;flex:0 0 clamp(40px,8vw,110px);background:currentColor;opacity:.5}
+h2.display{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(2.3rem,5.6vw,4.4rem);line-height:1.02;letter-spacing:.01em}
+.serif-i{font-family:var(--f-serif);font-style:italic;font-weight:500;text-transform:none;letter-spacing:0}
+.hl{position:relative;z-index:1;white-space:nowrap}
+.hl::before{content:"";position:absolute;inset:.06em -.12em -.02em;background:var(--accent);z-index:-1;transform:rotate(-1.2deg) scaleX(0);transform-origin:left;transition:transform .8s var(--ease-out) .35s}
+.in .hl::before,.hl.now::before{transform:rotate(-1.2deg) scaleX(1)}
+.hl.paper-hl::before{background:var(--paper-3)}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent-deep)}
+.lede{font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--ink-2);max-width:56ch}
+.dark .lede{color:#CFC8B8}
+.halftone{background-image:radial-gradient(rgba(25,24,19,.35) 1px,transparent 1.7px);background-size:9px 9px}
+.dark .halftone{background-image:radial-gradient(rgba(243,239,230,.25) 1px,transparent 1.7px)}
+.rip{position:absolute;left:-2%;right:-2%;top:-13px;height:15px;background:var(--rip-c,var(--paper));clip-path:polygon(0 62%,2% 30%,4% 68%,6% 22%,8% 58%,10% 35%,12% 72%,14% 28%,16% 60%,18% 40%,20% 76%,23% 26%,25% 64%,27% 38%,29% 70%,31% 30%,33% 58%,35% 20%,38% 66%,40% 36%,42% 74%,44% 28%,46% 60%,48% 42%,50% 78%,53% 30%,55% 62%,57% 24%,59% 68%,61% 40%,63% 72%,65% 32%,67% 58%,69% 22%,72% 64%,74% 38%,76% 74%,78% 30%,80% 60%,82% 26%,84% 68%,86% 42%,88% 76%,90% 34%,92% 62%,94% 24%,96% 58%,98% 40%,100% 66%,100% 101%,0 101%)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-weight:700;font-size:.95rem;letter-spacing:.02em;padding:17px 30px;border:2px solid var(--ink);position:relative;transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .3s,color .3s;background:transparent;color:var(--ink)}
+.btn .arr{transition:transform .3s var(--ease)}
+.btn:hover .arr{transform:translateX(5px)}
+.btn-primary{background:var(--accent);border-color:var(--ink);color:#1c120b;box-shadow:5px 5px 0 var(--ink)}
+.btn-primary:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.btn-primary:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper);transform:translate(-2px,-2px);box-shadow:5px 5px 0 rgba(25,24,19,.25)}
+.dark .btn-ghost{border-color:var(--paper);color:var(--paper)}
+.dark .btn-ghost:hover{background:var(--paper);color:var(--ink)}
+.dark .btn-primary{box-shadow:5px 5px 0 rgba(0,0,0,.55)}
+
+/* Reveals */
+[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .8s var(--ease-out),transform .9s var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
+[data-reveal="left"]{transform:translateX(-40px)}
+[data-reveal="right"]{transform:translateX(40px)}
+[data-reveal="scale"]{transform:scale(.92)}
+[data-reveal="tilt"]{transform:translateY(40px) rotate(calc(var(--r,2deg)*2))}
+[data-reveal].in{opacity:1;transform:none}
+.mask-line{display:block;overflow:hidden}
+.mask-line>span{display:block;transform:translateY(112%);transition:transform .95s var(--ease-out);transition-delay:calc(var(--i,0)*.11s)}
+.in .mask-line>span,.mask-line.in>span{transform:translateY(0)}
+
+/* ============ HERO ============ */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px 0 0;overflow:hidden;background:
+  linear-gradient(rgba(25,24,19,.03) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(25,24,19,.03) 1px,transparent 1px);
+  background-size:72px 72px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center;padding-bottom:clamp(30px,5vh,64px)}
+.hero-kicker{display:flex;align-items:center;gap:12px;font-family:var(--f-mono);font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-2);margin-bottom:26px}
+.hero-kicker::before{content:"";width:34px;height:10px;background:var(--accent)}
+.hero h1{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(2.9rem,8.2vw,7rem);line-height:.96;letter-spacing:.005em}
+.hero h1 .accent-word{color:var(--accent)}
+.hero h1 .outline{color:transparent;-webkit-text-stroke:2px var(--ink)}
+.hero-sub{margin:28px 0 34px;max-width:52ch;font-size:clamp(1rem,1.5vw,1.2rem);color:var(--ink-2)}
+.hero-sub strong{color:var(--ink)}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:34px}
+.hero-note{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:var(--gray);text-transform:uppercase}
+.hero-note .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,78,35,.5)}50%{box-shadow:0 0 0 8px rgba(240,78,35,0)}}
+
+/* Hero collage */
+.collage{position:relative;height:clamp(420px,58vh,620px);--mx:0;--my:0}
+.floaty{transform:translate(calc(var(--mx)*var(--fx,6)*1px),calc(var(--my)*var(--fy,5)*1px));transition:transform .5s var(--ease-out);will-change:transform}
+.col-main{position:absolute;right:4%;top:4%;width:66%;height:82%}
+.col-main .frame{position:absolute;inset:0;border:2px solid var(--accent);transform:translate(14px,14px);z-index:0}
+.col-main .ph{position:absolute;inset:0;z-index:1;clip-path:polygon(2% 0,100% 3%,97% 97%,0 100%);overflow:hidden;box-shadow:var(--shadow-soft)}
+.col-sub{position:absolute;left:0;bottom:2%;width:46%;z-index:3}
+.col-sub .ph{clip-path:polygon(0 5%,96% 0,100% 100%,4% 94%);transform:rotate(-2.4deg);overflow:hidden;box-shadow:var(--shadow-soft)}
+.ph{position:relative;background:var(--navy)}
+.ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08) brightness(.96)}
+.ph::after{content:"";position:absolute;inset:0;background:var(--navy);mix-blend-mode:multiply;opacity:.35;pointer-events:none}
+.tape{position:absolute;width:110px;height:26px;background:var(--tape);z-index:4;box-shadow:0 3px 8px rgba(25,24,19,.25);opacity:.92}
+.tape::before,.tape::after{content:"";position:absolute;top:0;bottom:0;width:6px;background:inherit}
+.tape.t1{top:-12px;left:8%;transform:rotate(-7deg)}
+.tape.t2{bottom:-10px;right:6%;transform:rotate(5deg)}
+.chip{position:absolute;z-index:5;background:var(--paper);border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 14px;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.chip b{display:block;font-family:var(--f-display);font-size:1.35rem;letter-spacing:.02em;color:var(--accent-deep)}
+.chip.c1{top:8%;left:-4%;transform:rotate(-3deg)}
+.chip.c2{bottom:20%;right:-3%;transform:rotate(2deg)}
+.stamp{position:absolute;z-index:6;top:-6%;right:-2%;width:clamp(96px,10vw,132px);height:auto;animation:spin 18s linear infinite}
+.stamp text{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.24em;fill:var(--ink);text-transform:uppercase}
+.stamp .core{fill:var(--accent)}
+.ht-patch{position:absolute;left:-10%;top:30%;width:34%;height:34%;z-index:0;transform:rotate(-6deg)}
+.col-blob{position:absolute;right:-8%;bottom:-6%;width:44%;aspect-ratio:1;background:var(--navy);border-radius:50% 46% 52% 48%/48% 52% 46% 54%;z-index:0;opacity:.9}
+
+/* Ticker */
+.ticker{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:var(--ink);color:var(--paper);overflow:hidden}
+.ticker-track{display:flex;width:max-content;animation:mq 26s linear infinite}
+.ticker span{display:flex;align-items:center;gap:22px;padding:13px 11px;font-family:var(--f-mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap}
+.ticker i{color:var(--accent);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ============ STATS ============ */
+.stats{background:var(--ink);color:var(--paper);padding:clamp(80px,10vw,130px) 0 clamp(70px,8vw,110px)}
+.stats-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:clamp(40px,5vw,70px)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid rgba(243,239,230,.22)}
+.stat{padding:34px 26px 10px;border-right:1px solid rgba(243,239,230,.14);position:relative}
+.stat:last-child{border-right:none}
+.stat .num{font-family:var(--f-display);font-size:clamp(2.6rem,5.5vw,4.6rem);line-height:1;color:var(--paper)}
+.stat .num em{font-style:normal;color:var(--accent)}
+.stat p{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-l);margin-top:14px;line-height:1.7}
+.stat::before{content:attr(data-n);position:absolute;top:8px;right:12px;font-family:var(--f-mono);font-size:10px;color:var(--accent);letter-spacing:.2em}
+.stats-foot{margin-top:46px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray)}
+
+/* Logos strip */
+.logos{background:var(--paper);border-bottom:2px solid var(--ink);overflow:hidden;padding:22px 0}
+.logos .ticker-track{animation-duration:34s;animation-direction:reverse}
+.logos span{font-family:var(--f-display);font-size:1.05rem;letter-spacing:.1em;color:var(--gray);text-transform:uppercase}
+.logos i{color:var(--accent-deep)}
+
+/* ============ SERVICES ============ */
+.services{padding:clamp(90px,11vw,150px) 0;background:var(--paper-2)}
+.svc-head{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end;margin-bottom:clamp(46px,6vw,80px)}
+.svc-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(16px,2vw,26px)}
+.svc{position:relative;border:2px solid var(--ink);padding:30px 26px 26px;min-height:300px;display:flex;flex-direction:column;gap:14px;transform:rotate(var(--r,0deg));transition:transform .45s var(--ease),box-shadow .45s var(--ease);background:var(--paper)}
+.svc:hover{transform:rotate(0deg) translate(-4px,-6px);box-shadow:9px 9px 0 var(--ink);z-index:2}
+.svc .tape{width:84px;height:20px;top:-11px;left:24px;transform:rotate(-4deg)}
+.svc-num{position:absolute;right:16px;top:10px;font-family:var(--f-display);font-size:3.2rem;color:transparent;-webkit-text-stroke:1.5px rgba(25,24,19,.35)}
+.svc-icon{width:52px;height:52px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:var(--paper);transition:.35s var(--ease)}
+.svc:hover .svc-icon{background:var(--accent);transform:rotate(-8deg) scale(1.06)}
+.svc-icon svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.svc h3{font-family:var(--f-display);font-size:1.5rem;text-transform:uppercase;letter-spacing:.02em;font-weight:400}
+.svc p{font-size:.94rem;color:var(--ink-2);flex:1}
+.svc .outcome{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;border-top:1px dashed rgba(25,24,19,.35);padding-top:14px;display:flex;gap:8px}
+.svc .outcome b{color:var(--accent-deep)}
+.svc.dark-card{background:var(--ink);color:var(--paper)}
+.svc.dark-card p{color:#C9C2B0}
+.svc.dark-card .svc-num{-webkit-text-stroke-color:rgba(243,239,230,.35)}
+.svc.dark-card .svc-icon{background:var(--ink);border-color:var(--paper)}
+.svc.dark-card .svc-icon svg{stroke:var(--paper)}
+.svc.dark-card:hover .svc-icon{background:var(--accent)}
+.svc.navy-card{background:var(--navy);color:var(--paper)}
+.svc.navy-card p{color:#C4CBDB}
+.svc.navy-card .svc-num{-webkit-text-stroke-color:rgba(243,239,230,.35)}
+.svc.navy-card .svc-icon{background:var(--navy);border-color:var(--paper)}
+.svc.navy-card .svc-icon svg{stroke:var(--paper)}
+.svc.navy-card:hover .svc-icon{background:var(--accent)}
+.svc.navy-card .outcome{border-color:rgba(243,239,230,.3)}
+.svc.s1{grid-column:1/6}.svc.s2{grid-column:6/10}.svc.s3{grid-column:10/13}
+.svc.s4{grid-column:1/4}.svc.s5{grid-column:4/9}.svc.s6{grid-column:9/13}
+
+/* ============ PROCESS ============ */
+.process{background:var(--navy-deep);color:var(--paper);padding:clamp(90px,11vw,150px) 0}
+.proc-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(30px,5vw,80px);align-items:start}
+.proc-sticky{position:sticky;top:110px}
+.proc-sticky h2{margin-bottom:22px}
+.proc-sticky p{color:#B9C1D2;max-width:40ch;margin-bottom:30px}
+.proc-meter{width:3px;height:180px;background:rgba(243,239,230,.15);position:relative}
+.proc-meter i{position:absolute;top:0;left:0;width:100%;background:var(--accent);transform-origin:top;transform:scaleY(0)}
+.proc-chapters{display:flex;flex-direction:column;gap:clamp(26px,3vw,40px)}
+.pcard{position:relative;border:2px solid rgba(243,239,230,.25);background:rgba(243,239,230,.03);padding:clamp(26px,3vw,40px);transition:border-color .5s,background .5s,transform .5s var(--ease)}
+.pcard.live{border-color:var(--accent);background:rgba(240,78,35,.06)}
+.pcard-top{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.pcard-num{font-family:var(--f-display);font-size:clamp(3rem,6vw,4.6rem);line-height:1;color:transparent;-webkit-text-stroke:2px var(--accent)}
+.pcard-week{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;background:var(--paper);color:var(--ink);padding:6px 12px;transform:rotate(-2deg)}
+.pcard h3{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(1.4rem,2.6vw,2rem);margin-bottom:12px}
+.pcard p{color:#B9C1D2;font-size:.96rem;max-width:56ch}
+.pcard ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.pcard li{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(243,239,230,.35);padding:7px 12px;color:#D8D2C2}
+.pcard .tape{background:rgba(243,239,230,.75);width:90px;height:18px;top:-10px;right:34px;transform:rotate(3deg)}
+
+/* ============ PROOF ============ */
+.proof{padding:clamp(90px,11vw,150px) 0;background:var(--paper)}
+.proof-head{max-width:760px;margin-bottom:clamp(50px,6vw,80px)}
+.case{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);border:2px solid var(--ink);background:var(--paper);margin-bottom:clamp(30px,4vw,44px);overflow:hidden}
+.case.flip .case-img{order:2}
+.case-img{position:relative;min-height:340px;overflow:hidden;background:var(--navy)}
+.case-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.06);animation:kb 16s ease-in-out infinite alternate}
+.case-img::after{content:"";position:absolute;inset:0;background:var(--navy);mix-blend-mode:multiply;opacity:.4}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2.5%,2%)}}
+.case-tag{position:absolute;z-index:2;top:18px;left:18px;background:var(--accent);color:#1c120b;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;padding:7px 12px;transform:rotate(-2deg)}
+.case-body{padding:clamp(28px,3.5vw,48px);display:flex;flex-direction:column;gap:18px}
+.case-body .eyebrow{color:var(--gray)}
+.case-body h3{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(1.5rem,2.6vw,2.2rem);line-height:1.08}
+.case-body p{color:var(--ink-2);font-size:.97rem}
+.metrics{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto}
+.metric{border:1.5px solid var(--ink);background:var(--paper-2);padding:12px 16px;box-shadow:3px 3px 0 var(--ink);transition:.3s var(--ease)}
+.metric:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.metric b{font-family:var(--f-display);font-size:1.5rem;display:block;color:var(--accent-deep)}
+.metric span{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+
+/* Quote marquee */
+.quotestrip{background:var(--accent);color:#1c120b;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);overflow:hidden;padding:18px 0}
+.quotestrip .ticker-track{animation-duration:38s}
+.quotestrip span{font-family:var(--f-serif);font-style:italic;font-weight:500;font-size:1.25rem;letter-spacing:0;text-transform:none;display:flex;gap:26px;align-items:center;padding:0 13px;white-space:nowrap}
+.quotestrip i{font-style:normal;font-family:var(--f-display);color:var(--ink)}
+
+/* Testimonial fan */
+.fan-zone{padding:clamp(80px,9vw,120px) 0;background:var(--paper)}
+.fan{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.5vw,30px);margin-top:clamp(40px,5vw,64px)}
+.tcard{background:var(--paper-2);border:2px solid var(--ink);padding:32px 28px;position:relative;box-shadow:var(--shadow-soft);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.tcard::before{content:"“";font-family:var(--f-display);font-size:4rem;line-height:0;color:var(--accent);display:block;margin:20px 0 8px}
+.tcard:nth-child(1){--r:-2.4deg;transform:rotate(-2.4deg)}
+.tcard:nth-child(2){--r:1.6deg;transform:rotate(1.6deg) translateY(14px)}
+.tcard:nth-child(3){--r:-1.2deg;transform:rotate(-1.2deg)}
+.tcard:hover{transform:rotate(0) translateY(-8px);box-shadow:10px 10px 0 var(--ink);z-index:2}
+.tcard blockquote{font-family:var(--f-serif);font-style:italic;font-size:1.08rem;line-height:1.55;color:var(--ink-soft)}
+.tcard footer{margin-top:22px;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;border-top:1px dashed rgba(25,24,19,.35);padding-top:14px}
+.tcard footer b{color:var(--accent-deep);display:block;margin-bottom:3px}
+
+/* ============ ABOUT ============ */
+.about{padding:clamp(90px,11vw,150px) 0;background:var(--paper-2);overflow:hidden}
+.about-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,6vw,90px);align-items:center}
+.about-visual{position:relative;min-height:480px}
+.about-visual .ph{position:absolute;inset:8% 12% 8% 0;clip-path:polygon(3% 2%,100% 0,97% 98%,0 95%);overflow:hidden;box-shadow:var(--shadow-soft)}
+.about-badge{position:absolute;right:-2%;bottom:0;background:var(--ink);color:var(--paper);padding:18px 22px;transform:rotate(2.5deg);font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;box-shadow:var(--shadow-soft);z-index:3}
+.about-badge b{font-family:var(--f-display);font-size:1.9rem;display:block;color:var(--accent);letter-spacing:.02em}
+.about-copy h2{margin-bottom:24px}
+.about-copy>p{color:var(--ink-2);max-width:58ch;margin-bottom:18px}
+.manifesto{margin:30px 0;display:flex;flex-direction:column;gap:0;border-top:2px solid var(--ink)}
+.manifesto li{list-style:none;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid rgba(25,24,19,.2);font-size:1.02rem}
+.manifesto li b{font-family:var(--f-display);color:var(--accent-deep);font-size:1rem;letter-spacing:.05em}
+.about-facts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.about-facts span{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--ink);padding:8px 14px;background:var(--paper)}
+.sig{margin-top:30px;font-family:var(--f-serif);font-style:italic;font-size:1.2rem;color:var(--ink-soft)}
+
+/* ============ FAQ ============ */
+.faq{padding:clamp(90px,11vw,150px) 0;background:var(--paper)}
+.faq-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(30px,5vw,80px);align-items:start}
+.faq-side{position:sticky;top:120px}
+.faq-side p{color:var(--ink-2);margin-top:18px;max-width:32ch}
+.faq-item{border-bottom:2px solid var(--ink)}
+.faq-item:first-child{border-top:2px solid var(--ink)}
+.faq-q{width:100%;background:none;border:none;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;padding:24px 6px;font-family:var(--f-body);font-weight:700;font-size:1.08rem;transition:color .3s,padding-left .3s var(--ease)}
+.faq-q:hover{color:var(--accent-deep);padding-left:14px}
+.faq-q .plus{flex:0 0 34px;height:34px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;position:relative;transition:.4s var(--ease)}
+.faq-q .plus::before,.faq-q .plus::after{content:"";position:absolute;background:var(--ink);transition:.4s var(--ease)}
+.faq-q .plus::before{width:12px;height:2px}
+.faq-q .plus::after{width:2px;height:12px}
+.faq-item.open .plus{background:var(--accent);border-color:var(--accent);transform:rotate(90deg)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.faq-item.open .faq-a{grid-template-rows:1fr}
+.faq-a>div{overflow:hidden}
+.faq-a p{padding:0 6px 26px;color:var(--ink-2);max-width:64ch}
+
+/* ============ CONTACT ============ */
+.contact{background:var(--ink);color:var(--paper);padding:clamp(90px,11vw,150px) 0 clamp(70px,7vw,100px)}
+.contact-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(36px,6vw,90px);align-items:start}
+.contact h2{font-size:clamp(2.6rem,6vw,5rem)}
+.contact-info{margin-top:36px;display:flex;flex-direction:column;gap:16px;font-family:var(--f-mono);font-size:13px;letter-spacing:.08em}
+.contact-info a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(243,239,230,.35);padding-bottom:2px;transition:.3s}
+.contact-info a:hover{color:var(--accent);border-color:var(--accent)}
+.contact-badge{display:inline-flex;gap:10px;align-items:center;margin-top:30px;border:1.5px solid rgba(243,239,230,.4);padding:12px 18px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#D8D2C2;width:max-content}
+.form-card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:10px 10px 0 var(--accent);padding:clamp(28px,3.5vw,46px);position:relative;transform:rotate(.6deg)}
+.form-card .tape{top:-13px;left:50%;margin-left:-55px;transform:rotate(-2deg)}
+.form-card h3{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:1.5rem;margin-bottom:6px}
+.form-card>p{font-size:.9rem;color:var(--gray);margin-bottom:26px}
+.field{margin-bottom:20px}
+.field label{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px;color:var(--ink-2)}
+.field input,.field select,.field textarea{width:100%;background:transparent;border:none;border-bottom:2px solid var(--ink);padding:10px 2px;font-family:var(--f-body);font-size:1rem;color:var(--ink);transition:border-color .3s;border-radius:0;appearance:none}
+.field textarea{resize:vertical;min-height:90px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.form-card .btn{width:100%;justify-content:center;margin-top:8px}
+.form-ok{display:none;text-align:center;padding:40px 10px}
+.form-ok .big{font-family:var(--f-display);font-size:2.2rem;text-transform:uppercase;color:var(--accent-deep)}
+.form-ok p{margin-top:12px;color:var(--ink-2)}
+
+/* ============ FOOTER ============ */
+footer.site{background:var(--ink);color:var(--gray-l);border-top:1px solid rgba(243,239,230,.15);padding:60px 0 0;overflow:hidden}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;padding-bottom:50px}
+.foot-grid h4{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+.foot-grid ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.foot-grid a{color:#C9C2B0;text-decoration:none;font-size:.92rem;transition:.3s}
+.foot-grid a:hover{color:var(--paper);padding-left:6px}
+.foot-brand p{max-width:34ch;font-size:.92rem;color:#A79F8C;margin-top:14px}
+.foot-word{font-family:var(--f-display);font-size:clamp(4rem,15vw,13rem);line-height:.85;text-transform:uppercase;text-align:center;color:transparent;-webkit-text-stroke:1.5px rgba(243,239,230,.22);user-select:none;transform:translateY(12%);transition:color 1s}
+.foot-word:hover{color:rgba(240,78,35,.12)}
+.foot-legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:20px 0;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;border-top:1px solid rgba(243,239,230,.12)}
+#toTop{background:none;border:1.5px solid rgba(243,239,230,.4);color:var(--paper);font-family:var(--f-mono);font-size:10px;letter-spacing:.2em;padding:8px 14px;transition:.3s}
+#toTop:hover{background:var(--accent);border-color:var(--accent);color:#1c120b}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1020px){
+  .svc.s1,.svc.s2,.svc.s3,.svc.s4,.svc.s5,.svc.s6{grid-column:span 6}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat{border-bottom:1px solid rgba(243,239,230,.14)}
+}
+@media(max-width:880px){
+  .nav-links,.nav .nav-cta{display:none}
+  .menu-btn{display:block}
+  .hero{padding-top:96px}
+  .hero-grid{grid-template-columns:1fr;gap:50px}
+  .collage{height:min(72vw,460px);margin:0 4%}
+  .proc-grid,.about-grid,.faq-grid,.contact-grid{grid-template-columns:1fr}
+  .proc-sticky{position:static}
+  .proc-meter{display:none}
+  .case,.case.flip{grid-template-columns:1fr}
+  .case.flip .case-img{order:0}
+  .case-img{min-height:260px}
+  .fan{grid-template-columns:1fr}
+  .tcard:nth-child(n){transform:rotate(var(--r)) translateY(0)}
+  .svc-head{grid-template-columns:1fr}
+  .about-visual{min-height:64vw}
+  .faq-side{position:static;margin-bottom:10px}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  .svc.s1,.svc.s2,.svc.s3,.svc.s4,.svc.s5,.svc.s6{grid-column:1/-1}
+  .stats-grid{grid-template-columns:1fr}
+  .field-row{grid-template-columns:1fr}
+  .hero h1{font-size:clamp(2.7rem,12vw,4rem)}
+  .chip.c1{left:0}.chip.c2{right:0}
+  .svc{min-height:auto}
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  [data-reveal],.mask-line>span{opacity:1!important;transform:none!important}
+  .ticker-track{animation:none;flex-wrap:wrap}
+  .grain{animation:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<!-- LOADER -->
+<div id="loader" aria-hidden="true">
+  <div class="loader-mark" aria-hidden="true">
+    <span style="--i:0">T</span><span style="--i:1">U</span><span style="--i:2">R</span><span style="--i:3">N</span><span style="--i:4">K</span><span style="--i:5">E</span><span style="--i:6">Y</span><span class="ast" style="--i:7">✱</span>
+  </div>
+  <div class="loader-sub">A GROWTH FILM FOR OPERATORS — 00:90</div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="nav" aria-label="Primary">
+  <a class="logo" href="#top">TURNKEY<span class="ast">✱</span><small>CONSULTANCY</small></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a class="nav-cta" href="#contact">Book a call</a>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mobileMenu" aria-hidden="true">
+  <a href="#services" style="--i:0"><small>01</small>Services</a>
+  <a href="#process" style="--i:1"><small>02</small>Process</a>
+  <a href="#results" style="--i:2"><small>03</small>Results</a>
+  <a href="#about" style="--i:3"><small>04</small>About</a>
+  <a href="#faq" style="--i:4"><small>05</small>FAQ</a>
+  <a href="#contact" style="--i:5"><small>06</small>Book a call</a>
+  <div class="mmenu-foot">HELLO@TURNKEYCONSULTANCY.COM — RESPONSE WITHIN 1 BUSINESS DAY</div>
+</div>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy" id="heroCopy">
+      <p class="hero-kicker" data-scramble data-text="FOR CONTRACTORS · MAINTENANCE · FACILITY & TRADES">FOR CONTRACTORS · MAINTENANCE · FACILITY & TRADES</p>
+      <h1>
+        <span class="mask-line"><span style="--i:0">You run the crews.</span></span>
+        <span class="mask-line"><span style="--i:1">We build the <span class="accent-word">engine</span></span></span>
+        <span class="mask-line"><span style="--i:2"><span class="outline">behind them.</span></span></span>
+      </h1>
+      <p class="hero-sub" data-reveal style="--i:3">Turnkey Consultancy partners with contractors, maintenance teams and facility-service companies to win better work, protect the margin, and build operations that hold up under growth. <strong>Measurable results inside 90 days</strong> — or we keep working until there are.</p>
+      <div class="hero-ctas" data-reveal style="--i:4">
+        <a class="btn btn-primary magnet" href="#contact">Book a strategy call <span class="arr">→</span></a>
+        <a class="btn btn-ghost" href="#process">See how it works <span class="arr">↓</span></a>
+      </div>
+      <p class="hero-note" data-reveal style="--i:5"><span class="dot"></span> Currently onboarding 3 clients this quarter</p>
+    </div>
+
+    <div class="collage" id="collage" aria-hidden="true">
+      <div class="col-blob floaty" style="--fx:-10;--fy:-7"></div>
+      <div class="ht-patch halftone floaty" style="--fx:8;--fy:10"></div>
+      <div class="col-main" data-parallax="0.06">
+        <div class="frame"></div>
+        <div class="ph"><img src="https://picsum.photos/seed/turnkey-field-crew/640/800" alt="" loading="eager"></div>
+        <span class="tape t1"></span>
+      </div>
+      <div class="col-sub floaty" style="--fx:12;--fy:-9" data-parallax="-0.05">
+        <div class="ph" style="aspect-ratio:4/3"><img src="https://picsum.photos/seed/turnkey-blueprint-desk/520/400" alt="" loading="lazy"></div>
+        <span class="tape t2"></span>
+      </div>
+      <div class="chip c1 floaty" style="--fx:-14;--fy:8"><b>+38%</b>avg. close-rate lift</div>
+      <div class="chip c2 floaty" style="--fx:10;--fy:-12"><b>12 wk</b>first measurable win</div>
+      <svg class="stamp" viewBox="0 0 120 120">
+        <defs><path id="cir" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
+        <circle cx="60" cy="60" r="27" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+        <path class="core" d="M60 46l4.2 9.6 10.4 1.2-7.7 7.2 2.1 10.3L60 69.2l-9 5.1 2.1-10.3-7.7-7.2 10.4-1.2z"/>
+        <text><textPath href="#cir">FIELD-TESTED · RESULTS-FIRST · TURNKEY CONSULTANCY · EST. 2016 ·</textPath></text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>GROWTH STRATEGY <i>✦</i> SALES SYSTEMS <i>✦</i> OPERATIONS <i>✦</i> VENDOR GROWTH <i>✦</i> PRICING & MARGIN <i>✦</i> BUSINESS DEVELOPMENT <i>✦</i> PERFORMANCE ADVISORY <i>✦</i></span>
+      <span>GROWTH STRATEGY <i>✦</i> SALES SYSTEMS <i>✦</i> OPERATIONS <i>✦</i> VENDOR GROWTH <i>✦</i> PRICING & MARGIN <i>✦</i> BUSINESS DEVELOPMENT <i>✦</i> PERFORMANCE ADVISORY <i>✦</i></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="stats dark" id="receipts" style="--rip-c:var(--paper)">
+  <div class="rip" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="stats-head">
+      <div>
+        <p class="chapter" data-reveal><b>CH. 01</b> THE RECEIPTS</p>
+        <h2 class="display" data-reveal style="--i:1">Numbers we're <span class="serif-i">willing</span><br>to be graded on.</h2>
+      </div>
+      <p class="lede" data-reveal style="--i:2" style="max-width:38ch">Consulting earns trust the hard way: with outcomes. Here's the running score across every engagement since 2016.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat" data-n="01" data-reveal style="--i:0"><div class="num">+<span data-count="212">0</span><em>%</em></div><p>Average pipeline growth across engagements, measured at month 12</p></div>
+      <div class="stat" data-n="02" data-reveal style="--i:1"><div class="num">$<span data-count="184">0</span><em>M</em></div><p>Contract revenue influenced across client engagements since 2016</p></div>
+      <div class="stat" data-n="03" data-reveal style="--i:2"><div class="num"><span data-count="96">0</span><em>%</em></div><p>Of clients renew or extend after their first engagement ends</p></div>
+      <div class="stat" data-n="04" data-reveal style="--i:3"><div class="num"><span data-count="31">0</span><em> days</em></div><p>Average time to the first measurable win — pipeline, margin, or both</p></div>
+    </div>
+    <div class="stats-foot" data-reveal>
+      <span>▸ AUDITED QUARTERLY · THIRD-PARTY VERIFIED ON REQUEST</span>
+      <span>140+ OPERATORS ADVISED · 9 TRADE & SERVICE VERTICALS</span>
+    </div>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<div class="logos" aria-label="Clients we've worked with">
+  <div class="ticker-track">
+    <span>OAKLINE MECHANICAL <i>✱</i> VERTEX FACILITIES <i>✱</i> BLUEPIPE MEP <i>✱</i> NORTHGATE PROPERTY <i>✱</i> IRONPEAK SERVICES <i>✱</i> CLEARWAY MAINTENANCE <i>✱</i> SUMMIT TRADE CO. <i>✱</i></span>
+    <span aria-hidden="true">OAKLINE MECHANICAL <i>✱</i> VERTEX FACILITIES <i>✱</i> BLUEPIPE MEP <i>✱</i> NORTHGATE PROPERTY <i>✱</i> IRONPEAK SERVICES <i>✱</i> CLEARWAY MAINTENANCE <i>✱</i> SUMMIT TRADE CO. <i>✱</i></span>
+  </div>
+</div>
+
+<!-- ============ SERVICES ============ -->
+<section class="services" id="services">
+  <div class="wrap">
+    <div class="svc-head">
+      <div>
+        <p class="chapter" data-reveal><b>CH. 02</b> WHAT WE DO</p>
+        <h2 class="display" data-reveal style="--i:1">Six ways we <span class="hl">turn the key</span>.</h2>
+      </div>
+      <p class="lede" data-reveal style="--i:2">Not a menu of deliverables — a set of levers. Every engagement pulls a different combination, in the order your business actually needs them.</p>
+    </div>
+    <div class="svc-grid">
+      <article class="svc s1" data-reveal="tilt" style="--r:-1.2deg;--i:0">
+        <span class="tape" aria-hidden="true"></span><span class="svc-num">01</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><path d="M16 5v4M16 23v4M5 16h4M23 16h4"/><path d="M20 12l-2.6 5.4L12 20l2.6-5.4z"/></svg></div>
+        <h3>Growth Strategy</h3>
+        <p>Where your next $1M actually comes from — mapped against your crews, your market, and your margin. Prioritized, scheduled, and owned by names, not departments.</p>
+        <div class="outcome"><b>→</b> A 12-month growth plan your leads actually follow</div>
+      </article>
+      <article class="svc s2 dark-card" data-reveal="tilt" style="--r:1.4deg;--i:1">
+        <span class="tape" aria-hidden="true"></span><span class="svc-num">02</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32"><path d="M6 6h20l-7.5 9v8l-5 3v-11z"/></svg></div>
+        <h3>Business Development</h3>
+        <p>Stop depending on word-of-mouth and last year's bid list. We build the outreach cadence, targeting, and follow-up machine that feeds you qualified opportunities every month.</p>
+        <div class="outcome"><b>→</b> A pipeline that doesn't depend on the phone ringing</div>
+      </article>
+      <article class="svc s3" data-reveal="tilt" style="--r:-0.8deg;--i:2">
+        <span class="tape" aria-hidden="true"></span><span class="svc-num">03</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32"><path d="M6 10h20M6 16h20M6 22h20"/><circle cx="12" cy="10" r="2.6" fill="var(--paper)"/><circle cx="20" cy="16" r="2.6" fill="var(--paper)"/><circle cx="14" cy="22" r="2.6" fill="var(--paper)"/></svg></div>
+        <h3>Sales Systems</h3>
+        <p>Estimating cadence, follow-up discipline, proposals that sell themselves, and pricing you defend without flinching. The unglamorous machinery behind every signed contract.</p>
+        <div class="outcome"><b>→</b> 20–40% lift in close rate on existing leads</div>
+      </article>
+      <article class="svc s4 navy-card" data-reveal="tilt" style="--r:1.8deg;--i:0">
+        <span class="tape" aria-hidden="true"></span><span class="svc-num">04</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="5"/><path d="M16 6v3M16 23v3M6 16h3M23 16h3M9 9l2.2 2.2M20.8 20.8L23 23M23 9l-2.2 2.2M11.2 20.8L9 23"/></svg></div>
+        <h3>Operations Optimization</h3>
+        <p>Scheduling, dispatch, crew utilization and project flow — tightened until margin stops leaking out of jobs you already won.</p>
+        <div class="outcome"><b>→</b> 5–9 points of recovered gross margin</div>
+      </article>
+      <article class="svc s5" data-reveal="tilt" style="--r:-1.5deg;--i:1">
+        <span class="tape" aria-hidden="true"></span><span class="svc-num">05</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32"><circle cx="12" cy="16" r="7"/><circle cx="20" cy="16" r="7"/></svg></div>
+        <h3>Vendor & Partner Growth</h3>
+        <p>Get on the right bid lists and stay there. We structure your GC, property-management and supplier relationships so recurring contract awards become the norm.</p>
+        <div class="outcome"><b>→</b> Repeat awards from your top 5 partners</div>
+      </article>
+      <article class="svc s6 dark-card" data-reveal="tilt" style="--r:1.1deg;--i:2">
+        <span class="tape" aria-hidden="true"></span><span class="svc-num">06</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32"><path d="M6 22a10 10 0 0 1 20 0"/><path d="M16 22l5-6"/><circle cx="16" cy="22" r="1.8"/></svg></div>
+        <h3>Performance Advisory</h3>
+        <p>KPI dashboards, weekly cadence, and an outside voice that holds the line. Decisions start coming from numbers, not gut feel at 6am.</p>
+        <div class="outcome"><b>→</b> An operating rhythm that runs without you in it</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="process dark" id="process" style="--rip-c:var(--paper-2)">
+  <div class="rip" aria-hidden="true"></div>
+  <div class="wrap proc-grid">
+    <div class="proc-sticky">
+      <p class="chapter" data-reveal><b>CH. 03</b> HOW IT WORKS</p>
+      <h2 class="display" data-reveal style="--i:1">Four chapters.<br>One outcome: a business that <span class="serif-i">compounds</span>.</h2>
+      <p data-reveal style="--i:2">Every engagement runs like a production — with a script, a schedule, and a hard cut at the end of each act. No open-ended retainers hiding nowhere to be found.</p>
+      <div class="proc-meter" aria-hidden="true"><i id="procFill"></i></div>
+    </div>
+    <div class="proc-chapters" id="procChapters">
+      <article class="pcard" data-reveal style="--i:0">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="pcard-top"><span class="pcard-num">01</span><span class="pcard-week">Weeks 0–2</span></div>
+        <h3>Diagnose</h3>
+        <p>We ride along with your crews, tear down your P&L job-by-job, and audit your pipeline end to end. We find where revenue leaks, where margin hides, and which "opportunities" are just noise.</p>
+        <ul><li>Field ride-alongs</li><li>P&L teardown</li><li>Pipeline audit</li><li>Pricing forensics</li></ul>
+      </article>
+      <article class="pcard" data-reveal style="--i:1">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="pcard-top"><span class="pcard-num">02</span><span class="pcard-week">Weeks 2–4</span></div>
+        <h3>Blueprint</h3>
+        <p>A 90-day plan built from your numbers — targets, owners, and sequences agreed in a working session, not emailed as a 60-slide deck. You leave knowing exactly who does what by Friday.</p>
+        <ul><li>90-day roadmap</li><li>Target setting</li><li>Owner assignment</li><li>Quick-win list</li></ul>
+      </article>
+      <article class="pcard" data-reveal style="--i:2">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="pcard-top"><span class="pcard-num">03</span><span class="pcard-week">Weeks 4–12</span></div>
+        <h3>Build</h3>
+        <p>We implement beside your team — sales cadence, estimating flow, dispatch discipline, pricing guardrails. Not advice from the parking lot: we sit in the meetings until the machine runs.</p>
+        <ul><li>Sales cadence live</li><li>CRM & follow-up</li><li>Dispatch playbook</li><li>Pricing guardrails</li></ul>
+      </article>
+      <article class="pcard" data-reveal style="--i:3">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="pcard-top"><span class="pcard-num">04</span><span class="pcard-week">Quarter 2+</span></div>
+        <h3>Scale</h3>
+        <p>Dashboards, weekly cadence, hiring plans, and a clean handover — so the gains outlive our invoice. We stay on a light-touch advisory only if the numbers say it's worth it.</p>
+        <ul><li>KPI dashboards</li><li>Weekly cadence</li><li>Hiring & structure</li><li>Clean handover</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROOF ============ -->
+<section class="proof" id="results">
+  <div class="wrap">
+    <div class="proof-head">
+      <p class="chapter" data-reveal><b>CH. 04</b> PROOF</p>
+      <h2 class="display" data-reveal style="--i:1">What happens when the<br>engine <span class="hl">starts running</span>.</h2>
+    </div>
+
+    <article class="case" data-reveal>
+      <div class="case-img">
+        <span class="case-tag">CASE FILE 01 — HVAC / MECHANICAL</span>
+        <img src="https://picsum.photos/seed/turnkey-hvac-rooftop/900/720" alt="Rooftop mechanical units on a commercial HVAC project" loading="lazy">
+      </div>
+      <div class="case-body">
+        <p class="eyebrow">Regional HVAC contractor · 22 technicians</p>
+        <h3>From "busy all year" to booked solid at the right price.</h3>
+        <p>Great crews, chaotic estimating, and a maintenance-agreement offer nobody could explain. We rebuilt the quote-to-close sequence, restructured service pricing, and trained the office on follow-up. Nine months later the phone still rings — but now it rings for the work they actually want.</p>
+        <div class="metrics">
+          <div class="metric"><b>+61%</b><span>service revenue / 9 mo</span></div>
+          <div class="metric"><b>$2.4M</b><span>new maintenance agreements</span></div>
+          <div class="metric"><b>19→31%</b><span>quote-to-close rate</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="case flip" data-reveal>
+      <div class="case-img">
+        <span class="case-tag">CASE FILE 02 — FACILITY SERVICES</span>
+        <img src="https://picsum.photos/seed/turnkey-facility-hall/900/720" alt="Commercial facility corridor" loading="lazy">
+      </div>
+      <div class="case-body">
+        <p class="eyebrow">Commercial cleaning & facility firm · 140 staff</p>
+        <h3>Keeping the contracts that matter — and charging for them.</h3>
+        <p>Three Fortune-500 site contracts were up for re-bid and pricing hadn't been touched in four years. We rebuilt the account strategy, re-priced against true labor cost, and installed a cadence with every site manager. All three contracts renewed. Margin followed.</p>
+        <div class="metrics">
+          <div class="metric"><b>3/3</b><span>key contracts retained</span></div>
+          <div class="metric"><b>+9 pts</b><span>gross margin recovered</span></div>
+          <div class="metric"><b>140</b><span>jobs protected</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" data-reveal>
+      <div class="case-img">
+        <span class="case-tag">CASE FILE 03 — GROUNDS & MAINTENANCE</span>
+        <img src="https://picsum.photos/seed/turnkey-landscape-crew/900/720" alt="Grounds maintenance crew at work" loading="lazy">
+      </div>
+      <div class="case-body">
+        <p class="eyebrow">Landscape & grounds maintenance group · 3 locations</p>
+        <h3>Pipeline that outgrows the founder's calendar.</h3>
+        <p>All business development ran through one person: the owner. We built a BD system around property-management partnerships, hired and coached a first sales lead, and set the cadence. The owner got 16 hours a week back — and the pipeline tripled anyway.</p>
+        <div class="metrics">
+          <div class="metric"><b>3.2×</b><span>qualified pipeline</span></div>
+          <div class="metric"><b>+2</b><span>PM partners signed</span></div>
+          <div class="metric"><b>−40%</b><span>owner hours in the field</span></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- QUOTE STRIP -->
+<div class="quotestrip" aria-hidden="true">
+  <div class="ticker-track">
+    <span>"They fixed the thing we'd argued about for two years." <i>✦</i> "Pricing finally matches the work." <i>✦</i> "First consultants who've ever worn boots." <i>✦</i> "Our margin came back." <i>✦</i> "The cadence runs itself now." <i>✦</i></span>
+    <span>"They fixed the thing we'd argued about for two years." <i>✦</i> "Pricing finally matches the work." <i>✦</i> "First consultants who've ever worn boots." <i>✦</i> "Our margin came back." <i>✦</i> "The cadence runs itself now." <i>✦</i></span>
+  </div>
+</div>
+
+<!-- TESTIMONIAL FAN -->
+<section class="fan-zone" aria-label="Client testimonials">
+  <div class="wrap">
+    <p class="chapter" data-reveal><b>CH. 04B</b> IN THEIR WORDS</p>
+    <h2 class="display" data-reveal style="--i:1">Straight talk from <span class="serif-i">operators</span>.</h2>
+    <div class="fan">
+      <article class="tcard" data-reveal="tilt" style="--i:0">
+        <blockquote>They didn't hand us a binder. They sat in our dispatch meetings for a month and fixed the thing. Close rate went up before they even finished the engagement.</blockquote>
+        <footer><b>Dana Reyes</b>Owner, 22-tech HVAC group · Texas</footer>
+      </article>
+      <article class="tcard" data-reveal="tilt" style="--i:1">
+        <blockquote>I've hired big-firm consultants twice before. This was the first time somebody asked to see our job-costing before their opinions. Everything after that landed.</blockquote>
+        <footer><b>Marcus Okafor</b>Director, facility services firm · Georgia</footer>
+      </article>
+      <article class="tcard" data-reveal="tilt" style="--i:2">
+        <blockquote>Ninety days in, I stopped being the sales department, the estimator, and the complaint line. The system they built runs whether I'm on site or not.</blockquote>
+        <footer><b>Priya Shah</b>Principal, grounds & maintenance group · Arizona</footer>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <div class="about-visual" data-reveal="left">
+      <div class="ph"><img src="https://picsum.photos/seed/turnkey-founder-portrait/700/860" alt="Turnkey Consultancy principal on a job site" loading="lazy"></div>
+      <span class="tape t1" aria-hidden="true"></span>
+      <div class="about-badge"><b>20+ yrs</b>in the field &<br>in the boardroom</div>
+    </div>
+    <div class="about-copy">
+      <p class="chapter" data-reveal><b>CH. 05</b> WHO WE ARE</p>
+      <h2 class="display" data-reveal style="--i:1">Built by people who've <span class="hl">worn the boots</span>.</h2>
+      <p data-reveal style="--i:2">Turnkey was founded in 2016 by operators who got tired of watching great trade businesses die of bad math and worse follow-up. Between us: two decades running crews, estimating bids, chasing receivables — then a decade advising the companies we used to compete against.</p>
+      <p data-reveal style="--i:3">That mix is the whole point. We speak fluent contractor and fluent strategy, and we translate between them daily. Contractor-first isn't a slogan — it's why our plans survive contact with a Monday morning.</p>
+      <ul class="manifesto" data-reveal style="--i:4">
+        <li><b>NO DECKS</b><span>No 80-page binders. Working sessions and working systems instead.</span></li>
+        <li><b>NO BORROWED PLAYS</b><span>Nothing templated from another industry. Built from your numbers.</span></li>
+        <li><b>NO PARKING-LOT ADVICE</b><span>We sit in dispatch, ride the routes, join the estimate reviews.</span></li>
+        <li><b>NO VANITY METRICS</b><span>We report revenue, margin, and retention. Everything else is decoration.</span></li>
+      </ul>
+      <div class="about-facts" data-reveal style="--i:5">
+        <span>EST. 2016</span><span>140+ ENGAGEMENTS</span><span>9 VERTICALS</span><span>BOOTS ON EVERY SITE VISIT</span>
+      </div>
+      <p class="sig" data-reveal style="--i:6">— The Turnkey team, somewhere between the job site and the spreadsheet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" id="faq">
+  <div class="wrap faq-grid">
+    <div class="faq-side">
+      <p class="chapter" data-reveal><b>CH. 06</b> STRAIGHT ANSWERS</p>
+      <h2 class="display" data-reveal style="--i:1">Asked on every first call.</h2>
+      <p data-reveal style="--i:2">If your question isn't here, it's a 20-minute call away.</p>
+    </div>
+    <div data-reveal>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Who is Turnkey actually for?<span class="plus" aria-hidden="true"></span></button>
+        <div class="faq-a"><div><p>Contractors, maintenance and facility-service companies, and trade businesses roughly between $1M and $50M in revenue — big enough that the founder can't be every department, small enough that changes can happen in weeks instead of years. If you run crews and you're ready to build the business around them, we're built for you.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How is this different from a typical consulting firm?<span class="plus" aria-hidden="true"></span></button>
+        <div class="faq-a"><div><p>Three ways. One: we've run field businesses, so our recommendations survive contact with reality. Two: we implement beside your team instead of emailing recommendations. Three: engagements are scoped to measurable outcomes — pipeline, margin, retention — with targets agreed before we start.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How fast do we see results?<span class="plus" aria-hidden="true"></span></button>
+        <div class="faq-a"><div><p>Most clients see a first measurable win — a pricing fix, a recovered account, a closed pipeline deal — within the first 31 days. Structural change (close rates, margin, recurring contracts) typically lands inside the 90-day build. If we haven't moved a real number by day 90, we keep working at our cost until we do.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">What do engagements cost?<span class="plus" aria-hidden="true"></span></button>
+        <div class="faq-a"><div><p>Fixed-fee phases — Diagnose, Blueprint, Build — scoped after the first call, so there are no surprise invoices. Advisory continues month-to-month after that and can be cancelled with 30 days' notice. Every proposal shows the expected return against the fee before you sign anything.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">We're a small team — is this overkill for us?<span class="plus" aria-hidden="true"></span></button>
+        <div class="faq-a"><div><p>Usually it's the opposite. Small teams get the highest leverage, because one fixed sales process or one pricing correction moves a meaningful share of revenue. We right-size everything: a five-person outfit doesn't get the same program as a 150-person firm.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Do you work remote or on-site?<span class="plus" aria-hidden="true"></span></button>
+        <div class="faq-a"><div><p>Both, deliberately. Diagnostics and builds include on-site time — ride-alongs, dispatch mornings, estimate reviews. Ongoing cadence runs remote to keep your costs down. Wherever we are, the rule is the same: we're in the meetings where decisions actually get made.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact dark" id="contact" style="--rip-c:var(--paper)">
+  <div class="rip" aria-hidden="true"></div>
+  <div class="wrap contact-grid">
+    <div>
+      <p class="chapter" data-reveal><b>CH. 07</b> THE NEXT STEP</p>
+      <h2 class="display" data-reveal style="--i:1">Let's find<br>your <span class="serif-i" style="color:var(--accent)">leak</span>.</h2>
+      <p class="lede" data-reveal style="--i:2" style="margin-top:24px">Twenty minutes. No pitch, no deck. We'll ask about your numbers, tell you honestly where we'd start, and if we're not the right fit we'll say so on the call.</p>
+      <div class="contact-info" data-reveal style="--i:3">
+        <a href="mailto:hello@turnkeyconsultancy.com">HELLO@TURNKEYCONSULTANCY.COM</a>
+        <a href="tel:+14045550187">+1 (404) 555-0187</a>
+        <span>ATLANTA · DALLAS · ON-SITE NATIONWIDE</span>
+      </div>
+      <div class="contact-badge" data-reveal style="--i:4"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite"></span> RESPONSE WITHIN 1 BUSINESS DAY</div>
+    </div>
+    <div class="form-card" data-reveal="right" style="--i:2">
+      <span class="tape" aria-hidden="true"></span>
+      <form id="leadForm" novalidate>
+        <h3>Book your strategy call</h3>
+        <p>Tell us where it hurts. We'll bring the diagnostics.</p>
+        <div class="field-row">
+          <div class="field"><label for="fname">Your name</label><input id="fname" name="name" type="text" autocomplete="name" required placeholder="Sam Carter"></div>
+          <div class="field"><label for="fco">Company</label><input id="fco" name="company" type="text" autocomplete="organization" placeholder="Carter Mechanical"></div>
+        </div>
+        <div class="field"><label for="femail">Work email</label><input id="femail" name="email" type="email" autocomplete="email" required placeholder="sam@company.com"></div>
+        <div class="field"><label for="frev">Annual revenue band</label>
+          <select id="frev" name="revenue">
+            <option>Under $1M</option><option selected>$1M – $5M</option><option>$5M – $20M</option><option>$20M – $50M</option><option>$50M+</option>
+          </select>
+        </div>
+        <div class="field"><label for="fmsg">What's stuck right now?</label><textarea id="fmsg" name="message" placeholder="e.g. We're busy but margin keeps slipping, and every deal still runs through me…"></textarea></div>
+        <button class="btn btn-primary magnet" type="submit">Request the call <span class="arr">→</span></button>
+      </form>
+      <div class="form-ok" id="formOk" role="status">
+        <div class="big">Received ✱</div>
+        <p>We'll reply within one business day with times and a short pre-call questionnaire. Talk soon.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="#top" style="color:var(--paper)">TURNKEY<span class="ast">✱</span><small style="color:var(--gray)">CONSULTANCY</small></a>
+        <p>Growth, operations and sales strategy for contractors, maintenance teams and trade-service companies. Built in the field. Proven in the numbers.</p>
+      </div>
+      <nav aria-label="Footer — Explore"><h4>Explore</h4><ul>
+        <li><a href="#services">Services</a></li><li><a href="#process">Process</a></li><li><a href="#results">Results</a></li><li><a href="#about">About</a></li>
+      </ul></nav>
+      <nav aria-label="Footer — Services"><h4>Services</h4><ul>
+        <li><a href="#services">Growth Strategy</a></li><li><a href="#services">Sales Systems</a></li><li><a href="#services">Operations</a></li><li><a href="#services">Vendor Growth</a></li>
+      </ul></nav>
+      <nav aria-label="Footer — Contact"><h4>Contact</h4><ul>
+        <li><a href="mailto:hello@turnkeyconsultancy.com">Email us</a></li><li><a href="tel:+14045550187">+1 (404) 555-0187</a></li><li><a href="#contact">Book a call</a></li>
+      </ul></nav>
+    </div>
+  </div>
+  <div class="foot-word" aria-hidden="true">TURNKEY</div>
+  <div class="wrap foot-legal">
+    <span>© 2025 TURNKEY CONSULTANCY — ALL RIGHTS RESERVED</span>
+    <button id="toTop">BACK TO TOP ↑</button>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FINE = window.matchMedia('(pointer: fine)').matches;
+
+  /* ---------- Loader ---------- */
+  var loader = document.getElementById('loader');
+  function endLoader(){ loader.classList.add('done'); setTimeout(function(){ loader.remove(); }, 900); }
+  if (RM) { loader.remove(); }
+  else { window.addEventListener('load', function(){ setTimeout(endLoader, 850); }); setTimeout(endLoader, 2600); }
+
+  /* ---------- Reveal observer ---------- */
+  var revealEls = document.querySelectorAll('[data-reveal], h1, h2.display, .manifesto, .svc-head, .proof-head');
+  if (RM || !('IntersectionObserver' in window)) {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold:.15, rootMargin:'0px 0px -7% 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+  }
+
+  /* ---------- Scramble decode ---------- */
+  var scrEls = document.querySelectorAll('[data-scramble]');
+  function scramble(el){
+    var chars = '#%&$/<>*+=?';
+    var final = el.getAttribute('data-text') || el.textContent;
+    var frame = 0, total = Math.max(18, final.length * 1.6);
+    (function tick(){
+      var out = '';
+      for (var i = 0; i < final.length; i++){
+        if (i < frame / 1.7) out += final[i];
+        else out += final[i] === ' ' ? ' ' : chars[(Math.random()*chars.length)|0];
+      }
+      el.textContent = out;
+      frame++;
+      if (frame < total) requestAnimationFrame(tick); else el.textContent = final;
+    })();
+  }
+  if (!RM && 'IntersectionObserver' in window){
+    var sio = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ scramble(en.target); sio.unobserve(en.target); } });
+    }, { threshold:.4 });
+    scrEls.forEach(function(el){ sio.observe(el); });
+  }
+
+  /* ---------- Counters ---------- */
+  var counters = document.querySelectorAll('[data-count]');
+  function runCount(el){
+    var target = parseFloat(el.getAttribute('data-count'));
+    var dur = 1500, t0 = null;
+    function step(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0)/dur, 1);
+      var e = 1 - Math.pow(2, -10*p);
+      el.textContent = Math.round(target * e);
+      if (p < 1) requestAnimationFrame(step); else el.textContent = target;
+    }
+    requestAnimationFrame(step);
+  }
+  if (RM || !('IntersectionObserver' in window)){
+    counters.forEach(function(el){ el.textContent = el.getAttribute('data-count'); });
+  } else {
+    var cio = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ runCount(en.target); cio.unobserve(en.target); } });
+    }, { threshold:.5 });
+    counters.forEach(function(el){ cio.observe(el); });
+  }
+
+  /* ---------- Nav, progress, parallax, process meter ---------- */
+  var nav = document.getElementById('nav');
+  var progress = document.getElementById('progress');
+  var procFill = document.getElementById('procFill');
+  var procSection = document.getElementById('process');
+  var pcards = document.querySelectorAll('.pcard');
+  var paraEls = [];
+  if (!RM && window.innerWidth > 720){
+    document.querySelectorAll('[data-parallax]').forEach(function(el){
+      paraEls.push({ el: el, sp: parseFloat(el.getAttribute('data-parallax')) });
+    });
+  }
+  var ticking = false;
+  function onScroll(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){
+      var y = window.scrollY;
+      nav.classList.toggle('scrolled', y > 24);
+      var dh = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = (dh > 0 ? (y/dh)*100 : 0) + '%';
+      if (procFill && procSection){
+        var r = procSection.getBoundingClientRect();
+        var p = Math.max(0, Math.min(1, (window.innerHeight*0.6 - r.top) / r.height));
+        procFill.style.transform = 'scaleY(' + p + ')';
+        var liveIdx = -1;
+        pcards.forEach(function(c, i){ if (c.getBoundingClientRect().top < window.innerHeight*0.62) liveIdx = i; });
+        pcards.forEach(function(c, i){ c.classList.toggle('live', i === liveIdx); });
+      }
+      paraEls.forEach(function(o){
+        var rect = o.el.getBoundingClientRect();
+        var off = (rect.top + rect.height/2 - window.innerHeight/2) * o.sp;
+        o.el.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0)';
+      });
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive:true });
+  onScroll();
+
+  /* ---------- Active nav link ---------- */
+  var sections = ['services','process','results','about','faq','contact'];
+  if ('IntersectionObserver' in window){
+    var nio = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){
+          document.querySelectorAll('.nav-links a').forEach(function(a){
+            a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id);
+          });
+        }
+      });
+    }, { rootMargin:'-40% 0px -55% 0px' });
+    sections.forEach(function(id){ var s = document.getElementById(id); if (s) nio.observe(s); });
+  }
+
+  /* ---------- Hero cursor float ---------- */
+  var collage = document.getElementById('collage');
+  if (collage && FINE && !RM){
+    var hero = document.querySelector('.hero');
+    hero.addEventListener('pointermove', function(e){
+      var r = hero.getBoundingClientRect();
+      collage.style.setProperty('--mx', ((e.clientX - r.left)/r.width - .5)*2);
+      collage.style.setProperty('--my', ((e.clientY - r.top)/r.height - .5)*2);
+    });
+    hero.addEventListener('pointerleave', function(){
+      collage.style.setProperty('--mx', 0); collage.style.setProperty('--my', 0);
+    });
+  }
+
+  /* ---------- Magnetic buttons ---------- */
+  if (FINE && !RM){
+    document.querySelectorAll('.magnet').forEach(function(btn){
+      btn.addEventListener('pointermove', function(e){
+        var r = btn.getBoundingClientRect();
+        var x = ((e.clientX - r.left)/r.width - .5) * 10;
+        var y = ((e.clientY - r.top)/r.height - .5) * 8;
+        btn.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      });
+      btn.addEventListener('pointerleave', function(){ btn.style.transform = ''; });
+    });
+  }
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var menu = document.getElementById('mobileMenu');
+  function setMenu(open){
+    document.body.classList.toggle('menu-open', open);
+    menuBtn.setAttribute('aria-expanded', open);
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.setAttribute('aria-hidden', !open);
+  }
+  menuBtn.addEventListener('click', function(){ setMenu(!document.body.classList.contains('menu-open')); });
+  menu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setMenu(false); }); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
+
+  /* ---------- FAQ accordion ---------- */
+  document.querySelectorAll('.faq-item').forEach(function(item){
+    var q = item.querySelector('.faq-q');
+    q.addEventListener('click', function(){
+      var open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function(o){
+        o.classList.remove('open'); o.querySelector('.faq-q').setAttribute('aria-expanded','false');
+      });
+      if (!open){ item.classList.add('open'); q.setAttribute('aria-expanded','true'); }
+    });
+  });
+
+  /* ---------- Form ---------- */
+  var form = document.getElementById('leadForm');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = document.getElementById('fname');
+    var email = document.getElementById('femail');
+    var ok = true;
+    [name, email].forEach(function(f){
+      if (!f.value.trim() || (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(f.value))){
+        f.style.borderColor = 'var(--accent-deep)'; ok = false;
+      } else f.style.borderColor = '';
+    });
+    if (!ok) return;
+    form.style.display = 'none';
+    document.getElementById('formOk').style.display = 'block';
+  });
+
+  /* ---------- Back to top ---------- */
+  document.getElementById('toTop').addEventListener('click', function(){
+    window.scrollTo({ top:0, behavior: RM ? 'auto' : 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>

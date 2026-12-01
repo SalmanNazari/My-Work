@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Taskly - Local Services Marketplace</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        primary: { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',400:'#4ade80',500:'#22c55e',600:'#16a34a',700:'#15803d',800:'#166534',900:'#14532d' },
+                        accent: { 500:'#f59e0b',600:'#d97706' }
+                    },
+                    boxShadow: {
+                        soft: '0 2px 15px -3px rgba(0,0,0,0.07), 0 10px 20px -2px rgba(0,0,0,0.04)',
+                        card: '0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03)',
+                        elevated: '0 10px 40px -10px rgba(0,0,0,0.15)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        *{-webkit-tap-highlight-color:transparent}
+        body{font-family:'Inter',sans-serif;overscroll-behavior-y:none}
+        .hide-scrollbar::-webkit-scrollbar{display:none}
+        .hide-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+        .slide-up{animation:slideUp .3s ease-out}
+        @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+        .fade-in{animation:fadeIn .2s ease-out}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        .scale-in{animation:scaleIn .2s ease-out}
+        @keyframes scaleIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+        .shimmer{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+        @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+        .star-filled{color:#fbbf24}
+        .star-empty{color:#e5e7eb}
+        .pb-safe{padding-bottom:env(safe-area-inset-bottom,0px)}
+    </style>
+</head>
+<body class="bg-gray-50">
+<div id="root"></div>
+<script type="text/babel">
+
+const { useState, useEffect, useRef, createContext, useContext } = React;
+
+// ==================== DATA ====================
+const categories = [
+    { id:'plumbing', name:'Plumbing', icon:'fa-faucet', color:'bg-blue-100 text-blue-600' },
+    { id:'electrical', name:'Electrical', icon:'fa-bolt', color:'bg-yellow-100 text-yellow-600' },
+    { id:'cleaning', name:'Cleaning', icon:'fa-broom', color:'bg-green-100 text-green-600' },
+    { id:'carpentry', name:'Carpentry', icon:'fa-hammer', color:'bg-amber-100 text-amber-600' },
+    { id:'painting', name:'Painting', icon:'fa-paint-roller', color:'bg-purple-100 text-purple-600' },
+    { id:'mechanic', name:'Mechanic', icon:'fa-car', color:'bg-red-100 text-red-600' },
+    { id:'hvac', name:'HVAC', icon:'fa-snowflake', color:'bg-cyan-100 text-cyan-600' },
+    { id:'gardening', name:'Gardening', icon:'fa-leaf', color:'bg-emerald-100 text-emerald-600' },
+    { id:'moving', name:'Moving', icon:'fa-truck', color:'bg-orange-100 text-orange-600' },
+    { id:'pest', name:'Pest Control', icon:'fa-bug', color:'bg-rose-100 text-rose-600' },
+    { id:'appliance', name:'Appliance Repair', icon:'fa-tv', color:'bg-indigo-100 text-indigo-600' },
+    { id:'locksmith', name:'Locksmith', icon:'fa-key', color:'bg-gray-100 text-gray-600' },
+];
+
+const generateProviders = () => {
+    const firstNames = ['James','Maria','Robert','Jennifer','Michael','Linda','William','Patricia','David','Elizabeth','Richard','Susan','Joseph','Jessica','Thomas','Sarah','Charles','Karen','Daniel','Nancy','Matthew','Lisa','Anthony','Betty','Mark','Helen'];
+    const lastNames = ['Smith','Johnson','Williams','Brown','Jones','Garcia','Miller','Davis','Rodriguez','Martinez','Hernandez','Lopez','Gonzalez','Wilson','Anderson','Thomas','Taylor','Moore','Jackson','Martin','Lee','Perez','Thompson','White','Harris'];
+    const cities = ['Downtown','Uptown','Midtown','Westside','Eastside','North Park','South Bay','River District','Lakeview','Hillside','Greenwood','Oakland'];
+    const bios = [
+        'Professional service provider with years of hands-on experience. Punctual, reliable, and committed to delivering top-quality results every time.',
+        'Licensed and insured expert specializing in residential and commercial projects. Customer satisfaction is my top priority.',
+        'Trusted local professional with hundreds of completed jobs. I bring the right tools and expertise to get the job done right.',
+        'Friendly, efficient, and detail-oriented. I treat every home like my own and ensure clean, professional work.',
+        'Experienced technician with advanced training and certifications. Available for emergency services and scheduled appointments.',
+        'Family-owned business with a reputation for honesty and fair pricing. No job too big or too small.',
+        'Highly rated professional with consistent 5-star reviews. I communicate clearly and show up on time, every time.',
+        'Skilled craftsman with an eye for detail. I take pride in my work and guarantee your satisfaction.',
+    ];
+
+    return Array.from({length:60}, (_,i) => {
+        const catIds = categories.map(c=>c.id);
+        const primaryCat = catIds[Math.floor(Math.random()*catIds.length)];
+        const otherCats = catIds.filter(c=>c!==primaryCat).sort(()=>Math.random()-.5).slice(0,Math.floor(Math.random()*3));
+        const rating = (3.5+Math.random()*1.5).toFixed(1);
+        const reviews = Math.floor(Math.random()*300)+8;
+        const jobs = Math.floor(Math.random()*800)+20;
+        const verified = Math.random()>.25;
+        const superPro = Math.random()>.75;
+        const exp = Math.floor(Math.random()*18)+2;
+        return {
+            id:`prov-${i}`,
+            name:`${firstNames[i%firstNames.length]} ${lastNames[i%lastNames.length]}`,
+            avatar:`https://i.pravatar.cc/150?img=${(i%70)+1}`,
+            category:primaryCat,
+            categories:[primaryCat,...otherCats],
+            rating:parseFloat(rating),
+            reviews,
+            jobs,
+            verified,
+            superPro,
+            hourlyRate:Math.floor(Math.random()*90)+35,
+            experience:exp,
+            location:cities[Math.floor(Math.random()*cities.length)],
+            distance:(Math.random()*18+.5).toFixed(1),
+            bio:bios[i%bios.length],
+            availability:['Mon','Tue','Wed','Thu','Fri','Sat'].slice(0,Math.floor(Math.random()*4)+3),
+            languages:['English',Math.random()>.4?'Spanish':null,Math.random()>.7?'French':null].filter(Boolean),
+            phone:`(${Math.floor(Math.random()*900)+100}) ${Math.floor(Math.random()*900)+100}-${Math.floor(Math.random()*9000)+1000}`,
+            email:`${firstNames[i%firstNames.length].toLowerCase()}.${lastNames[i%lastNames.length].toLowerCase()}@taskly.com`,
+            portfolio:Array.from({length:Math.floor(Math.random()*5)+2},(_,j)=>`https://picsum.photos/400/300?random=${i*10+j}`),
+            isFavorite:false,
+        };
+    });
+};
+
+const initialProviders = generateProviders();
+
+const sampleReviews = [
+    {id:1,user:'Alice M.',rating:5,date:'2 days ago',text:'Excellent service! Arrived on time and fixed everything perfectly. Highly recommend!'},
+    {id:2,user:'Bob K.',rating:4,date:'1 week ago',text:'Great work, very professional. Slightly pricey but worth it for the quality.'},
+    {id:3,user:'Carol D.',rating:5,date:'2 weeks ago',text:'Second time hiring them. Consistently reliable and thorough. Will hire again!'},
+    {id:4,user:'Dan W.',rating:5,date:'3 weeks ago',text:'Fixed a problem that two other pros could not solve. True expert!'},
+    {id:5,user:'Eva R.',rating:4,date:'1 month ago',text:'Good communication, clean work. Took a bit longer than expected but result was great.'},
+    {id:6,user:'Frank T.',rating:5,date:'1 month ago',text:'Outstanding! Went above and beyond. Fair pricing and exceptional quality.'},
+    {id:7,user:'Grace H.',rating:3,date:'2 months ago',text:'Decent work but arrived 30 minutes late. Job was done well in the end.'},
+];
+
+const sampleBookings = [
+    {id:'BK-001',providerId:'prov-0',service:'Plumbing Repair',date:'2026-06-08',time:'14:00',status:'confirmed',price:120,address:'123 Main St, Downtown'},
+    {id:'BK-002',providerId:'prov-5',service:'Electrical Installation',date:'2026-06-05',time:'10:00',status:'completed',price:200,address:'456 Oak Ave, Uptown'},
+    {id:'BK-003',providerId:'prov-12',service:'Deep Cleaning',date:'2026-06-12',time:'09:00',status:'pending',price:150,address:'789 Pine Rd, Midtown'},
+    {id:'BK-004',providerId:'prov-8',service:'Furniture Assembly',date:'2026-05-28',time:'16:00',status:'completed',price:80,address:'321 Elm St, Westside'},
+    {id:'BK-005',providerId:'prov-20',service:'AC Repair',date:'2026-06-15',time:'11:00',status:'confirmed',price:180,address:'123 Main St, Downtown'},
+];
+
+const sampleAdminData = {
+    totalUsers: 1247,
+    totalProviders: 342,
+    totalBookings: 5689,
+    totalRevenue: 284500,
+    pendingVerifications: 18,
+    activeBookings: 124,
+    newUsersToday: 23,
+    revenueGrowth: 12.5,
+    userGrowth: 8.3,
+    bookingGrowth: 15.2,
+    recentSignups: [
+        {name:'John Doe',email:'john@email.com',date:'2 min ago',type:'customer'},
+        {name:'Sarah Smith',email:'sarah@email.com',date:'15 min ago',type:'provider'},
+        {name:'Mike Johnson',email:'mike@email.com',date:'1 hr ago',type:'customer'},
+        {name:'Emily Brown',email:'emily@email.com',date:'2 hrs ago',type:'provider'},
+        {name:'David Lee',email:'david@email.com',date:'3 hrs ago',type:'customer'},
+    ],
+    pendingProviders: [
+        {id:'prov-55',name:'Tom Wilson',category:'plumbing',date:'1 hr ago',docs:3},
+        {id:'prov-56',name:'Lisa Chen',category:'electrical',date:'3 hrs ago',docs:2},
+        {id:'prov-57',name:'Raj Patel',category:'cleaning',date:'5 hrs ago',docs:4},
+        {id:'prov-58',name:'Anna Kowalski',category:'carpentry',date:'8 hrs ago',docs:3},
+    ],
+    reports: [
+        {id:1,user:'User123',target:'prov-10',reason:'No-show',status:'open',date:'1 day ago'},
+        {id:2,user:'User456',target:'prov-22',reason:'Poor quality',status:'resolved',date:'3 days ago'},
+        {id:3,user:'User789',target:'prov-15',reason:'Overcharged',status:'open',date:'5 days ago'},
+    ]
+};
+
+// ==================== CONTEXT ====================
+const AppContext = createContext(null);
+const AppProvider = ({children}) => {
+    const [user,setUser] = useState(null);
+    const [providers,setProviders] = useState(initialProviders);
+    const [bookings,setBookings] = useState(sampleBookings);
+    const [messages,setMessages] = useState({});
+    const [notifications,setNotifications] = useState([
+        {id:1,title:'Booking Confirmed',text:'James Smith confirmed your plumbing request',time:'2 min ago',read:false,type:'booking'},
+        {id:2,title:'New Message',text:'You have a new message from Maria Garcia',time:'1 hr ago',read:false,type:'message'},
+        {id:3,title:'Review Request',text:'How was your service with Robert Brown?',time:'2 days ago',read:true,type:'review'},
+        {id:4,title:'Special Offer',text:'Get 15% off your next cleaning service',time:'3 days ago',read:true,type:'promo'},
+    ]);
+    const [favorites,setFavorites] = useState([]);
+    const [searchHistory,setSearchHistory] = useState(['plumber near me','emergency electrician','house cleaning']);
+    const [adminData] = useState(sampleAdminData);
+
+    const toggleFavorite = (pid) => {
+        setFavorites(prev => prev.includes(pid)?prev.filter(id=>id!==pid):[...prev,pid]);
+    };
+    const addBooking = (b) => setBookings(prev=>[b,...prev]);
+    const sendMessage = (pid,text) => {
+        setMessages(prev => ({
+            ...prev,
+            [pid]:[...(prev[pid]||[]),{id:Date.now(),senderId:'user',text,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),read:true}]
+        }));
+    };
+    const markNotificationRead = (id) => setNotifications(prev=>prev.map(n=>n.id===id?{...n,read:true}:n));
+    const unreadCount = notifications.filter(n=>!n.read).length;
+
+    return (
+        <AppContext.Provider value={{
+            user,setUser,providers,setProviders,bookings,addBooking,
+            messages,sendMessage,notifications,markNotificationRead,unreadCount,
+            favorites,toggleFavorite,searchHistory,setSearchHistory,adminData
+        }}>
+            {children}
+        </AppContext.Provider>
+    );
+};
+const useApp = () => useContext(AppContext);
+
+// ==================== UI COMPONENTS ====================
+const Icon = ({name,className=''}) => <i className={`fas ${name} ${className}`}></i>;
+
+const Button = ({children,variant='primary',size='md',className='',onClick,disabled,type='button'}) => {
+    const variants = {
+        primary:'bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 shadow-lg shadow-primary-600/25',
+        secondary:'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 active:bg-gray-100',
+        accent:'bg-accent-500 text-white hover:bg-accent-600 active:bg-accent-600 shadow-lg shadow-accent-500/25',
+        ghost:'bg-transparent text-gray-600 hover:bg-gray-100 active:bg-gray-200',
+        danger:'bg-red-500 text-white hover:bg-red-600 active:bg-red-700',
+        outline:'bg-transparent border-2 border-primary-600 text-primary-600 hover:bg-primary-50'
+    };
+    const sizes = {sm:'px-3 py-1.5 text-sm',md:'px-5 py-2.5 text-sm font-medium',lg:'px-8 py-3.5 text-base font-semibold',xl:'px-10 py-4 text-lg font-bold'};
+    return (
+        <button type={type} onClick={onClick} disabled={disabled}
+            className={`rounded-xl transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${variants[variant]} ${sizes[size]} ${className}`}>
+            {children}
+        </button>
+    );
+};
+
+const Badge = ({children,variant='default',className=''}) => {
+    const variants = {
+        default:'bg-gray-100 text-gray-700',success:'bg-primary-100 text-primary-700',
+        warning:'bg-yellow-100 text-yellow-700',danger:'bg-red-100 text-red-700',
+        info:'bg-blue-100 text-blue-700',accent:'bg-accent-100 text-accent-700',
+        purple:'bg-purple-100 text-purple-700'
+    };
+    return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${variants[variant]} ${className}`}>{children}</span>;
+};
+
+const StarRating = ({rating,size='sm',showValue=true,reviews=0}) => {
+    const starSize = {sm:'text-xs',md:'text-sm',lg:'text-base'};
+    return (
+        <div className="flex items-center gap-1">
+            <div className="flex">
+                {[1,2,3,4,5].map(star => (
+                    <Icon key={star} name={star<=Math.round(rating)?'fa-solid fa-star':'fa-regular fa-star'}
+                        className={`${starSize[size]} ${star<=Math.round(rating)?'star-filled':'star-empty'}`} />
+                ))}
+            </div>
+            {showValue && <span className={`font-semibold text-gray-800 ${starSize[size]}`}>{rating}</span>}
+            {reviews>0 && <span className="text-gray-400 text-xs">({reviews})</span>}
+        </div>
+    );
+};
+
+const Avatar = ({src,name,size='md',className=''}) => {
+    const sizes = {sm:'w-8 h-8 text-xs',md:'w-12 h-12 text-sm',lg:'w-16 h-16 text-base',xl:'w-24 h-24 text-xl'};
+    const initials = name?.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase()||'?';
+    return (
+        <div className={`${sizes[size]} rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-semibold overflow-hidden flex-shrink-0 ${className}`}>
+            {src?<img src={src} alt={name} className="w-full h-full object-cover" />:initials}
+        </div>
+    );
+};
+
+const Card = ({children,className='',onClick}) => (
+    <div onClick={onClick} className={`bg-white rounded-2xl shadow-card border border-gray-100 overflow-hidden transition-all duration-200 hover:shadow-soft ${onClick?'cursor-pointer active:scale-[0.98]':''} ${className}`}>
+        {children}
+    </div>
+);
+
+const Input = ({label,type='text',placeholder,value,onChange,icon,required,className='',textarea=false}) => (
+    <div className={`space-y-1.5 ${className}`}>
+        {label && <label className="block text-sm font-medium text-gray-700">{label}{required && <span className="text-red-500 ml-0.5">*</span>}</label>}
+        <div className="relative">
+            {icon && <Icon name={icon} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />}
+            {textarea?(
+                <textarea value={value} onChange={onChange} placeholder={placeholder}
+                    className={`w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all resize-none ${icon?'pl-10':''}`} rows={4} />
+            ):(
+                <input type={type} value={value} onChange={onChange} placeholder={placeholder}
+                    className={`w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all ${icon?'pl-10':''}`} />
+            )}
+        </div>
+    </div>
+);
+
+const SectionHeader = ({title,action,actionLabel}) => (
+    <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-bold text-gray-900">{title}</h2>
+        {action && <button onClick={action} className="text-sm font-medium text-primary-600 hover:text-primary-700">{actionLabel}</button>}
+    </div>
+);
+
+const EmptyState = ({icon,title,subtitle,action,actionLabel}) => (
+    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+        <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+            <Icon name={icon} className="text-3xl text-gray-400" />
+        </div>
+        <h3 className="text-lg font-semibold text-gray-900 mb-1">{title}</h3>
+        <p className="text-sm text-gray-500 mb-6 max-w-xs">{subtitle}</p>
+        {action && <Button onClick={action}>{actionLabel}</Button>}
+    </div>
+);
+
+const LoadingSpinner = ({size='md'}) => {
+    const sizes = {sm:'w-5 h-5',md:'w-8 h-8',lg:'w-12 h-12'};
+    return <div className={`${sizes[size]} border-2 border-primary-600 border-t-transparent rounded-full animate-spin`}></div>;
+};
+
+const TopHeader = ({title,showBack,onBack,rightAction,rightIcon,transparent}) => (
+    <header className={`sticky top-0 z-40 ${transparent?'bg-transparent':'bg-white/95 backdrop-blur-md border-b border-gray-100'}`}>
+        <div className="flex items-center justify-between h-14 px-4 max-w-lg mx-auto">
+            <div className="flex items-center gap-3">
+                {showBack && (
+                    <button onClick={onBack} className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
+                        <Icon name="fa-arrow-left" className="text-gray-700" />
+                    </button>
+                )}
+                <h1 className={`text-lg font-bold ${transparent?'text-white':'text-gray-900'}`}>{title}</h1>
+            </div>
+            {rightAction && (
+                <button onClick={rightAction} className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors relative">
+                    <Icon name={rightIcon} className="text-gray-700" />
+                </button>
+            )}
+        </div>
+    </header>
+);
+
+const BottomNav = ({activeTab,onTabChange,userType='customer'}) => {
+    const customerTabs = [
+        {id:'home',label:'Home',icon:'fa-home'},
+        {id:'search',label:'Search',icon:'fa-search'},
+        {id:'bookings',label:'Bookings',icon:'fa-calendar-check'},
+        {id:'messages',label:'Messages',icon:'fa-comment-dots'},
+        {id:'profile',label:'Profile',icon:'fa-user'},
+    ];
+    const providerTabs = [
+        {id:'dashboard',label:'Dashboard',icon:'fa-chart-line'},
+        {id:'requests',label:'Requests',icon:'fa-clipboard-list'},
+        {id:'schedule',label:'Schedule',icon:'fa-calendar'},
+        {id:'earnings',label:'Earnings',icon:'fa-wallet'},
+        {id:'profile',label:'Profile',icon:'fa-user'},
+    ];
+    const adminTabs = [
+        {id:'admin',label:'Overview',icon:'fa-chart-pie'},
+        {id:'users',label:'Users',icon:'fa-users'},
+        {id:'verifications',label:'Verify',icon:'fa-shield-alt'},
+        {id:'reports',label:'Reports',icon:'fa-flag'},
+        {id:'settings',label:'Settings',icon:'fa-cog'},
+    ];
+    const tabs = userType==='provider'?providerTabs:userType==='admin'?adminTabs:customerTabs;
+    return (
+        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 z-50 pb-safe">
+            <div className="flex items-center justify-around h-16 max-w-lg mx-auto">
+                {tabs.map(tab => (
+                    <button key={tab.id} onClick={()=>onTabChange(tab.id)}
+                        className={`flex flex-col items-center justify-center w-full h-full space-y-0.5 transition-colors relative ${activeTab===tab.id?'text-primary-600':'text-gray-400 hover:text-gray-600'}`}>
+                        <Icon name={tab.icon} className={`text-lg ${activeTab===tab.id?'scale-110':''} transition-transform`} />
+                        <span className="text-[10px] font-medium">{tab.label}</span>
+                        {tab.id==='bookings' && activeTab!=='bookings' && <span className="absolute top-2 right-[28%] w-2 h-2 bg-red-500 rounded-full"></span>}
+                    </button>
+                ))}
+            </div>
+        </nav>
+    );
+};
+
+// Provider Card Component
+const ProviderCard = ({provider,onPress,compact=false}) => {
+    const {favorites,toggleFavorite} = useApp();
+    const isFav = favorites.includes(provider.id);
+    const category = categories.find(c=>c.id===provider.category);
+    if(compact){
+        return (
+            <Card onClick={onPress} className="flex items-center p-3 gap-3">
+                <Avatar src={provider.avatar} name={provider.name} size="md" />
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                        <h3 className="font-semibold text-gray-900 text-sm truncate">{provider.name}</h3>
+                        {provider.verified && <Icon name="fa-circle-check" className="text-blue-500 text-xs" />}
+                    </div>
+                    <p className="text-xs text-gray-500">{category?.name} · {provider.distance} mi</p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                        <StarRating rating={provider.rating} size="sm" showValue={false} />
+                        <span className="text-xs text-gray-400">{provider.reviews} reviews</span>
+                    </div>
+                </div>
+                <div className="text-right">
+                    <p className="font-bold text-primary-600 text-sm">${provider.hourlyRate}<span className="text-xs font-normal text-gray-400">/hr</span></p>
+                </div>
+            </Card>
+        );
+    }
+    return (
+        <Card onClick={onPress} className="group">
+            <div className="relative">
+                <div className="h-44 bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
+                    {provider.portfolio[0]?(
+                        <img src={provider.portfolio[0]} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    ):(
+                        <div className="w-full h-full flex items-center justify-center">
+                            <Icon name={category?.icon} className="text-4xl text-gray-300" />
+                        </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                    <div className="absolute top-3 left-3 flex gap-2">
+                        {provider.superPro && <Badge variant="accent"><Icon name="fa-crown" className="mr-1 text-[10px]" />Super Pro</Badge>}
+                        {provider.verified && <Badge variant="info"><Icon name="fa-shield-halved" className="mr-1 text-[10px]" />Verified</Badge>}
+                    </div>
+                    <button onClick={(e)=>{e.stopPropagation();toggleFavorite(provider.id);}}
+                        className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-lg hover:scale-110 transition-transform">
+                        <Icon name={isFav?'fa-solid fa-heart':'fa-regular fa-heart'} className={isFav?'text-red-500':'text-gray-400'} />
+                    </button>
+                    <div className="absolute bottom-3 left-3 right-3">
+                        <div className="flex items-end justify-between">
+                            <div className="flex items-center gap-2">
+                                <Avatar src={provider.avatar} name={provider.name} size="sm" />
+                                <div>
+                                    <h3 className="font-bold text-white text-sm">{provider.name}</h3>
+                                    <p className="text-white/80 text-xs">{category?.name}</p>
+                                </div>
+                            </div>
+                            <div className="text-right">
+                                <p className="font-bold text-white text-lg">${provider.hourlyRate}</p>
+                                <p className="text-white/70 text-xs">/hour</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div className="p-4">
+                <div className="flex items-center justify-between mb-2">
+                    <StarRating rating={provider.rating} reviews={provider.reviews} size="sm" />
+                    <div className="flex items-center gap-1 text-xs text-gray-500">
+                        <Icon name="fa-location-dot" />
+                        <span>{provider.distance} mi · {provider.location}</span>
+                    </div>
+                </div>
+                <div className="flex items-center gap-3 text-xs text-gray-500">
+                    <span className="flex items-center gap-1"><Icon name="fa-briefcase" /> {provider.jobs} jobs</span>
+                    <span className="flex items-center gap-1"><Icon name="fa-clock" /> {provider.experience} yrs exp</span>
+                    <span className="flex items-center gap-1"><Icon name="fa-calendar-check" /> {provider.availability.length} days/wk</span>
+                </div>
+            </div>
+        </Card>
+    );
+};
+
+// ==================== AUTH SCREENS ====================
+const AuthScreen = ({onAuth,onSwitchToAdmin}) => {
+    const [mode,setMode] = useState('welcome');
+    const [role,setRole] = useState('customer');
+    const [step,setStep] = useState(1);
+    const [loading,setLoading] = useState(false);
+    const [form,setForm] = useState({name:'',email:'',phone:'',password:'',confirmPassword:'',category:''});
+    const handleChange = (field) => (e) => setForm({...form,[field]:e.target.value});
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setTimeout(() => { setLoading(false); onAuth({...form,role}); }, 1200);
+    };
+
+    if(mode==='welcome'){
+        return (
+            <div className="min-h-screen bg-white flex flex-col">
+                <div className="flex-1 flex flex-col items-center justify-center px-6 pb-8">
+                    <div className="w-24 h-24 rounded-3xl bg-primary-600 flex items-center justify-center mb-6 shadow-elevated shadow-primary-600/30">
+                        <Icon name="fa-handshake" className="text-4xl text-white" />
+                    </div>
+                    <h1 className="text-3xl font-extrabold text-gray-900 mb-2">Taskly</h1>
+                    <p className="text-gray-500 text-center mb-10 max-w-xs">Connect with trusted local professionals for any job, big or small.</p>
+                    <div className="w-full max-w-sm space-y-3">
+                        <Button size="lg" className="w-full" onClick={()=>setMode('register')}>Get Started</Button>
+                        <Button variant="secondary" size="lg" className="w-full" onClick={()=>setMode('login')}>I already have an account</Button>
+                    </div>
+                    <button onClick={onSwitchToAdmin} className="mt-6 text-xs text-gray-400 hover:text-gray-600">Admin Access</button>
+                </div>
+                <div className="px-6 pb-8 text-center">
+                    <p className="text-xs text-gray-400">By continuing, you agree to our Terms of Service and Privacy Policy</p>
+                </div>
+            </div>
+        );
+    }
+
+    if(mode==='login'){
+        return (
+            <div className="min-h-screen bg-white flex flex-col">
+                <TopHeader title="Sign In" showBack onBack={()=>setMode('welcome')} />
+                <div className="flex-1 px-6 py-8">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">Welcome back</h2>
+                    <p className="text-gray-500 mb-8">Sign in to continue to your account</p>
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <Input label="Email" type="email" placeholder="you@example.com" value={form.email} onChange={handleChange('email')} icon="fa-envelope" required />
+                        <Input label="Password" type="password" placeholder="Enter your password" value={form.password} onChange={handleChange('password')} icon="fa-lock" required />
+                        <div className="flex items-center justify-between">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+                                <span className="text-sm text-gray-600">Remember me</span>
+                            </label>
+                            <button type="button" onClick={()=>setMode('forgot')} className="text-sm font-medium text-primary-600">Forgot password?</button>
+                        </div>
+                        <Button type="submit" size="lg" className="w-full mt-6" disabled={loading}>
+                            {loading?<LoadingSpinner size="sm" />:'Sign In'}
+                        </Button>
+                    </form>
+                    <div className="mt-8 text-center">
+                        <p className="text-sm text-gray-500">Don't have an account? <button onClick={()=>setMode('register')} className="font-semibold text-primary-600">Sign up</button></p>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if(mode==='register'){
+        return (
+            <div className="min-h-screen bg-white flex flex-col">
+                <TopHeader title="Create Account" showBack onBack={()=>setMode('welcome')} />
+                <div className="flex-1 px-6 py-6">
+                    {step===1 && (
+                        <div className="slide-up">
+                            <h2 className="text-2xl font-bold text-gray-900 mb-2">Join Taskly</h2>
+                            <p className="text-gray-500 mb-6">Choose how you want to use Taskly</p>
+                            <div className="grid grid-cols-2 gap-4 mb-6">
+                                <button onClick={()=>{setRole('customer');setStep(2);}}
+                                    className={`p-6 rounded-2xl border-2 transition-all text-center ${role==='customer'?'border-primary-500 bg-primary-50':'border-gray-200 hover:border-gray-300'}`}>
+                                    <div className="w-14 h-14 rounded-full bg-primary-100 flex items-center justify-center mx-auto mb-3">
+                                        <Icon name="fa-user" className="text-2xl text-primary-600" />
+                                    </div>
+                                    <h3 className="font-bold text-gray-900 mb-1">I need help</h3>
+                                    <p className="text-xs text-gray-500">Find skilled professionals</p>
+                                </button>
+                                <button onClick={()=>{setRole('provider');setStep(2);}}
+                                    className={`p-6 rounded-2xl border-2 transition-all text-center ${role==='provider'?'border-primary-500 bg-primary-50':'border-gray-200 hover:border-gray-300'}`}>
+                                    <div className="w-14 h-14 rounded-full bg-accent-100 flex items-center justify-center mx-auto mb-3">
+                                        <Icon name="fa-wrench" className="text-2xl text-accent-600" />
+                                    </div>
+                                    <h3 className="font-bold text-gray-900 mb-1">I'm a pro</h3>
+                                    <p className="text-xs text-gray-500">Offer my services</p>
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                    {step===2 && (
+                        <div className="slide-up">
+                            <div className="flex items-center gap-2 mb-6">
+                                <button onClick={()=>setStep(1)} className="text-sm text-gray-500 hover:text-gray-700"><Icon name="fa-arrow-left" /> Back</button>
+                            </div>
+                            <h2 className="text-2xl font-bold text-gray-900 mb-2">{role==='provider'?'Provider Registration':'Create your account'}</h2>
+                            <p className="text-gray-500 mb-6">Fill in your details to get started</p>
+                            <form onSubmit={handleSubmit} className="space-y-4">
+                                <Input label="Full Name" placeholder="John Doe" value={form.name} onChange={handleChange('name')} icon="fa-user" required />
+                                <Input label="Email" type="email" placeholder="you@example.com" value={form.email} onChange={handleChange('email')} icon="fa-envelope" required />
+                                <Input label="Phone" type="tel" placeholder="(555) 123-4567" value={form.phone} onChange={handleChange('phone')} icon="fa-phone" required />
+                                {role==='provider' && (
+                                    <div className="space-y-1.5">
+                                        <label className="block text-sm font-medium text-gray-700">Primary Service Category <span className="text-red-500">*</span></label>
+                                        <select value={form.category} onChange={handleChange('category')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all" required>
+                                            <option value="">Select a category</option>
+                                            {categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+                                        </select>
+                                    </div>
+                                )}
+                                <Input label="Password" type="password" placeholder="Min. 8 characters" value={form.password} onChange={handleChange('password')} icon="fa-lock" required />
+                                <Input label="Confirm Password" type="password" placeholder="Repeat password" value={form.confirmPassword} onChange={handleChange('confirmPassword')} icon="fa-lock" required />
+                                <div className="flex items-start gap-2">
+                                    <input type="checkbox" className="mt-1 w-4 h-4 rounded border-gray-300 text-primary-600" required />
+                                    <span className="text-xs text-gray-500">I agree to the <span className="text-primary-600">Terms of Service</span> and <span className="text-primary-600">Privacy Policy</span></span>
+                                </div>
+                                <Button type="submit" size="lg" className="w-full mt-4" disabled={loading}>
+                                    {loading?<LoadingSpinner size="sm" />:role==='provider'?'Complete Registration':'Create Account'}
+                                </Button>
+                            </form>
+                        </div>
+                    )}
+                    <div className="mt-6 text-center">
+                        <p className="text-sm text-gray-500">Already have an account? <button onClick={()=>setMode('login')} className="font-semibold text-primary-600">Sign in</button></p>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if(mode==='forgot'){
+        return (
+            <div className="min-h-screen bg-white flex flex-col">
+                <TopHeader title="Reset Password" showBack onBack={()=>setMode('login')} />
+                <div className="flex-1 px-6 py-8">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">Forgot password?</h2>
+                    <p className="text-gray-500 mb-8">Enter your email and we'll send you a reset link</p>
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <Input label="Email" type="email" placeholder="you@example.com" value={form.email} onChange={handleChange('email')} icon="fa-envelope" required />
+                        <Button type="submit" size="lg" className="w-full mt-4" disabled={loading}>
+                            {loading?<LoadingSpinner size="sm" />:'Send Reset Link'}
+                        </Button>
+                    </form>
+                </div>
+            </div>
+        );
+    }
+};
+
+// ==================== HOME SCREEN ====================
+const HomeScreen = ({onNavigate}) => {
+    const {user,unreadCount,favorites,providers} = useApp();
+    const [greeting,setGreeting] = useState('');
+
+    useEffect(() => {
+        const hour = new Date().getHours();
+        if(hour<12) setGreeting('Good morning');
+        else if(hour<17) setGreeting('Good afternoon');
+        else setGreeting('Good evening');
+    }, []);
+
+    const topProviders = providers.slice(0,5);
+    const featuredProviders = providers.filter(p=>p.superPro).slice(0,3);
+    const favProviders = providers.filter(p=>favorites.includes(p.id));
+
+    return (
+        <div className="pb-20">
+            {/* Hero Header */}
+            <div className="bg-primary-600 text-white px-6 pt-6 pb-8 rounded-b-[2.5rem]">
+                <div className="flex items-center justify-between mb-6">
+                    <div>
+                        <p className="text-primary-100 text-sm">{greeting}</p>
+                        <h1 className="text-2xl font-bold">{user?.name?.split(' ')[0] || 'Guest'}</h1>
+                    </div>
+                    <button onClick={()=>onNavigate('notifications')} className="relative w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center hover:bg-white/30 transition-colors">
+                        <Icon name="fa-bell" className="text-white" />
+                        {unreadCount>0 && (
+                            <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs font-bold flex items-center justify-center border-2 border-primary-600">{unreadCount}</span>
+                        )}
+                    </button>
+                </div>
+
+                {/* Search Bar */}
+                <div onClick={()=>onNavigate('search')} className="bg-white rounded-2xl p-4 flex items-center gap-3 shadow-lg cursor-pointer hover:shadow-xl transition-shadow">
+                    <Icon name="fa-search" className="text-gray-400 text-lg" />
+                    <span className="text-gray-400 flex-1">What service do you need?</span>
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center">
+                        <Icon name="fa-sliders" className="text-primary-600 text-sm" />
+                    </div>
+                </div>
+            </div>
+
+            <div className="px-4 py-6 space-y-8">
+                {/* Categories */}
+                <section>
+                    <SectionHeader title="Categories" action={()=>onNavigate('search')} actionLabel="See all" />
+                    <div className="grid grid-cols-4 gap-3">
+                        {categories.slice(0,8).map(cat => (
+                            <button key={cat.id} onClick={()=>onNavigate('search',{category:cat.id})}
+                                className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-white border border-gray-100 shadow-card hover:shadow-soft hover:border-primary-200 transition-all active:scale-95">
+                                <div className={`w-12 h-12 rounded-xl ${cat.color} flex items-center justify-center`}>
+                                    <Icon name={cat.icon} className="text-lg" />
+                                </div>
+                                <span className="text-xs font-medium text-gray-700 text-center leading-tight">{cat.name}</span>
+                            </button>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Featured Pros */}
+                {featuredProviders.length>0 && (
+                    <section>
+                        <SectionHeader title="Featured Professionals" />
+                        <div className="flex gap-4 overflow-x-auto hide-scrollbar pb-2 -mx-4 px-4">
+                            {featuredProviders.map(provider => (
+                                <div key={provider.id} className="w-72 flex-shrink-0">
+                                    <ProviderCard provider={provider} onPress={()=>onNavigate('provider-detail',{providerId:provider.id})} />
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {/* Top Rated */}
+                <section>
+                    <SectionHeader title="Top Rated Near You" action={()=>onNavigate('search')} actionLabel="View all" />
+                    <div className="space-y-3">
+                        {topProviders.map(provider => (
+                            <ProviderCard key={provider.id} provider={provider} onPress={()=>onNavigate('provider-detail',{providerId:provider.id})} compact />
+                        ))}
+                    </div>
+                </section>
+
+                {/* Favorites */}
+                {favProviders.length>0 && (
+                    <section>
+                        <SectionHeader title="Your Favorites" />
+                        <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-2 -mx-4 px-4">
+                            {favProviders.map(provider => (
+                                <button key={provider.id} onClick={()=>onNavigate('provider-detail',{providerId:provider.id})}
+                                    className="flex-shrink-0 flex flex-col items-center gap-2 p-3 rounded-2xl bg-white border border-gray-100 shadow-card">
+                                    <Avatar src={provider.avatar} name={provider.name} size="lg" />
+                                    <span className="text-xs font-medium text-gray-700 w-20 truncate text-center">{provider.name}</span>
+                                    <StarRating rating={provider.rating} size="sm" showValue={false} />
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {/* Promo Banner */}
+                <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-2xl p-6 text-white relative overflow-hidden">
+                    <div className="relative z-10">
+                        <Badge variant="accent" className="mb-3">New</Badge>
+                        <h3 className="text-xl font-bold mb-1">First Booking Discount</h3>
+                        <p className="text-primary-100 text-sm mb-4">Get 20% off your first service booking. Limited time offer!</p>
+                        <Button variant="secondary" size="sm" onClick={()=>onNavigate('search')}>Book Now</Button>
+                    </div>
+                    <Icon name="fa-percent" className="absolute -right-4 -bottom-4 text-8xl text-white/10" />
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// ==================== SEARCH SCREEN ====================
+const SearchScreen = ({initialCategory,onNavigate}) => {
+    const {providers,searchHistory,setSearchHistory} = useApp();
+    const [query,setQuery] = useState('');
+    const [selectedCategory,setSelectedCategory] = useState(initialCategory || 'all');
+    const [sortBy,setSortBy] = useState('recommended');
+    const [showFilters,setShowFilters] = useState(false);
+    const [filters,setFilters] = useState({minRating:0,verified:false,superPro:false,maxPrice:200});
+    const [results,setResults] = useState(providers);
+    const [loading,setLoading] = useState(false);
+
+    useEffect(() => {
+        setLoading(true);
+        const timer = setTimeout(() => {
+            let filtered = providers;
+            if(selectedCategory!=='all') filtered = filtered.filter(p=>p.categories.includes(selectedCategory));
+            if(query.trim()) {
+                const q = query.toLowerCase();
+                filtered = filtered.filter(p=>
+                    p.name.toLowerCase().includes(q) || 
+                    p.bio.toLowerCase().includes(q) ||
+                    categories.find(c=>c.id===p.category)?.name.toLowerCase().includes(q)
+                );
+            }
+            if(filters.minRating>0) filtered = filtered.filter(p=>p.rating>=filters.minRating);
+            if(filters.verified) filtered = filtered.filter(p=>p.verified);
+            if(filters.superPro) filtered = filtered.filter(p=>p.superPro);
+            if(filters.maxPrice<200) filtered = filtered.filter(p=>p.hourlyRate<=filters.maxPrice);
+            if(sortBy==='rating') filtered.sort((a,b)=>b.rating-a.rating);
+            else if(sortBy==='price-low') filtered.sort((a,b)=>a.hourlyRate-b.hourlyRate);
+            else if(sortBy==='price-high') filtered.sort((a,b)=>b.hourlyRate-a.hourlyRate);
+            else if(sortBy==='distance') filtered.sort((a,b)=>parseFloat(a.distance)-parseFloat(b.distance));
+            setResults(filtered);
+            setLoading(false);
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [query,selectedCategory,sortBy,filters,providers]);
+
+    const handleSearch = (q) => {
+        setQuery(q);
+        if(q.trim() && !searchHistory.includes(q.trim())) {
+            setSearchHistory(prev=>[q.trim(),...prev].slice(0,10));
+        }
+    };
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <div className="sticky top-0 z-40 bg-white border-b border-gray-100">
+                <div className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                        <div className="flex-1 relative">
+                            <Icon name="fa-search" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                            <input type="text" value={query} onChange={(e)=>handleSearch(e.target.value)}
+                                placeholder="Search services or pros..."
+                                className="w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all"
+                                autoFocus />
+                            {query && (
+                                <button onClick={()=>setQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center">
+                                    <Icon name="fa-xmark" className="text-xs text-gray-500" />
+                                </button>
+                            )}
+                        </div>
+                        <button onClick={()=>setShowFilters(!showFilters)}
+                            className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${showFilters?'bg-primary-100 text-primary-600':'bg-gray-100 text-gray-600'}`}>
+                            <Icon name="fa-sliders" />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Category Pills */}
+                <div className="flex gap-2 overflow-x-auto hide-scrollbar px-4 pb-3">
+                    <button onClick={()=>setSelectedCategory('all')}
+                        className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${selectedCategory==='all'?'bg-primary-600 text-white':'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                        All Services
+                    </button>
+                    {categories.map(cat => (
+                        <button key={cat.id} onClick={()=>setSelectedCategory(cat.id)}
+                            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedCategory===cat.id?'bg-primary-600 text-white':'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                            <Icon name={cat.icon} className="text-xs" />{cat.name}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Filters Panel */}
+                {showFilters && (
+                    <div className="px-4 py-4 bg-gray-50 border-t border-gray-100 slide-up">
+                        <div className="space-y-4">
+                            <div>
+                                <label className="text-sm font-medium text-gray-700 mb-2 block">Sort By</label>
+                                <div className="flex gap-2 flex-wrap">
+                                    {['recommended','rating','price-low','price-high','distance'].map(opt => (
+                                        <button key={opt} onClick={()=>setSortBy(opt)}
+                                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${sortBy===opt?'bg-primary-600 text-white':'bg-white border border-gray-200 text-gray-600'}`}>
+                                            {opt==='recommended'?'Recommended':opt==='rating'?'Top Rated':opt==='price-low'?'Price: Low to High':opt==='price-high'?'Price: High to Low':'Nearest'}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <div>
+                                <label className="text-sm font-medium text-gray-700 mb-2 block">Filters</label>
+                                <div className="flex gap-3 flex-wrap">
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" checked={filters.verified} onChange={(e)=>setFilters({...filters,verified:e.target.checked})} className="rounded border-gray-300 text-primary-600" />
+                                        <span className="text-sm text-gray-600">Verified only</span>
+                                    </label>
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" checked={filters.superPro} onChange={(e)=>setFilters({...filters,superPro:e.target.checked})} className="rounded border-gray-300 text-primary-600" />
+                                        <span className="text-sm text-gray-600">Super Pro</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <label className="text-sm font-medium text-gray-700 mb-2 block">Max Price: ${filters.maxPrice}/hr</label>
+                                <input type="range" min="40" max="200" value={filters.maxPrice} onChange={(e)=>setFilters({...filters,maxPrice:parseInt(e.target.value)})} className="w-full accent-primary-600" />
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            <div className="px-4 py-4">
+                {loading ? (
+                    <div className="space-y-4">
+                        {[1,2,3].map(i => (
+                            <div key={i} className="bg-white rounded-2xl p-4 shadow-card">
+                                <div className="flex gap-4">
+                                    <div className="w-16 h-16 rounded-xl shimmer"></div>
+                                    <div className="flex-1 space-y-2">
+                                        <div className="h-4 w-1/3 rounded shimmer"></div>
+                                        <div className="h-3 w-1/2 rounded shimmer"></div>
+                                        <div className="h-3 w-1/4 rounded shimmer"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : results.length===0 ? (
+                    <EmptyState icon="fa-search" title="No results found"
+                        subtitle="Try adjusting your search or filters to find what you're looking for."
+                        action={()=>{setQuery('');setSelectedCategory('all');setFilters({minRating:0,verified:false,superPro:false,maxPrice:200});}}
+                        actionLabel="Clear Filters" />
+                ) : (
+                    <div className="space-y-4">
+                        <p className="text-sm text-gray-500">{results.length} professionals found</p>
+                        {results.map(provider => (
+                            <ProviderCard key={provider.id} provider={provider} onPress={()=>onNavigate('provider-detail',{providerId:provider.id})} />
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+// ==================== PROVIDER DETAIL SCREEN ====================
+const ProviderDetailScreen = ({providerId,onBack,onNavigate}) => {
+    const {providers,favorites,toggleFavorite,sendMessage} = useApp();
+    const provider = providers.find(p=>p.id===providerId);
+    const [activeTab,setActiveTab] = useState('about');
+    const [showBookingModal,setShowBookingModal] = useState(false);
+    const [showMessageModal,setShowMessageModal] = useState(false);
+    const [messageText,setMessageText] = useState('');
+    const [bookingForm,setBookingForm] = useState({date:'',time:'',address:'',notes:'',service:''});
+    const [bookingStep,setBookingStep] = useState(1);
+    const isFav = favorites.includes(providerId);
+    const category = categories.find(c=>c.id===provider.category);
+
+    if(!provider) return null;
+
+    const handleSendMessage = () => {
+        if(messageText.trim()) {
+            sendMessage(providerId,messageText);
+            setMessageText('');
+            setShowMessageModal(false);
+            onNavigate('messages');
+        }
+    };
+
+    const handleBooking = () => {
+        if(bookingStep===1) {
+            setBookingStep(2);
+        } else {
+            const newBooking = {
+                id:`BK-${String(Math.floor(Math.random()*900)+100)}`,
+                providerId,
+                service:bookingForm.service || category?.name,
+                date:bookingForm.date,
+                time:bookingForm.time,
+                status:'pending',
+                price:provider.hourlyRate*2,
+                address:bookingForm.address
+            };
+            // In real app, would call addBooking here
+            setShowBookingModal(false);
+            setBookingStep(1);
+            setBookingForm({date:'',time:'',address:'',notes:'',service:''});
+            alert('Booking request sent successfully!');
+        }
+    };
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            {/* Cover */}
+            <div className="relative h-56 bg-gradient-to-br from-gray-200 to-gray-300">
+                {provider.portfolio[0] && <img src={provider.portfolio[0]} alt="" className="w-full h-full object-cover" />}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+                    <button onClick={onBack} className="w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center hover:bg-white/30 transition-colors">
+                        <Icon name="fa-arrow-left" className="text-white" />
+                    </button>
+                    <div className="flex gap-2">
+                        <button onClick={()=>toggleFavorite(providerId)} className="w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center hover:bg-white/30 transition-colors">
+                            <Icon name={isFav?'fa-solid fa-heart':'fa-regular fa-heart'} className={isFav?'text-red-400':'text-white'} />
+                        </button>
+                        <button onClick={()=>setShowMessageModal(true)} className="w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center hover:bg-white/30 transition-colors">
+                            <Icon name="fa-comment" className="text-white" />
+                        </button>
+                    </div>
+                </div>
+                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
+                    <div className="flex items-center gap-3">
+                        <Avatar src={provider.avatar} name={provider.name} size="xl" className="border-4 border-white shadow-lg" />
+                        <div className="text-white">
+                            <div className="flex items-center gap-2">
+                                <h1 className="text-xl font-bold">{provider.name}</h1>
+                                {provider.verified && <Icon name="fa-circle-check" className="text-blue-400" />}
+                            </div>
+                            <p className="text-white/80 text-sm">{category?.name} · {provider.location}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Quick Stats */}
+            <div className="px-4 -mt-4 relative z-10">
+                <div className="bg-white rounded-2xl shadow-card p-4 flex items-center justify-around">
+                    <div className="text-center">
+                        <div className="flex items-center justify-center gap-1">
+                            <span className="text-xl font-bold text-gray-900">{provider.rating}</span>
+                            <Icon name="fa-star" className="text-yellow-400 text-sm" />
+                        </div>
+                        <p className="text-xs text-gray-500">{provider.reviews} reviews</p>
+                    </div>
+                    <div className="w-px h-10 bg-gray-200"></div>
+                    <div className="text-center">
+                        <span className="text-xl font-bold text-gray-900">{provider.jobs}</span>
+                        <p className="text-xs text-gray-500">Jobs done</p>
+                    </div>
+                    <div className="w-px h-10 bg-gray-200"></div>
+                    <div className="text-center">
+                        <span className="text-xl font-bold text-gray-900">{provider.experience}</span>
+                        <p className="text-xs text-gray-500">Years exp.</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Price & CTA */}
+            <div className="px-4 py-4">
+                <div className="flex items-center justify-between mb-4">
+                    <div>
+                        <p className="text-sm text-gray-500">Starting from</p>
+                        <p className="text-3xl font-bold text-gray-900">${provider.hourlyRate}<span className="text-base font-normal text-gray-500">/hour</span></p>
+                    </div>
+                    <Button size="lg" onClick={()=>setShowBookingModal(true)}>
+                        <Icon name="fa-calendar-check" className="mr-2" /> Book Now
+                    </Button>
+                </div>
+
+                <div className="flex gap-2 flex-wrap mb-6">
+                    {provider.superPro && <Badge variant="accent"><Icon name="fa-crown" className="mr-1" />Super Pro</Badge>}
+                    {provider.verified && <Badge variant="info"><Icon name="fa-shield-halved" className="mr-1" />Verified</Badge>}
+                    <Badge variant="success"><Icon name="fa-clock" className="mr-1" />Responds ~10 min</Badge>
+                </div>
+
+                {/* Tabs */}
+                <div className="flex gap-1 bg-gray-100 p-1 rounded-xl mb-4">
+                    {['about','reviews','portfolio'].map(tab => (
+                        <button key={tab} onClick={()=>setActiveTab(tab)}
+                            className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${activeTab===tab?'bg-white text-gray-900 shadow-sm':'text-gray-500 hover:text-gray-700'}`}>
+                            {tab.charAt(0).toUpperCase()+tab.slice(1)}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Tab Content */}
+                <div className="slide-up">
+                    {activeTab==='about' && (
+                        <div className="space-y-6">
+                            <Card className="p-4">
+                                <h3 className="font-semibold text-gray-900 mb-2">About</h3>
+                                <p className="text-gray-600 text-sm leading-relaxed">{provider.bio}</p>
+                            </Card>
+                            <Card className="p-4">
+                                <h3 className="font-semibold text-gray-900 mb-3">Services Offered</h3>
+                                <div className="flex flex-wrap gap-2">
+                                    {provider.categories.map(catId => {
+                                        const cat = categories.find(c=>c.id===catId);
+                                        return (
+                                            <span key={catId} className="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-sm font-medium flex items-center gap-1.5">
+                                                <Icon name={cat?.icon} className="text-xs" />{cat?.name}
+                                            </span>
+                                        );
+                                    })}
+                                </div>
+                            </Card>
+                            <Card className="p-4">
+                                <h3 className="font-semibold text-gray-900 mb-3">Availability</h3>
+                                <div className="grid grid-cols-7 gap-2">
+                                    {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day => (
+                                        <div key={day} className={`text-center py-2 rounded-lg text-xs font-medium ${provider.availability.includes(day)?'bg-primary-100 text-primary-700':'bg-gray-100 text-gray-400'}`}>
+                                            {day.slice(0,3)}
+                                        </div>
+                                    ))}
+                                </div>
+                            </Card>
+                            <Card className="p-4">
+                                <h3 className="font-semibold text-gray-900 mb-3">Languages</h3>
+                                <div className="flex gap-2">
+                                    {provider.languages.map(lang => (
+                                        <Badge key={lang} variant="default"><Icon name="fa-language" className="mr-1" />{lang}</Badge>
+                                    ))}
+                                </div>
+                            </Card>
+                            <Card className="p-4">
+                                <h3 className="font-semibold text-gray-900 mb-3">Contact</h3>
+                                <div className="space-y-3">
+                                    <div className="flex items-center gap-3 text-sm">
+                                        <div className="w-9 h-9 rounded-lg bg-primary-100 flex items-center justify-center"><Icon name="fa-phone" className="text-primary-600" /></div>
+                                        <span className="text-gray-700">{provider.phone}</span>
+                                    </div>
+                                    <div className="flex items-center gap-3 text-sm">
+                                        <div className="w-9 h-9 rounded-lg bg-primary-100 flex items-center justify-center"><Icon name="fa-envelope" className="text-primary-600" /></div>
+                                        <span className="text-gray-700">{provider.email}</span>
+                                    </div>
+                                    <div className="flex items-center gap-3 text-sm">
+                                        <div className="w-9 h-9 rounded-lg bg-primary-100 flex items-center justify-center"><Icon name="fa-location-dot" className="text-primary-600" /></div>
+                                        <span className="text-gray-700">{provider.location} · {provider.distance} mi away</span>
+                                    </div>
+                                </div>
+                            </Card>
+                        </div>
+                    )}
+
+                    {activeTab==='reviews' && (
+                        <div className="space-y-4">
+                            <Card className="p-4">
+                                <div className="flex items-center gap-4">
+                                    <div className="text-center">
+                                        <span className="text-4xl font-bold text-gray-900">{provider.rating}</span>
+                                        <StarRating rating={provider.rating} size="md" showValue={false} />
+                                        <p className="text-sm text-gray-500 mt-1">{provider.reviews} reviews</p>
+                                    </div>
+                                    <div className="flex-1 space-y-1">
+                                        {[5,4,3,2,1].map(stars => (
+                                            <div key={stars} className="flex items-center gap-2">
+                                                <span className="text-xs text-gray-500 w-3">{stars}</span>
+                                                <Icon name="fa-star" className="text-yellow-400 text-xs" />
+                                                <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+                                                    <div className="h-full bg-yellow-400 rounded-full" style={{width:`${Math.random()*60+20}%`}}></div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </Card>
+                            {sampleReviews.map(review => (
+                                <Card key={review.id} className="p-4">
+                                    <div className="flex items-start justify-between mb-2">
+                                        <div className="flex items-center gap-2">
+                                            <Avatar name={review.user} size="sm" />
+                                            <div>
+                                                <p className="font-semibold text-sm text-gray-900">{review.user}</p>
+                                                <p className="text-xs text-gray-400">{review.date}</p>
+                                            </div>
+                                        </div>
+                                        <StarRating rating={review.rating} size="sm" showValue={false} />
+                                    </div>
+                                    <p className="text-sm text-gray-600">{review.text}</p>
+                                </Card>
+                            ))}
+                        </div>
+                    )}
+
+                    {activeTab==='portfolio' && (
+                        <div className="grid grid-cols-2 gap-3">
+                            {provider.portfolio.map((img,i) => (
+                                <div key={i} className="aspect-square rounded-xl overflow-hidden bg-gray-100">
+                                    <img src={img} alt={`Portfolio ${i+1}`} className="w-full h-full object-cover hover:scale-105 transition-transform" />
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Message Modal */}
+            {showMessageModal && (
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={()=>setShowMessageModal(false)}>
+                    <div className="bg-white w-full max-w-lg rounded-t-3xl p-6 slide-up" onClick={e=>e.stopPropagation()}>
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-lg font-bold">Message {provider.name}</h3>
+                            <button onClick={()=>setShowMessageModal(false)} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"><Icon name="fa-xmark" /></button>
+                        </div>
+                        <div className="flex items-center gap-3 mb-4 p-3 bg-gray-50 rounded-xl">
+                            <Avatar src={provider.avatar} name={provider.name} size="md" />
+                            <div>
+                                <p className="font-semibold text-sm">{provider.name}</p>
+                                <p className="text-xs text-gray-500">Typically responds in 10 min</p>
+                            </div>
+                        </div>
+                        <textarea value={messageText} onChange={(e)=>setMessageText(e.target.value)}
+                            placeholder="Hi! I'm interested in your services..."
+                            className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all resize-none h-32 mb-4" />
+                        <Button size="lg" className="w-full" onClick={handleSendMessage} disabled={!messageText.trim()}>
+                            <Icon name="fa-paper-plane" className="mr-2" /> Send Message
+                        </Button>
+                    </div>
+                </div>
+            )}
+
+            {/* Booking Modal */}
+            {showBookingModal && (
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={()=>{setShowBookingModal(false);setBookingStep(1);}}>
+                    <div className="bg-white w-full max-w-lg rounded-t-3xl p-6 slide-up max-h-[90vh] overflow-y-auto" onClick={e=>e.stopPropagation()}>
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-lg font-bold">Book {provider.name}</h3>
+                            <button onClick={()=>{setShowBookingModal(false);setBookingStep(1);}} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"><Icon name="fa-xmark" /></button>
+                        </div>
+
+                        {/* Progress */}
+                        <div className="flex items-center gap-2 mb-6">
+                            <div className={`flex-1 h-2 rounded-full ${bookingStep>=1?'bg-primary-500':'bg-gray-200'}`}></div>
+                            <div className={`flex-1 h-2 rounded-full ${bookingStep>=2?'bg-primary-500':'bg-gray-200'}`}></div>
+                        </div>
+
+                        {bookingStep===1 && (
+                            <div className="space-y-4 slide-up">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Service Type</label>
+                                    <select value={bookingForm.service} onChange={(e)=>setBookingForm({...bookingForm,service:e.target.value})}
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 outline-none">
+                                        <option value="">Select service</option>
+                                        {provider.categories.map(catId => {
+                                            const cat = categories.find(c=>c.id===catId);
+                                            return <option key={catId} value={cat?.name}>{cat?.name}</option>;
+                                        })}
+                                    </select>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                                        <input type="date" value={bookingForm.date} onChange={(e)=>setBookingForm({...bookingForm,date:e.target.value})}
+                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 outline-none" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Time</label>
+                                        <input type="time" value={bookingForm.time} onChange={(e)=>setBookingForm({...bookingForm,time:e.target.value})}
+                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 outline-none" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                                    <input type="text" value={bookingForm.address} onChange={(e)=>setBookingForm({...bookingForm,address:e.target.value})}
+                                        placeholder="Enter your address" className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 outline-none" />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Notes (optional)</label>
+                                    <textarea value={bookingForm.notes} onChange={(e)=>setBookingForm({...bookingForm,notes:e.target.value})}
+                                        placeholder="Any special instructions..." className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 outline-none resize-none h-24" />
+                                </div>
+                                <Button size="lg" className="w-full" onClick={handleBooking}
+                                    disabled={!bookingForm.date || !bookingForm.time || !bookingForm.address}>
+                                    Continue
+                                </Button>
+                            </div>
+                        )}
+
+                        {bookingStep===2 && (
+                            <div className="space-y-4 slide-up">
+                                <Card className="p-4 bg-primary-50 border-primary-200">
+                                    <h4 className="font-semibold text-primary-800 mb-3">Booking Summary</h4>
+                                    <div className="space-y-2 text-sm">
+                                        <div className="flex justify-between"><span className="text-gray-600">Service</span><span className="font-medium">{bookingForm.service || category?.name}</span></div>
+                                        <div className="flex justify-between"><span className="text-gray-600">Date</span><span className="font-medium">{bookingForm.date}</span></div>
+                                        <div className="flex justify-between"><span className="text-gray-600">Time</span><span className="font-medium">{bookingForm.time}</span></div>
+                                        <div className="flex justify-between"><span className="text-gray-600">Provider</span><span className="font-medium">{provider.name}</span></div>
+                                        <div className="flex justify-between"><span className="text-gray-600">Rate</span><span className="font-medium">${provider.hourlyRate}/hr</span></div>
+                                        <div className="border-t border-primary-200 pt-2 flex justify-between"><span className="font-semibold">Estimated Total</span><span className="font-bold text-primary-700">${provider.hourlyRate*2}</span></div>
+                                    </div>
+                                </Card>
+                                <div className="flex gap-3">
+                                    <Button variant="secondary" size="lg" className="flex-1" onClick={()=>setBookingStep(1)}>Back</Button>
+                                    <Button size="lg" className="flex-1" onClick={handleBooking}>
+                                        <Icon name="fa-check" className="mr-2" /> Confirm Booking
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+// ==================== BOOKINGS SCREEN ====================
+const BookingsScreen = ({onNavigate}) => {
+    const {bookings,providers} = useApp();
+    const [filter,setFilter] = useState('all');
+
+    const filtered = filter==='all'?bookings:bookings.filter(b=>b.status===filter);
+    const getStatusColor = (status) => {
+        if(status==='confirmed') return 'bg-primary-100 text-primary-700';
+        if(status==='completed') return 'bg-gray-100 text-gray-700';
+        if(status==='pending') return 'bg-yellow-100 text-yellow-700';
+        if(status==='cancelled') return 'bg-red-100 text-red-700';
+        return 'bg-gray-100 text-gray-700';
+    };
+    const getStatusIcon = (status) => {
+        if(status==='confirmed') return 'fa-check-circle';
+        if(status==='completed') return 'fa-circle-check';
+        if(status==='pending') return 'fa-clock';
+        return 'fa-circle-xmark';
+    };
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="My Bookings" />
+            <div className="px-4 py-4">
+                <div className="flex gap-2 mb-6 overflow-x-auto hide-scrollbar">
+                    {['all','pending','confirmed','completed'].map(f => (
+                        <button key={f} onClick={()=>setFilter(f)}
+                            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${filter===f?'bg-primary-600 text-white':'bg-white border border-gray-200 text-gray-600'}`}>
+                            {f.charAt(0).toUpperCase()+f.slice(1)}
+                        </button>
+                    ))}
+                </div>
+
+                {filtered.length===0 ? (
+                    <EmptyState icon="fa-calendar-xmark" title="No bookings yet"
+                        subtitle="Book your first service and track all your appointments here."
+                        action={()=>onNavigate('search')} actionLabel="Find a Pro" />
+                ) : (
+                    <div className="space-y-4">
+                        {filtered.map(booking => {
+                            const provider = providers.find(p=>p.id===booking.providerId);
+                            const cat = categories.find(c=>c.id===provider?.category);
+                            return (
+                                <Card key={booking.id} className="p-4" onClick={()=>{}}>
+                                    <div className="flex items-start justify-between mb-3">
+                                        <div className="flex items-center gap-3">
+                                            <Avatar src={provider?.avatar} name={provider?.name} size="md" />
+                                            <div>
+                                                <h3 className="font-semibold text-gray-900">{booking.service}</h3>
+                                                <p className="text-sm text-gray-500">{provider?.name}</p>
+                                            </div>
+                                        </div>
+                                        <Badge variant={booking.status==='confirmed'?'success':booking.status==='pending'?'warning':'default'}>
+                                            <Icon name={getStatusIcon(booking.status)} className="mr-1 text-[10px]" />
+                                            {booking.status.charAt(0).toUpperCase()+booking.status.slice(1)}
+                                        </Badge>
+                                    </div>
+                                    <div className="space-y-2 text-sm">
+                                        <div className="flex items-center gap-2 text-gray-600">
+                                            <Icon name="fa-calendar" className="text-gray-400 w-4" />
+                                            <span>{booking.date} at {booking.time}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-gray-600">
+                                            <Icon name="fa-location-dot" className="text-gray-400 w-4" />
+                                            <span>{booking.address}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-gray-600">
+                                            <Icon name="fa-dollar-sign" className="text-gray-400 w-4" />
+                                            <span className="font-semibold">${booking.price}</span>
+                                        </div>
+                                    </div>
+                                    {booking.status==='confirmed' && (
+                                        <div className="flex gap-2 mt-4">
+                                            <Button variant="secondary" size="sm" className="flex-1">Reschedule</Button>
+                                            <Button variant="danger" size="sm" className="flex-1">Cancel</Button>
+                                        </div>
+                                    )}
+                                    {booking.status==='completed' && (
+                                        <Button size="sm" className="w-full mt-4" onClick={()=>onNavigate('provider-detail',{providerId:booking.providerId})}>
+                                            <Icon name="fa-star" className="mr-2" /> Leave Review
+                                        </Button>
+                                    )}
+                                </Card>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+// ==================== MESSAGES SCREEN ====================
+const MessagesScreen = ({onNavigate}) => {
+    const {providers,messages} = useApp();
+    const conversations = Object.keys(messages).map(pid => {
+        const provider = providers.find(p=>p.id===pid);
+        const msgs = messages[pid] || [];
+        const lastMsg = msgs[msgs.length-1];
+        return {provider,lastMsg,unread:msgs.filter(m=>!m.read && m.senderId!=='user').length};
+    }).filter(c=>c.provider);
+
+    // Also add some mock conversations
+    const mockConversations = providers.slice(0,5).map(p => {
+        const hasReal = conversations.find(c=>c.provider?.id===p.id);
+        if(hasReal) return hasReal;
+        return {
+            provider:p,
+            lastMsg:{text:'Hi! I am available this week. When would you like to schedule?',time:'2 hrs ago',read:true},
+            unread:0
+        };
+    });
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="Messages" />
+            <div className="px-4 py-4">
+                {mockConversations.length===0 ? (
+                    <EmptyState icon="fa-comment-dots" title="No messages yet"
+                        subtitle="Start a conversation with a provider to discuss your project."
+                        action={()=>onNavigate('search')} actionLabel="Find a Pro" />
+                ) : (
+                    <div className="space-y-2">
+                        {mockConversations.map(({provider,lastMsg,unread}) => (
+                            <Card key={provider.id} className="p-4 flex items-center gap-3" onClick={()=>onNavigate('chat',{providerId:provider.id})}>
+                                <div className="relative">
+                                    <Avatar src={provider.avatar} name={provider.name} size="md" />
+                                    {unread>0 && <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary-500 rounded-full text-white text-xs font-bold flex items-center justify-center">{unread}</span>}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between">
+                                        <h3 className="font-semibold text-gray-900 text-sm">{provider.name}</h3>
+                                        <span className="text-xs text-gray-400">{lastMsg?.time}</span>
+                                    </div>
+                                    <p className={`text-sm truncate ${unread>0?'font-medium text-gray-900':'text-gray-500'}`}>{lastMsg?.text}</p>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+// ==================== CHAT SCREEN ====================
+const ChatScreen = ({providerId,onBack}) => {
+    const {providers,messages,sendMessage} = useApp();
+    const provider = providers.find(p=>p.id===providerId);
+    const [input,setInput] = useState('');
+    const msgsEndRef = useRef(null);
+    const chatMsgs = messages[providerId] || [
+        {id:1,senderId:providerId,text:'Hi! I saw your booking request. What time works best for you tomorrow?',time:'10:30 AM',read:true},
+        {id:2,senderId:'user',text:'Hello! Would 2 PM work for you?',time:'10:45 AM',read:true},
+        {id:3,senderId:providerId,text:'2 PM is perfect. I will bring all the necessary tools. See you then!',time:'11:00 AM',read:false},
+    ];
+
+    useEffect(() => {
+        msgsEndRef.current?.scrollIntoView({behavior:'smooth'});
+    }, [chatMsgs]);
+
+    const handleSend = () => {
+        if(input.trim()) {
+            sendMessage(providerId,input);
+            setInput('');
+        }
+    };
+
+    if(!provider) return null;
+
+    return (
+        <div className="min-h-screen bg-gray-50 flex flex-col">
+            <header className="sticky top-0 z-40 bg-white border-b border-gray-100">
+                <div className="flex items-center h-14 px-4 max-w-lg mx-auto">
+                    <button onClick={onBack} className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center mr-3"><Icon name="fa-arrow-left" className="text-gray-700" /></button>
+                    <Avatar src={provider.avatar} name={provider.name} size="sm" />
+                    <div className="ml-3 flex-1">
+                        <h1 className="text-sm font-bold text-gray-900">{provider.name}</h1>
+                        <p className="text-xs text-green-500">Online</p>
+                    </div>
+                    <button className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center"><Icon name="fa-phone" className="text-gray-600" /></button>
+                </div>
+            </header>
+
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+                <div className="text-center">
+                    <span className="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">Today</span>
+                </div>
+                {chatMsgs.map(msg => (
+                    <div key={msg.id} className={`flex ${msg.senderId==='user'?'justify-end':'justify-start'}`}>
+                        <div className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm ${msg.senderId==='user'?'bg-primary-600 text-white rounded-br-md':'bg-white border border-gray-100 text-gray-800 rounded-bl-md shadow-sm'}`}>
+                            <p>{msg.text}</p>
+                            <p className={`text-[10px] mt-1 ${msg.senderId==='user'?'text-primary-200':'text-gray-400'}`}>{msg.time}</p>
+                        </div>
+                    </div>
+                ))}
+                <div ref={msgsEndRef}></div>
+            </div>
+
+            <div className="bg-white border-t border-gray-100 p-4 pb-safe">
+                <div className="flex items-center gap-2 max-w-lg mx-auto">
+                    <button className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0"><Icon name="fa-paperclip" className="text-gray-500" /></button>
+                    <input type="text" value={input} onChange={(e)=>setInput(e.target.value)} onKeyDown={(e)=>e.key==='Enter' && handleSend()}
+                        placeholder="Type a message..." className="flex-1 px-4 py-3 rounded-full border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 outline-none text-sm" />
+                    <button onClick={handleSend} disabled={!input.trim()} className="w-10 h-10 rounded-full bg-primary-600 flex items-center justify-center flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <Icon name="fa-paper-plane" className="text-white text-sm" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// ==================== PROFILE SCREEN ====================
+const ProfileScreen = ({onNavigate,onLogout}) => {
+    const {user,favorites,providers,bookings} = useApp();
+    const favProviders = providers.filter(p=>favorites.includes(p.id));
+    const completedBookings = bookings.filter(b=>b.status==='completed').length;
+
+    const menuItems = [
+        {icon:'fa-user-pen',label:'Edit Profile',action:()=>{}},
+        {icon:'fa-heart',label:'Favorites',badge:favProviders.length,action:()=>onNavigate('search')},
+        {icon:'fa-credit-card',label:'Payment Methods',action:()=>{}},
+        {icon:'fa-bell',label:'Notifications',action:()=>onNavigate('notifications')},
+        {icon:'fa-shield-halved',label:'Privacy & Security',action:()=>{}},
+        {icon:'fa-circle-question',label:'Help & Support',action:()=>{}},
+        {icon:'fa-file-contract',label:'Terms of Service',action:()=>{}},
+    ];
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="Profile" />
+            <div className="px-4 py-6">
+                {/* Profile Header */}
+                <div className="text-center mb-8">
+                    <Avatar src={user?.avatar} name={user?.name || 'User'} size="xl" className="mx-auto mb-3 border-4 border-white shadow-lg" />
+                    <h2 className="text-xl font-bold text-gray-900">{user?.name || 'Guest User'}</h2>
+                    <p className="text-gray-500 text-sm">{user?.email || 'guest@taskly.com'}</p>
+                    <div className="flex items-center justify-center gap-1 mt-1">
+                        <Icon name="fa-star" className="text-yellow-400 text-xs" />
+                        <span className="text-sm font-medium text-gray-700">4.8</span>
+                        <span className="text-xs text-gray-400">(12 reviews)</span>
+                    </div>
+                </div>
+
+                {/* Stats */}
+                <div className="grid grid-cols-3 gap-3 mb-8">
+                    <Card className="p-4 text-center">
+                        <p className="text-2xl font-bold text-primary-600">{bookings.length}</p>
+                        <p className="text-xs text-gray-500">Bookings</p>
+                    </Card>
+                    <Card className="p-4 text-center">
+                        <p className="text-2xl font-bold text-primary-600">{completedBookings}</p>
+                        <p className="text-xs text-gray-500">Completed</p>
+                    </Card>
+                    <Card className="p-4 text-center">
+                        <p className="text-2xl font-bold text-primary-600">{favProviders.length}</p>
+                        <p className="text-xs text-gray-500">Favorites</p>
+                    </Card>
+                </div>
+
+                {/* Menu */}
+                <div className="space-y-2">
+                    {menuItems.map((item,i) => (
+                        <button key={i} onClick={item.action}
+                            className="w-full flex items-center gap-4 p-4 bg-white rounded-2xl border border-gray-100 shadow-card hover:shadow-soft transition-all active:scale-[0.98]">
+                            <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center">
+                                <Icon name={item.icon} className="text-primary-600" />
+                            </div>
+                            <span className="flex-1 text-left font-medium text-gray-700">{item.label}</span>
+                            {item.badge!==undefined && <span className="bg-primary-100 text-primary-700 text-xs font-bold px-2 py-0.5 rounded-full">{item.badge}</span>}
+                            <Icon name="fa-chevron-right" className="text-gray-400 text-sm" />
+                        </button>
+                    ))}
+                </div>
+
+                <Button variant="danger" size="lg" className="w-full mt-6" onClick={onLogout}>
+                    <Icon name="fa-right-from-bracket" className="mr-2" /> Log Out
+                </Button>
+
+                <p className="text-center text-xs text-gray-400 mt-6">Taskly v2.0.1</p>
+            </div>
+        </div>
+    );
+};
+
+// ==================== NOTIFICATIONS SCREEN ====================
+const NotificationsScreen = ({onBack}) => {
+    const {notifications,markNotificationRead} = useApp();
+
+    const getIcon = (type) => {
+        if(type==='booking') return 'fa-calendar-check';
+        if(type==='message') return 'fa-comment';
+        if(type==='review') return 'fa-star';
+        if(type==='promo') return 'fa-tag';
+        return 'fa-bell';
+    };
+    const getIconColor = (type) => {
+        if(type==='booking') return 'bg-primary-100 text-primary-600';
+        if(type==='message') return 'bg-blue-100 text-blue-600';
+        if(type==='review') return 'bg-yellow-100 text-yellow-600';
+        if(type==='promo') return 'bg-purple-100 text-purple-600';
+        return 'bg-gray-100 text-gray-600';
+    };
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="Notifications" showBack onBack={onBack} />
+            <div className="px-4 py-4">
+                {notifications.length===0 ? (
+                    <EmptyState icon="fa-bell-slash" title="No notifications"
+                        subtitle="You're all caught up! Check back later for updates." />
+                ) : (
+                    <div className="space-y-2">
+                        {notifications.map(notif => (
+                            <button key={notif.id} onClick={()=>markNotificationRead(notif.id)}
+                                className={`w-full flex items-start gap-4 p-4 rounded-2xl border transition-all text-left ${notif.read?'bg-white border-gray-100':'bg-primary-50 border-primary-200'}`}>
+                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getIconColor(notif.type)}`}>
+                                    <Icon name={getIcon(notif.type)} />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between">
+                                        <h3 className={`font-semibold text-sm ${notif.read?'text-gray-700':'text-gray-900'}`}>{notif.title}</h3>
+                                        {!notif.read && <span className="w-2 h-2 bg-primary-500 rounded-full flex-shrink-0"></span>}
+                                    </div>
+                                    <p className="text-sm text-gray-500 mt-0.5">{notif.text}</p>
+                                    <p className="text-xs text-gray-400 mt-1">{notif.time}</p>
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+// ==================== PROVIDER DASHBOARD ====================
+const ProviderDashboardScreen = ({onNavigate}) => {
+    const {user,providers} = useApp();
+    const provider = providers[0]; // Mock current provider
+    const stats = {
+        earnings: 2840,
+        jobsThisMonth: 12,
+        rating: 4.8,
+        pendingRequests: 3,
+        totalJobs: 156,
+        responseRate: 98,
+    };
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <div className="bg-primary-600 text-white px-6 pt-6 pb-8 rounded-b-[2.5rem]">
+                <div className="flex items-center justify-between mb-6">
+                    <div>
+                        <p className="text-primary-100 text-sm">Welcome back</p>
+                        <h1 className="text-2xl font-bold">{user?.name?.split(' ')[0] || 'Provider'}</h1>
+                    </div>
+                    <button onClick={()=>onNavigate('notifications')} className="relative w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
+                        <Icon name="fa-bell" className="text-white" />
+                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs font-bold flex items-center justify-center border-2 border-primary-600">2</span>
+                    </button>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-white/10 backdrop-blur rounded-2xl p-4">
+                        <p className="text-primary-100 text-sm">This Month</p>
+                        <p className="text-2xl font-bold">${stats.earnings}</p>
+                    </div>
+                    <div className="bg-white/10 backdrop-blur rounded-2xl p-4">
+                        <p className="text-primary-100 text-sm">Jobs Done</p>
+                        <p className="text-2xl font-bold">{stats.jobsThisMonth}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div className="px-4 py-6 space-y-6">
+                {/* Quick Actions */}
+                <div className="grid grid-cols-2 gap-3">
+                    <button onClick={()=>onNavigate('requests')} className="p-4 bg-white rounded-2xl border border-gray-100 shadow-card text-center hover:shadow-soft transition-all">
+                        <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center mx-auto mb-2">
+                            <Icon name="fa-clipboard-list" className="text-blue-600 text-lg" />
+                        </div>
+                        <p className="font-semibold text-sm text-gray-900">Requests</p>
+                        <p className="text-xs text-gray-500">{stats.pendingRequests} pending</p>
+                    </button>
+                    <button onClick={()=>onNavigate('schedule')} className="p-4 bg-white rounded-2xl border border-gray-100 shadow-card text-center hover:shadow-soft transition-all">
+                        <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center mx-auto mb-2">
+                            <Icon name="fa-calendar" className="text-green-600 text-lg" />
+                        </div>
+                        <p className="font-semibold text-sm text-gray-900">Schedule</p>
+                        <p className="text-xs text-gray-500">Manage availability</p>
+                    </button>
+                    <button onClick={()=>onNavigate('earnings')} className="p-4 bg-white rounded-2xl border border-gray-100 shadow-card text-center hover:shadow-soft transition-all">
+                        <div className="w-12 h-12 rounded-xl bg-accent-100 flex items-center justify-center mx-auto mb-2">
+                            <Icon name="fa-wallet" className="text-accent-600 text-lg" />
+                        </div>
+                        <p className="font-semibold text-sm text-gray-900">Earnings</p>
+                        <p className="text-xs text-gray-500">View reports</p>
+                    </button>
+                    <button onClick={()=>onNavigate('profile')} className="p-4 bg-white rounded-2xl border border-gray-100 shadow-card text-center hover:shadow-soft transition-all">
+                        <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center mx-auto mb-2">
+                            <Icon name="fa-user-gear" className="text-purple-600 text-lg" />
+                        </div>
+                        <p className="font-semibold text-sm text-gray-900">Profile</p>
+                        <p className="text-xs text-gray-500">Edit details</p>
+                    </button>
+                </div>
+
+                {/* Performance Stats */}
+                <section>
+                    <SectionHeader title="Performance" />
+                    <Card className="p-4">
+                        <div className="grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div className="flex items-center justify-center gap-1 mb-1">
+                                    <span className="text-xl font-bold text-gray-900">{stats.rating}</span>
+                                    <Icon name="fa-star" className="text-yellow-400 text-sm" />
+                                </div>
+                                <p className="text-xs text-gray-500">Rating</p>
+                            </div>
+                            <div>
+                                <p className="text-xl font-bold text-gray-900">{stats.totalJobs}</p>
+                                <p className="text-xs text-gray-500">Total Jobs</p>
+                            </div>
+                            <div>
+                                <p className="text-xl font-bold text-gray-900">{stats.responseRate}%</p>
+                                <p className="text-xs text-gray-500">Response Rate</p>
+                            </div>
+                        </div>
+                    </Card>
+                </section>
+
+                {/* Recent Reviews */}
+                <section>
+                    <SectionHeader title="Recent Reviews" action={()=>{}} actionLabel="View all" />
+                    <div className="space-y-3">
+                        {sampleReviews.slice(0,3).map(review => (
+                            <Card key={review.id} className="p-4">
+                                <div className="flex items-center justify-between mb-2">
+                                    <div className="flex items-center gap-2">
+                                        <Avatar name={review.user} size="sm" />
+                                        <span className="font-medium text-sm text-gray-900">{review.user}</span>
+                                    </div>
+                                    <StarRating rating={review.rating} size="sm" showValue={false} />
+                                </div>
+                                <p className="text-sm text-gray-600">{review.text}</p>
+                            </Card>
+                        ))}
+                    </div>
+                </section>
+            </div>
+        </div>
+    );
+};
+
+// ==================== PROVIDER REQUESTS SCREEN ====================
+const ProviderRequestsScreen = () => {
+    const requests = [
+        {id:1,customer:'Alice Martinez',service:'Plumbing Repair',date:'Jun 8, 2:00 PM',address:'123 Main St',status:'new',price:120,avatar:'https://i.pravatar.cc/150?img=5'},
+        {id:2,customer:'Bob Johnson',service:'Faucet Installation',date:'Jun 9, 10:00 AM',address:'456 Oak Ave',status:'new',price:85,avatar:'https://i.pravatar.cc/150?img=12'},
+        {id:3,customer:'Carol White',service:'Pipe Leak Fix',date:'Jun 10, 3:30 PM',address:'789 Pine Rd',status:'pending',price:150,avatar:'https://i.pravatar.cc/150?img=9'},
+    ];
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="Booking Requests" />
+            <div className="px-4 py-4">
+                <div className="flex gap-2 mb-4">
+                    <Badge variant="primary">New (2)</Badge>
+                    <Badge variant="default">Pending (1)</Badge>
+                    <Badge variant="default">Accepted (5)</Badge>
+                </div>
+                <div className="space-y-3">
+                    {requests.map(req => (
+                        <Card key={req.id} className="p-4">
+                            <div className="flex items-start gap-3 mb-3">
+                                <Avatar src={req.avatar} name={req.customer} size="md" />
+                                <div className="flex-1">
+                                    <div className="flex items-center justify-between">
+                                        <h3 className="font-semibold text-gray-900">{req.customer}</h3>
+                                        <span className="text-sm font-bold text-primary-600">${req.price}</span>
+                                    </div>
+                                    <p className="text-sm text-gray-500">{req.service}</p>
+                                </div>
+                            </div>
+                            <div className="space-y-1.5 text-sm text-gray-600 mb-4">
+                                <div className="flex items-center gap-2"><Icon name="fa-calendar" className="text-gray-400 w-4" /><span>{req.date}</span></div>
+                                <div className="flex items-center gap-2"><Icon name="fa-location-dot" className="text-gray-400 w-4" /><span>{req.address}</span></div>
+                            </div>
+                            <div className="flex gap-2">
+                                <Button size="sm" className="flex-1"><Icon name="fa-check" className="mr-1" /> Accept</Button>
+                                <Button variant="secondary" size="sm" className="flex-1"><Icon name="fa-xmark" className="mr-1" /> Decline</Button>
+                            </div>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// ==================== PROVIDER SCHEDULE SCREEN ====================
+const ProviderScheduleScreen = () => {
+    const [selectedDate,setSelectedDate] = useState(new Date().getDate());
+    const days = Array.from({length:14},(_,i)=>{
+        const d = new Date();
+        d.setDate(d.getDate()+i);
+        return {date:d.getDate(),day:d.toLocaleDateString('en',{weekday:'short'}),full:d.toISOString().split('T')[0]};
+    });
+
+    const slots = [
+        {time:'8:00 AM - 10:00 AM',status:'booked',customer:'Alice M.'},
+        {time:'10:30 AM - 12:30 PM',status:'available'},
+        {time:'1:00 PM - 3:00 PM',status:'available'},
+        {time:'3:30 PM - 5:30 PM',status:'blocked'},
+        {time:'6:00 PM - 8:00 PM',status:'available'},
+    ];
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="Schedule" />
+            <div className="px-4 py-4">
+                {/* Date Strip */}
+                <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-4 -mx-4 px-4">
+                    {days.map(d => (
+                        <button key={d.full} onClick={()=>setSelectedDate(d.date)}
+                            className={`flex-shrink-0 w-14 h-16 rounded-2xl flex flex-col items-center justify-center transition-all ${selectedDate===d.date?'bg-primary-600 text-white shadow-lg':'bg-white border border-gray-100 text-gray-700'}`}>
+                            <span className="text-xs font-medium">{d.day}</span>
+                            <span className="text-lg font-bold">{d.date}</span>
+                        </button>
+                    ))}
+                </div>
+
+                {/* Time Slots */}
+                <h3 className="font-bold text-gray-900 mb-3">Time Slots</h3>
+                <div className="space-y-3">
+                    {slots.map((slot,i) => (
+                        <div key={i} className={`p-4 rounded-2xl border flex items-center justify-between ${slot.status==='booked'?'bg-blue-50 border-blue-200':slot.status==='blocked'?'bg-gray-100 border-gray-200 opacity-60':'bg-white border-gray-100'}`}>
+                            <div className="flex items-center gap-3">
+                                <div className={`w-3 h-3 rounded-full ${slot.status==='booked'?'bg-blue-500':slot.status==='blocked'?'bg-gray-400':'bg-primary-500'}`}></div>
+                                <div>
+                                    <p className="font-medium text-sm text-gray-900">{slot.time}</p>
+                                    {slot.customer && <p className="text-xs text-gray-500">Booked by {slot.customer}</p>}
+                                </div>
+                            </div>
+                            {slot.status==='available' && (
+                                <Button size="sm" variant="outline">Block</Button>
+                            )}
+                            {slot.status==='blocked' && (
+                                <Button size="sm" variant="secondary">Unblock</Button>
+                            )}
+                        </div>
+                    ))}
+                </div>
+
+                <Button size="lg" className="w-full mt-6"><Icon name="fa-plus" className="mr-2" /> Add Availability</Button>
+            </div>
+        </div>
+    );
+};
+
+// ==================== PROVIDER EARNINGS SCREEN ====================
+const ProviderEarningsScreen = () => {
+    const earnings = {
+        thisMonth: 2840,
+        lastMonth: 2100,
+        total: 15600,
+        pending: 340,
+        transactions: [
+            {id:1,service:'Plumbing Repair',date:'Jun 5',amount:120,status:'completed'},
+            {id:2,service:'Faucet Installation',date:'Jun 3',amount:85,status:'completed'},
+            {id:3,service:'Pipe Leak Fix',date:'Jun 1',amount:150,status:'completed'},
+            {id:4,service:'Toilet Repair',date:'May 28',amount:95,status:'completed'},
+            {id:5,service:'Drain Cleaning',date:'May 25',amount:110,status:'completed'},
+        ]
+    };
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="Earnings" />
+            <div className="px-4 py-4">
+                {/* Summary Cards */}
+                <div className="grid grid-cols-2 gap-3 mb-6">
+                    <Card className="p-4">
+                        <p className="text-xs text-gray-500 mb-1">This Month</p>
+                        <p className="text-2xl font-bold text-gray-900">${earnings.thisMonth}</p>
+                        <p className="text-xs text-green-600 mt-1"><Icon name="fa-arrow-trend-up" className="mr-1" />+35% vs last month</p>
+                    </Card>
+                    <Card className="p-4">
+                        <p className="text-xs text-gray-500 mb-1">Pending</p>
+                        <p className="text-2xl font-bold text-gray-900">${earnings.pending}</p>
+                        <p className="text-xs text-gray-400 mt-1">2 bookings</p>
+                    </Card>
+                </div>
+
+                <Card className="p-4 mb-6">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <p className="text-xs text-gray-500 mb-1">Total Earnings</p>
+                            <p className="text-3xl font-bold text-gray-900">${earnings.total}</p>
+                        </div>
+                        <div className="w-14 h-14 rounded-full bg-primary-100 flex items-center justify-center">
+                            <Icon name="fa-sack-dollar" className="text-2xl text-primary-600" />
+                        </div>
+                    </div>
+                </Card>
+
+                {/* Transactions */}
+                <SectionHeader title="Recent Transactions" />
+                <div className="space-y-2">
+                    {earnings.transactions.map(tx => (
+                        <Card key={tx.id} className="p-4 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
+                                    <Icon name="fa-dollar-sign" className="text-green-600" />
+                                </div>
+                                <div>
+                                    <p className="font-medium text-sm text-gray-900">{tx.service}</p>
+                                    <p className="text-xs text-gray-500">{tx.date}</p>
+                                </div>
+                            </div>
+                            <span className="font-bold text-gray-900">+${tx.amount}</span>
+                        </Card>
+                    ))}
+                </div>
+
+                <Button size="lg" className="w-full mt-6"><Icon name="fa-download" className="mr-2" /> Download Statement</Button>
+            </div>
+        </div>
+    );
+};
+
+// ==================== ADMIN DASHBOARD ====================
+const AdminDashboardScreen = ({onNavigate}) => {
+    const {adminData} = useApp();
+    const [activeTab,setActiveTab] = useState('overview');
+
+    const StatCard = ({icon,label,value,change,positive}) => (
+        <Card className="p-4">
+            <div className="flex items-start justify-between mb-3">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${positive?'bg-primary-100 text-primary-600':'bg-red-100 text-red-600'}`}>
+                    <Icon name={icon} />
+                </div>
+                {change && (
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${positive?'bg-primary-100 text-primary-700':'bg-red-100 text-red-700'}`}>
+                        <Icon name={positive?'fa-arrow-trend-up':'fa-arrow-trend-down'} className="mr-1" />{change}%
+                    </span>
+                )}
+            </div>
+            <p className="text-2xl font-bold text-gray-900">{value}</p>
+            <p className="text-xs text-gray-500">{label}</p>
+        </Card>
+    );
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <div className="bg-gray-900 text-white px-6 pt-6 pb-8 rounded-b-[2.5rem]">
+                <div className="flex items-center justify-between mb-6">
+                    <div>
+                        <p className="text-gray-400 text-sm">Admin Panel</p>
+                        <h1 className="text-2xl font-bold">Dashboard</h1>
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                        <Icon name="fa-shield-halved" className="text-white" />
+                    </div>
+                </div>
+            </div>
+
+            <div className="px-4 py-6 space-y-6">
+                {/* Stats Grid */}
+                <div className="grid grid-cols-2 gap-3">
+                    <StatCard icon="fa-users" label="Total Users" value={adminData.totalUsers.toLocaleString()} change={adminData.userGrowth} positive={true} />
+                    <StatCard icon="fa-user-tie" label="Providers" value={adminData.totalProviders.toLocaleString()} />
+                    <StatCard icon="fa-calendar-check" label="Bookings" value={adminData.totalBookings.toLocaleString()} change={adminData.bookingGrowth} positive={true} />
+                    <StatCard icon="fa-dollar-sign" label="Revenue" value={`$${(adminData.totalRevenue/1000).toFixed(1)}k`} change={adminData.revenueGrowth} positive={true} />
+                </div>
+
+                {/* Quick Actions */}
+                <div className="grid grid-cols-2 gap-3">
+                    <button onClick={()=>onNavigate('verifications')} className="p-4 bg-white rounded-2xl border border-gray-100 shadow-card text-center hover:shadow-soft transition-all">
+                        <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center mx-auto mb-2 relative">
+                            <Icon name="fa-shield-halved" className="text-blue-600 text-lg" />
+                            <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-white text-xs font-bold flex items-center justify-center">{adminData.pendingVerifications}</span>
+                        </div>
+                        <p className="font-semibold text-sm text-gray-900">Verifications</p>
+                        <p className="text-xs text-gray-500">Pending approvals</p>
+                    </button>
+                    <button onClick={()=>onNavigate('reports')} className="p-4 bg-white rounded-2xl border border-gray-100 shadow-card text-center hover:shadow-soft transition-all">
+                        <div className="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center mx-auto mb-2">
+                            <Icon name="fa-flag" className="text-red-600 text-lg" />
+                        </div>
+                        <p className="font-semibold text-sm text-gray-900">Reports</p>
+                        <p className="text-xs text-gray-500">User complaints</p>
+                    </button>
+                </div>
+
+                {/* Recent Signups */}
+                <section>
+                    <SectionHeader title="Recent Signups" />
+                    <div className="space-y-2">
+                        {adminData.recentSignups.map((user,i) => (
+                            <Card key={i} className="p-4 flex items-center gap-3">
+                                <Avatar name={user.name} size="md" />
+                                <div className="flex-1">
+                                    <p className="font-medium text-sm text-gray-900">{user.name}</p>
+                                    <p className="text-xs text-gray-500">{user.email}</p>
+                                </div>
+                                <Badge variant={user.type==='provider'?'accent':'info'}>{user.type}</Badge>
+                                <span className="text-xs text-gray-400">{user.date}</span>
+                            </Card>
+                        ))}
+                    </div>
+                </section>
+            </div>
+        </div>
+    );
+};
+
+// ==================== ADMIN USERS SCREEN ====================
+const AdminUsersScreen = ({onBack}) => {
+    const {providers} = useApp();
+    const [filter,setFilter] = useState('all');
+    const filtered = filter==='all'?providers:providers.filter(p=>p.verified===(filter==='verified'));
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="Manage Users" showBack onBack={onBack} />
+            <div className="px-4 py-4">
+                <div className="flex gap-2 mb-4">
+                    {['all','verified','unverified'].map(f => (
+                        <button key={f} onClick={()=>setFilter(f)}
+                            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${filter===f?'bg-primary-600 text-white':'bg-white border border-gray-200 text-gray-600'}`}>
+                            {f.charAt(0).toUpperCase()+f.slice(1)}
+                        </button>
+                    ))}
+                </div>
+                <div className="space-y-2">
+                    {filtered.slice(0,10).map(p => (
+                        <Card key={p.id} className="p-4 flex items-center gap-3">
+                            <Avatar src={p.avatar} name={p.name} size="md" />
+                            <div className="flex-1">
+                                <div className="flex items-center gap-2">
+                                    <p className="font-medium text-sm text-gray-900">{p.name}</p>
+                                    {p.verified && <Icon name="fa-circle-check" className="text-blue-500 text-xs" />}
+                                </div>
+                                <p className="text-xs text-gray-500">{categories.find(c=>c.id===p.category)?.name} · {p.jobs} jobs</p>
+                            </div>
+                            <div className="text-right">
+                                <StarRating rating={p.rating} size="sm" showValue={false} />
+                                <p className="text-xs text-gray-400">{p.reviews} reviews</p>
+                            </div>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// ==================== ADMIN VERIFICATIONS SCREEN ====================
+const AdminVerificationsScreen = ({onBack}) => {
+    const {adminData} = useApp();
+    const [verifications,setVerifications] = useState(adminData.pendingProviders);
+
+    const handleVerify = (id) => {
+        setVerifications(prev => prev.filter(v => v.id !== id));
+    };
+
+    const handleReject = (id) => {
+        setVerifications(prev => prev.filter(v => v.id !== id));
+    };
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="Provider Verifications" showBack onBack={onBack} />
+            <div className="px-4 py-4">
+                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 mb-4 flex items-center gap-3">
+                    <Icon name="fa-circle-info" className="text-blue-600 text-xl" />
+                    <div>
+                        <p className="font-medium text-blue-800 text-sm">{verifications.length} pending verifications</p>
+                        <p className="text-xs text-blue-600">Review documents and approve providers</p>
+                    </div>
+                </div>
+
+                {verifications.length===0 ? (
+                    <EmptyState icon="fa-check-circle" title="All caught up!"
+                        subtitle="No pending provider verifications at the moment." />
+                ) : (
+                    <div className="space-y-3">
+                        {verifications.map(v => (
+                            <Card key={v.id} className="p-4">
+                                <div className="flex items-start gap-3 mb-4">
+                                    <Avatar name={v.name} size="lg" />
+                                    <div className="flex-1">
+                                        <h3 className="font-semibold text-gray-900">{v.name}</h3>
+                                        <p className="text-sm text-gray-500">{categories.find(c=>c.id===v.category)?.name}</p>
+                                        <p className="text-xs text-gray-400 mt-1">Applied {v.date}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2 mb-4">
+                                    <Badge variant="info"><Icon name="fa-file" className="mr-1 text-[10px]" />{v.docs} documents</Badge>
+                                    <Badge variant="warning">Pending</Badge>
+                                </div>
+                                <div className="flex gap-2">
+                                    <Button size="sm" className="flex-1" onClick={()=>handleVerify(v.id)}>
+                                        <Icon name="fa-check" className="mr-1" /> Approve
+                                    </Button>
+                                    <Button variant="secondary" size="sm" className="flex-1" onClick={()=>handleReject(v.id)}>
+                                        <Icon name="fa-xmark" className="mr-1" /> Reject
+                                    </Button>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+// ==================== ADMIN REPORTS SCREEN ====================
+const AdminReportsScreen = ({onBack}) => {
+    const {adminData} = useApp();
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="Reports & Issues" showBack onBack={onBack} />
+            <div className="px-4 py-4">
+                <div className="space-y-3">
+                    {adminData.reports.map(report => (
+                        <Card key={report.id} className="p-4">
+                            <div className="flex items-start justify-between mb-2">
+                                <div>
+                                    <h3 className="font-semibold text-gray-900 text-sm">Report #{report.id}</h3>
+                                    <p className="text-xs text-gray-500">{report.date}</p>
+                                </div>
+                                <Badge variant={report.status==='open'?'danger':'success'}>{report.status}</Badge>
+                            </div>
+                            <div className="space-y-1 text-sm">
+                                <p><span className="text-gray-500">Reporter:</span> <span className="font-medium">{report.user}</span></p>
+                                <p><span className="text-gray-500">Target:</span> <span className="font-medium">{report.target}</span></p>
+                                <p><span className="text-gray-500">Reason:</span> <span className="font-medium">{report.reason}</span></p>
+                            </div>
+                            {report.status==='open' && (
+                                <div className="flex gap-2 mt-4">
+                                    <Button size="sm" className="flex-1">Resolve</Button>
+                                    <Button variant="secondary" size="sm" className="flex-1">Investigate</Button>
+                                </div>
+                            )}
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// ==================== ADMIN SETTINGS SCREEN ====================
+const AdminSettingsScreen = ({onBack,onLogout}) => {
+    const settings = [
+        {icon:'fa-sliders',label:'Platform Settings',desc:'Configure app behavior and features'},
+        {icon:'fa-percent',label:'Commission Rates',desc:'Set provider commission percentages'},
+        {icon:'fa-bell',label:'Notification Rules',desc:'Manage system notifications'},
+        {icon:'fa-shield-halved',label:'Security',desc:'2FA, passwords, and access control'},
+        {icon:'fa-database',label:'Data Export',desc:'Download platform analytics'},
+    ];
+
+    return (
+        <div className="pb-20 min-h-screen bg-gray-50">
+            <TopHeader title="Admin Settings" showBack onBack={onBack} />
+            <div className="px-4 py-4">
+                <div className="space-y-2">
+                    {settings.map((s,i) => (
+                        <button key={i} className="w-full flex items-center gap-4 p-4 bg-white rounded-2xl border border-gray-100 shadow-card text-left hover:shadow-soft transition-all">
+                            <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
+                                <Icon name={s.icon} className="text-gray-600" />
+                            </div>
+                            <div className="flex-1">
+                                <p className="font-medium text-gray-900">{s.label}</p>
+                                <p className="text-xs text-gray-500">{s.desc}</p>
+                            </div>
+                            <Icon name="fa-chevron-right" className="text-gray-400" />
+                        </button>
+                    ))}
+                </div>
+                <Button variant="danger" size="lg" className="w-full mt-6" onClick={onLogout}>
+                    <Icon name="fa-right-from-bracket" className="mr-2" /> Log Out
+                </Button>
+            </div>
+        </div>
+    );
+};
+
+// ==================== APP ROOT ====================
+const App = () => {
+    const [user, setUser] = useState(null);
+    const [screen, setScreen] = useState('auth');
+    const [screenParams, setScreenParams] = useState({});
+    const [activeTab, setActiveTab] = useState('home');
+    const [prevScreen, setPrevScreen] = useState(null);
+
+    const handleAuth = (userData) => {
+        setUser(userData);
+        if (userData.role === 'admin') {
+            setScreen('admin');
+            setActiveTab('admin');
+        } else if (userData.role === 'provider') {
+            setScreen('provider-dashboard');
+            setActiveTab('dashboard');
+        } else {
+            setScreen('customer');
+            setActiveTab('home');
+        }
+    };
+
+    const handleLogout = () => {
+        setUser(null);
+        setScreen('auth');
+        setActiveTab('home');
+        setScreenParams({});
+    };
+
+    const navigateTo = (target, params = {}) => {
+        setPrevScreen(screen);
+        setScreenParams(params);
+        if (target === 'home' || target === 'search' || target === 'bookings' || target === 'messages' || target === 'profile') {
+            setActiveTab(target);
+            setScreen('customer');
+        } else if (target === 'dashboard' || target === 'requests' || target === 'schedule' || target === 'earnings') {
+            setActiveTab(target);
+            setScreen('provider');
+        } else if (target === 'admin' || target === 'users' || target === 'verifications' || target === 'reports' || target === 'settings') {
+            setActiveTab(target);
+            setScreen('admin');
+        } else {
+            setScreen(target);
+        }
+    };
+
+    const goBack = () => {
+        if (prevScreen) {
+            setScreen(prevScreen);
+            setPrevScreen(null);
+        } else if (user?.role === 'admin') {
+            setScreen('admin');
+            setActiveTab('admin');
+        } else if (user?.role === 'provider') {
+            setScreen('provider');
+            setActiveTab('dashboard');
+        } else {
+            setScreen('customer');
+            setActiveTab('home');
+        }
+    };
+
+    const handleTabChange = (tab) => {
+        setActiveTab(tab);
+        if (user?.role === 'admin') {
+            setScreen('admin');
+        } else if (user?.role === 'provider') {
+            setScreen('provider');
+        } else {
+            setScreen('customer');
+        }
+    };
+
+    // Render current screen
+    const renderScreen = () => {
+        switch (screen) {
+            case 'auth':
+                return <AuthScreen onAuth={handleAuth} onSwitchToAdmin={() => handleAuth({ name: 'Admin', email: 'admin@taskly.com', role: 'admin' })} />;
+
+            case 'customer':
+                switch (activeTab) {
+                    case 'home': return <HomeScreen onNavigate={navigateTo} />;
+                    case 'search': return <SearchScreen initialCategory={screenParams.category} onNavigate={navigateTo} />;
+                    case 'bookings': return <BookingsScreen onNavigate={navigateTo} />;
+                    case 'messages': return <MessagesScreen onNavigate={navigateTo} />;
+                    case 'profile': return <ProfileScreen onNavigate={navigateTo} onLogout={handleLogout} />;
+                    default: return <HomeScreen onNavigate={navigateTo} />;
+                }
+
+            case 'provider':
+                switch (activeTab) {
+                    case 'dashboard': return <ProviderDashboardScreen onNavigate={navigateTo} />;
+                    case 'requests': return <ProviderRequestsScreen />;
+                    case 'schedule': return <ProviderScheduleScreen />;
+                    case 'earnings': return <ProviderEarningsScreen />;
+                    case 'profile': return <ProfileScreen onNavigate={navigateTo} onLogout={handleLogout} />;
+                    default: return <ProviderDashboardScreen onNavigate={navigateTo} />;
+                }
+
+            case 'admin':
+                switch (activeTab) {
+                    case 'admin': return <AdminDashboardScreen onNavigate={navigateTo} />;
+                    case 'users': return <AdminUsersScreen onBack={goBack} />;
+                    case 'verifications': return <AdminVerificationsScreen onBack={goBack} />;
+                    case 'reports': return <AdminReportsScreen onBack={goBack} />;
+                    case 'settings': return <AdminSettingsScreen onBack={goBack} onLogout={handleLogout} />;
+                    default: return <AdminDashboardScreen onNavigate={navigateTo} />;
+                }
+
+            case 'provider-detail':
+                return <ProviderDetailScreen providerId={screenParams.providerId} onBack={goBack} onNavigate={navigateTo} />;
+
+            case 'chat':
+                return <ChatScreen providerId={screenParams.providerId} onBack={goBack} />;
+
+            case 'notifications':
+                return <NotificationsScreen onBack={goBack} />;
+
+            default:
+                return <AuthScreen onAuth={handleAuth} onSwitchToAdmin={() => handleAuth({ name: 'Admin', email: 'admin@taskly.com', role: 'admin' })} />;
+        }
+    };
+
+    const showBottomNav = ['customer', 'provider', 'admin'].includes(screen);
+    const userType = user?.role || 'customer';
+
+    return (
+        <div className="max-w-lg mx-auto min-h-screen bg-gray-50 relative">
+            {renderScreen()}
+            {showBottomNav && (
+                <BottomNav activeTab={activeTab} onTabChange={handleTabChange} userType={userType} />
+            )}
+        </div>
+    );
+};
+
+// Mount the app
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<AppProvider><App /></AppProvider>);
+</script>
+</body>
+</html>

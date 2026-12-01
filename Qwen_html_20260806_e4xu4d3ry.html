@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Discover Afghanistan — a cinematic journey through Band-e Amir, Bamiyan, Herat Citadel, Minaret of Jam, Wakhan Corridor and UNESCO heritage sites." />
+<meta name="keywords" content="Afghanistan tourism, Band-e Amir, Bamiyan Valley, Minaret of Jam, Herat, Wakhan Corridor, UNESCO, Silk Road, travel" />
+<meta property="og:title" content="Afghanistan Wonders — Where Mountains Touch History" />
+<meta property="og:description" content="An immersive cinematic journey through the breathtaking landscapes and ancient heritage of Afghanistan." />
+<meta property="og:type" content="website" />
+<title>Afghanistan Wonders — Where Mountains Touch History</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@200;300;400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          serif: ['"Cormorant Garamond"', 'serif'],
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          arabic: ['"Noto Naskh Arabic"', 'serif'],
+        },
+        colors: {
+          navy: { 950: '#04070d', 900: '#080c18', 800: '#0f1628' },
+          mountain: '#4a7fb8',
+          lake: '#5fc9c9',
+          emerald: '#3aa579',
+          sand: '#d9b36a',
+          sunset: '#e07a3f',
+          snow: '#f3f5f9',
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  :root {
+    --ink: #f3f5f9;
+    --ink-dim: rgba(243,245,249,0.65);
+    --glass: rgba(255,255,255,0.04);
+    --glass-strong: rgba(255,255,255,0.08);
+    --line: rgba(255,255,255,0.08);
+  }
+
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+  html, body { background: #04070d; color: var(--ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+  body { cursor: none; }
+
+  /* Aurora base gradient */
+  .aurora-bg {
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 20%, rgba(95,201,201,0.18), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 80% 30%, rgba(74,127,184,0.22), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 80%, rgba(224,122,63,0.15), transparent 60%),
+      radial-gradient(ellipse 90% 70% at 10% 90%, rgba(58,165,121,0.12), transparent 60%),
+      linear-gradient(180deg, #04070d 0%, #080c18 40%, #0a1224 100%);
+  }
+
+  /* Glass card */
+  .glass {
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  .glass-hover:hover {
+    border-color: rgba(255,255,255,0.18);
+    box-shadow: 0 20px 60px rgba(95,201,201,0.25), inset 0 1px 0 rgba(255,255,255,0.12);
+    transform: translateY(-6px);
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%;
+    background: radial-gradient(circle, #5fc9c9 0%, rgba(95,201,201,0.3) 60%, transparent 100%);
+    pointer-events: none; z-index: 9999; mix-blend-mode: screen;
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease;
+  }
+  .cursor-ring {
+    position: fixed; top: 0; left: 0; width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.25); pointer-events: none; z-index: 9998;
+    transition: transform 0.1s linear, width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+  }
+  .cursor.expand { width: 24px; height: 24px; }
+  .cursor-ring.expand { width: 70px; height: 70px; border-color: #5fc9c9; }
+
+  /* Hero typography */
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    font-size: clamp(3.5rem, 12vw, 11rem);
+  }
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.2rem, 2.5vw, 2rem);
+    letter-spacing: 0.02em;
+  }
+
+  .serif { font-family: 'Cormorant Garamond', serif; }
+  .sans { font-family: 'Inter', sans-serif; }
+
+  /* Scroll indicator */
+  .scroll-line {
+    height: 60px; width: 1px;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 100%);
+  }
+
+  /* Reveal mask */
+  .reveal-mask { overflow: hidden; display: inline-block; }
+  .reveal-mask > span { display: inline-block; transform: translateY(110%); }
+
+  /* Magnetic button */
+  .mag-btn {
+    position: relative; display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 32px; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(95,201,201,0.15), rgba(224,122,63,0.08));
+    border: 1px solid rgba(95,201,201,0.3);
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+  .mag-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, #5fc9c9, #4a7fb8);
+    transform: translateY(100%); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: -1;
+  }
+  .mag-btn:hover::before { transform: translateY(0); }
+  .mag-btn:hover { color: #04070d; border-color: #5fc9c9; }
+  .mag-btn:hover .arrow { transform: translateX(6px); }
+
+  .arrow { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* Ken Burns for hero images */
+  .ken-burns { animation: ken 30s ease-in-out infinite alternate; }
+  @keyframes ken {
+    0% { transform: scale(1) translate(0,0); }
+    50% { transform: scale(1.15) translate(-2%, -1%); }
+    100% { transform: scale(1.25) translate(2%, 1%); }
+  }
+
+  /* Horizontal scroll */
+  .h-scroll-wrap {
+    display: flex; flex-wrap: nowrap; gap: 32px;
+    padding: 0 8vw; width: max-content;
+  }
+
+  /* UNESCO badge */
+  .unesco-badge {
+    background: linear-gradient(135deg, #d9b36a, #e07a3f);
+    color: #04070d; font-weight: 600; font-size: 10px; letter-spacing: 0.15em;
+    padding: 6px 12px; border-radius: 4px; text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+
+  /* Timeline line */
+  .timeline-line {
+    height: 1px; background: linear-gradient(90deg, transparent, rgba(95,201,201,0.6), transparent);
+  }
+
+  /* Map */
+  .map-svg { max-width: 100%; height: auto; }
+  .map-province {
+    fill: rgba(95,201,201,0.08); stroke: rgba(255,255,255,0.18); stroke-width: 1;
+    transition: all 0.4s ease; cursor: pointer;
+  }
+  .map-province:hover {
+    fill: rgba(95,201,201,0.4); stroke: #5fc9c9; stroke-width: 1.5;
+    filter: drop-shadow(0 0 12px rgba(95,201,201,0.6));
+  }
+
+  /* Masonry */
+  .masonry { columns: 3; column-gap: 16px; }
+  @media (max-width: 900px) { .masonry { columns: 2; } }
+  @media (max-width: 600px) { .masonry { columns: 1; } }
+  .masonry-item { break-inside: avoid; margin-bottom: 16px; }
+
+  /* Video card */
+  .vid-card { position: relative; overflow: hidden; border-radius: 20px; }
+  .vid-card img { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+  .vid-card:hover img { transform: scale(1.08); }
+  .vid-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(4,7,13,0.95) 100%);
+  }
+
+  /* Noise overlay for cinematic feel */
+  .noise::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9997; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 2px; z-index: 9999;
+    background: linear-gradient(90deg, #5fc9c9, #d9b36a, #e07a3f);
+    transform-origin: left; transform: scaleX(0);
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(4,7,13,0.95); backdrop-filter: blur(30px);
+    z-index: 99999; display: none; align-items: center; justify-content: center;
+  }
+  .lightbox.active { display: flex; }
+
+  /* Section divider */
+  .section-num {
+    font-family: 'Cormorant Garamond', serif; font-weight: 300;
+    font-size: 14px; letter-spacing: 0.3em; color: var(--ink-dim);
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Selection */
+  ::selection { background: #5fc9c9; color: #04070d; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #04070d; }
+  ::-webkit-scrollbar-thumb { background: rgba(95,201,201,0.3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(95,201,201,0.6); }
+
+  /* Floating nav */
+  .nav-pill {
+    background: rgba(4,7,13,0.6); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* Three.js canvas */
+  #aurora-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; opacity: 0.85;
+  }
+
+  /* Destination cards */
+  .dest-card {
+    position: relative; overflow: hidden; border-radius: 24px;
+    aspect-ratio: 3/4;
+  }
+  .dest-card img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dest-card:hover img { transform: scale(1.12); }
+
+  /* Shimmer loader */
+  @keyframes shimmer {
+    0% { background-position: -1000px 0; }
+    100% { background-position: 1000px 0; }
+  }
+
+  /* Horizontal destination reveal */
+  .h-dest {
+    width: 70vw; max-width: 900px; height: 75vh; min-height: 500px;
+    border-radius: 24px; overflow: hidden; position: relative;
+  }
+
+  /* Quote */
+  .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20rem; line-height: 0.8; color: rgba(95,201,201,0.1);
+  }
+
+  /* Language switch */
+  .lang-btn { padding: 8px 14px; border-radius: 999px; font-size: 12px; letter-spacing: 0.1em; }
+  .lang-btn.active { background: rgba(95,201,201,0.2); color: #5fc9c9; }
+
+  /* Food card */
+  .food-card {
+    position: relative; overflow: hidden; border-radius: 20px;
+    aspect-ratio: 1/1;
+  }
+  .food-card img { transition: transform 0.8s ease; }
+  .food-card:hover img { transform: scale(1.15) rotate(2deg); }
+
+  /* Culture item */
+  .culture-item {
+    padding: 32px; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.4s ease;
+  }
+  .culture-item:hover {
+    background: linear-gradient(135deg, rgba(95,201,201,0.08), rgba(255,255,255,0.02));
+    border-color: rgba(95,201,201,0.3);
+    transform: translateY(-8px);
+  }
+
+  /* Loading screen */
+  #loader {
+    position: fixed; inset: 0; background: #04070d; z-index: 99999;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 24px;
+  }
+  .loader-bar { width: 200px; height: 1px; background: rgba(255,255,255,0.1); overflow: hidden; }
+  .loader-fill { height: 100%; background: linear-gradient(90deg, #5fc9c9, #d9b36a); width: 0; animation: load 2.2s ease-in-out forwards; }
+  @keyframes load { to { width: 100%; } }
+
+  /* Modal */
+  .modal {
+    position: fixed; inset: 0; background: rgba(4,7,13,0.85); backdrop-filter: blur(30px);
+    z-index: 99998; display: none; overflow-y: auto;
+  }
+  .modal.active { display: block; }
+</style>
+</head>
+
+<body class="noise">
+
+<!-- Loader -->
+<div id="loader">
+  <div class="serif text-[10px] tracking-[0.5em] text-white/60">AFGHANISTAN WONDERS</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="serif italic text-sm text-white/40">Preparing your journey...</div>
+</div>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progress"></div>
+
+<!-- Three.js aurora background -->
+<canvas id="aurora-canvas"></canvas>
+
+<!-- Top Nav -->
+<nav class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] nav-pill px-6 py-3 rounded-full flex items-center gap-6">
+  <a href="#home" class="serif text-lg tracking-wide flex items-center gap-2">
+    <span class="text-lake">◈</span>
+    <span>Wonders</span>
+  </a>
+  <div class="hidden md:flex items-center gap-5 text-xs tracking-widest uppercase text-white/70">
+    <a href="#destinations" class="hover:text-lake transition">Destinations</a>
+    <a href="#unesco" class="hover:text-lake transition">UNESCO</a>
+    <a href="#history" class="hover:text-lake transition">History</a>
+    <a href="#culture" class="hover:text-lake transition">Culture</a>
+    <a href="#gallery" class="hover:text-lake transition">Gallery</a>
+  </div>
+  <div class="flex items-center gap-2">
+    <button class="lang-btn active" data-lang="en">EN</button>
+    <button class="lang-btn" data-lang="fa">دری</button>
+    <button class="lang-btn" data-lang="ps">پښتو</button>
+  </div>
+</nav>
+
+<!-- ====================== HERO ====================== -->
+<section id="home" class="relative min-h-screen w-full flex items-center justify-center overflow-hidden">
+  <!-- Hero cinematic background image (Ken Burns) -->
+  <div class="absolute inset-0">
+    <img src="https://images.unsplash.com/photo-1580834341594-1c76b4d1b1b1?auto=format&fit=crop&w=2400&q=80" 
+         onerror="this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2400&q=80'"
+         alt="Afghanistan mountains" 
+         class="w-full h-full object-cover ken-burns" />
+  </div>
+
+  <!-- Gradient overlay -->
+  <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(4,7,13,0.5) 0%, rgba(4,7,13,0.3) 40%, rgba(4,7,13,0.85) 100%);"></div>
+  <div class="absolute inset-0" style="background: radial-gradient(ellipse at center, transparent 30%, rgba(4,7,13,0.8) 100%);"></div>
+
+  <!-- Floating dust particles (CSS) -->
+  <div class="absolute inset-0 pointer-events-none" id="dust"></div>
+
+  <!-- Hero content -->
+  <div class="relative z-10 text-center px-6 max-w-7xl">
+    <div class="reveal-mask mb-8">
+      <span class="section-num">— A CINEMATIC JOURNEY —</span>
+    </div>
+    <h1 class="hero-title text-snow">
+      <div class="reveal-mask"><span>Discover</span></div><br/>
+      <div class="reveal-mask"><span class="italic text-lake">Afghanistan</span></div>
+    </h1>
+    <div class="reveal-mask mt-8 mb-12">
+      <p class="hero-sub text-white/80">Where Mountains Touch History</p>
+    </div>
+    <div class="reveal-mask">
+      <a href="#intro" class="mag-btn text-white">
+        <span class="text-sm tracking-widest uppercase font-medium">Explore Afghanistan</span>
+        <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M5 12h14M13 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-10">
+    <span class="text-[10px] tracking-[0.3em] uppercase text-white/50">Scroll</span>
+    <div class="scroll-line" id="scrollLine"></div>
+  </div>
+
+  <!-- Corner meta -->
+  <div class="absolute top-24 left-8 z-10 text-[10px] tracking-[0.3em] uppercase text-white/50 hidden md:block">
+    <div>35.0°N · 69.0°E</div>
+    <div class="mt-1">Hindu Kush</div>
+  </div>
+  <div class="absolute top-24 right-8 z-10 text-[10px] tracking-[0.3em] uppercase text-white/50 hidden md:block text-right">
+    <div>652,230 km²</div>
+    <div class="mt-1">34 Provinces</div>
+  </div>
+</section>
+
+<!-- ====================== INTRO STATEMENT ====================== -->
+<section id="intro" class="relative py-40 px-6 md:px-16 z-10">
+  <div class="max-w-5xl mx-auto">
+    <div class="section-num mb-8">— 01 · PROLOGUE</div>
+    <p class="serif text-3xl md:text-5xl lg:text-6xl font-light leading-[1.15] text-snow">
+      <span class="intro-line">A land where turquoise lakes cradle ancient cliffs.</span>
+      <span class="intro-line mt-4 block">Where minarets whisper across deserts,</span>
+      <span class="intro-line mt-4 block">and the <em class="text-lake italic">Silk Road</em> still hums beneath every step.</span>
+    </p>
+    <div class="mt-16 flex flex-wrap gap-12 text-white/60 text-sm">
+      <div>
+        <div class="text-4xl serif text-snow mb-2">5,000+</div>
+        <div class="text-[10px] tracking-widest uppercase">Years of Civilization</div>
+      </div>
+      <div>
+        <div class="text-4xl serif text-snow mb-2">2</div>
+        <div class="text-[10px] tracking-widest uppercase">UNESCO World Heritage Sites</div>
+      </div>
+      <div>
+        <div class="text-4xl serif text-snow mb-2">7,485m</div>
+        <div class="text-[10px] tracking-widest uppercase">Noshaq Peak</div>
+      </div>
+      <div>
+        <div class="text-4xl serif text-snow mb-2">∞</div>
+        <div class="text-[10px] tracking-widest uppercase">Stories Untold</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== INTERACTIVE MAP ====================== -->
+<section class="relative py-32 px-6 md:px-16 z-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-16">
+      <div>
+        <div class="section-num mb-4">— 02 · EXPLORE</div>
+        <h2 class="serif text-5xl md:text-7xl font-light text-snow">The Heart of Asia</h2>
+        <p class="text-white/60 mt-4 max-w-xl">Hover the provinces. Tap to discover the stories carved into every valley, minaret, and riverbed.</p>
+      </div>
+      <div class="text-[10px] tracking-widest uppercase text-white/40 mt-6 md:mt-0">
+        Interactive · 34 Provinces
+      </div>
+    </div>
+
+    <div class="glass rounded-[32px] p-8 md:p-12">
+      <div class="grid md:grid-cols-[1fr_300px] gap-8 items-center">
+        <div class="map-container" id="mapContainer">
+          <!-- Simplified Afghanistan SVG map -->
+          <svg class="map-svg" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+            <!-- Provinces (stylized polygons forming Afghanistan shape) -->
+            <path class="map-province" data-province="Badakhshan" data-info="Home to the Wakhan Corridor and Noshaq (7,485m)" d="M560,120 L640,100 L720,140 L700,200 L640,220 L580,200 Z"/>
+            <path class="map-province" data-province="Panjshir" data-info="Emerald Valley — the legendary resistance heartland" d="M520,180 L580,200 L600,240 L540,260 L500,230 Z"/>
+            <path class="map-province" data-province="Kabul" data-info="The capital — a city of gardens, poetry and mountains" d="M480,230 L540,260 L540,310 L480,320 L450,280 Z"/>
+            <path class="map-province" data-province="Bamiyan" data-info="UNESCO · Valley of the Giant Buddhas" d="M400,200 L460,210 L480,260 L430,280 L380,250 Z"/>
+            <path class="map-province" data-province="Balkh" data-info="Mother of Cities — ancient Bactra, birthplace of Rumi" d="M340,100 L420,90 L440,160 L380,180 L320,150 Z"/>
+            <path class="map-province" data-province="Herat" data-info="The Pearl of Khorasan — Citadel of Alexander" d="M80,200 L180,180 L220,260 L180,340 L100,320 L60,260 Z"/>
+            <path class="map-province" data-province="Ghor" data-info="Land of the Minaret of Jam — UNESCO treasure" d="M200,260 L280,240 L320,300 L280,360 L220,340 Z"/>
+            <path class="map-province" data-province="Band-e Amir" data-info="First National Park — six turquoise lakes" d="M320,300 L400,280 L420,340 L360,380 L300,340 Z"/>
+            <path class="map-province" data-province="Helmand" data-info="Desert of Registan — endless golden dunes" d="M240,380 L360,380 L400,480 L320,520 L220,480 Z"/>
+            <path class="map-province" data-province="Kandahar" data-info="Birthplace of the modern Afghan state, 1747" d="M360,400 L480,380 L520,480 L440,520 L360,480 Z"/>
+            <path class="map-province" data-province="Nangarhar" data-info="Eastern gateway to the Khyber Pass" d="M540,310 L620,300 L660,360 L600,400 L540,360 Z"/>
+            <path class="map-province" data-province="Nuristan" data-info="Land of Light — ancient Kafir valleys" d="M580,180 L640,160 L680,200 L640,240 L580,220 Z"/>
+            <path class="map-province" data-province="Ghazni" data-info="Ghaznavid capital — golden age of Islam" d="M440,320 L500,320 L520,380 L460,400 L420,360 Z"/>
+            <path class="map-province" data-province="Mazar" data-info="Blue Mosque — shrine of Hazrat Ali" d="M300,140 L380,130 L400,190 L340,210 L280,190 Z"/>
+          </svg>
+        </div>
+        <div id="mapInfo" class="text-white/70 text-sm">
+          <div class="text-[10px] tracking-widest uppercase text-lake mb-2">Hover a province</div>
+          <div class="serif text-3xl text-snow mb-3" id="mapTitle">Afghanistan</div>
+          <p id="mapDesc" class="text-white/60 leading-relaxed">A crossroads of empires, poets, and pilgrims — where every province holds a story older than Rome.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== HORIZONTAL DESTINATIONS ====================== -->
+<section id="destinations" class="relative py-32 z-10 overflow-hidden">
+  <div class="px-6 md:px-16 max-w-7xl mb-16">
+    <div class="section-num mb-4">— 03 · DESTINATIONS</div>
+    <h2 class="serif text-5xl md:text-7xl font-light text-snow">Scroll through the sublime</h2>
+    <p class="text-white/60 mt-4 max-w-xl">A horizontal journey across sixteen of the world's most breathtaking places — all within one country.</p>
+  </div>
+
+  <div id="hScrollContainer">
+    <div class="h-scroll-wrap">
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80" alt="Band-e Amir" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Bamyan Province · 2,900m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Band-e Amir</h3>
+          <p class="text-white/70 mt-3 max-w-md">Six turquoise lakes chained by travertine dams in the heart of the Hindu Kush. Afghanistan's first national park — a geological miracle.</p>
+          <span class="unesco-badge mt-4 w-max">Tentative List</span>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80" alt="Bamiyan" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Bamyan · 2,500m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Bamiyan Valley</h3>
+          <p class="text-white/70 mt-3 max-w-md">Where the 6th-century Giant Buddhas once stood — a UNESCO World Heritage Site holding monasteries, caves, and a living Hazara culture.</p>
+          <span class="unesco-badge mt-4 w-max">UNESCO · 2003</span>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80" alt="Minaret of Jam" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Ghor · 1,900m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Minaret of Jam</h3>
+          <p class="text-white/70 mt-3 max-w-md">A 65-meter brick masterpiece built in 1194 — the last surviving monument of the lost Ghurid capital, Firuzkuh. UNESCO since 2002.</p>
+          <span class="unesco-badge mt-4 w-max">UNESCO · 2002</span>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1600&q=80" alt="Herat Citadel" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Herat · 920m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Herat Citadel</h3>
+          <p class="text-white/70 mt-3 max-w-md">Qala Iktyaruddin — founded by Alexander the Great in 330 BC, rebuilt by Timur, guardian of the Pearl of Khorasan for 2,300 years.</p>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1544733713-2e7b4d9eb0fa?auto=format&fit=crop&w=1600&q=80" alt="Blue Mosque" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Mazar-e-Sharif · 380m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Blue Mosque</h3>
+          <p class="text-white/70 mt-3 max-w-md">Hazrat Ali Shrine — cobalt tilework and white doves. Every Nowruz, thousands gather for the Janda Bala ceremony.</p>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1600&q=80" alt="Babur Gardens" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Kabul · 1,800m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Babur Gardens</h3>
+          <p class="text-white/70 mt-3 max-w-md">Bagh-e Babur — the 16th-century Mughal garden where Emperor Babur chose to rest. A UNESCO-restored paradise above Kabul.</p>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1600&q=80" alt="Panjshir" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Panjshir · 2,200m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Panjshir Valley</h3>
+          <p class="text-white/70 mt-3 max-w-md">Valley of Five Lions — emerald river, walnut orchards, and towering peaks. A cradle of Afghan resistance and poetry.</p>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=1600&q=80" alt="Wakhan" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Badakhshan · 3,000m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Wakhan Corridor</h3>
+          <p class="text-white/70 mt-3 max-w-md">A thin strip between the Pamirs and the Hindu Kush — where Wakhi and Kyrgyz herders live beneath 7,000-meter peaks.</p>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80" alt="Nuristan" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Nuristan · 2,000m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Nuristan</h3>
+          <p class="text-white/70 mt-3 max-w-md">Land of Light — cedar forests, wooden temples, and the Kati people who preserved pre-Islamic traditions until 1896.</p>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1445308394109-4ec2920981b1?auto=format&fit=crop&w=1600&q=80" alt="Salang Pass" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Parwan · 3,877m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Salang Pass</h3>
+          <p class="text-white/70 mt-3 max-w-md">The tunnel through the Hindu Kush — a Soviet-era artery linking Kabul to the north. One of the highest paved roads on Earth.</p>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=1600&q=80" alt="Balkh" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Balkh · 380m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Balkh</h3>
+          <p class="text-white/70 mt-3 max-w-md">Mother of Cities — birthplace of Zoroaster, Rumi, and the Bactrian camel. 2,500 years of unbroken urban history.</p>
+        </div>
+      </div>
+
+      <div class="h-dest group">
+        <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=80" alt="Shah-e Zohak" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 flex flex-col justify-end p-10 z-10" style="background: linear-gradient(180deg, transparent 30%, rgba(4,7,13,0.9) 100%);">
+          <span class="text-[10px] tracking-widest uppercase text-lake">Bamyan · 2,600m</span>
+          <h3 class="serif text-5xl text-snow mt-2">Shah-e Zohak</h3>
+          <p class="text-white/70 mt-3 max-w-md">The Red City — a citadel of crimson rock where Genghis Khan's grandson was slain, prompting the Mongol revenge of 1221.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ====================== QUOTE ====================== -->
+<section class="relative py-40 px-6 z-10 overflow-hidden">
+  <div class="max-w-5xl mx-auto text-center relative">
+    <div class="quote-mark absolute top-0 left-1/2 -translate-x-1/2">"</div>
+    <p class="serif italic text-3xl md:text-5xl text-snow/90 relative z-10 leading-tight">
+      "The mountains of Afghanistan hold more stories than any library on Earth."
+    </p>
+    <div class="mt-8 text-[10px] tracking-[0.3em] uppercase text-white/50 relative z-10">— Ancient Proverb</div>
+  </div>
+</section>
+
+<!-- ====================== UNESCO ====================== -->
+<section id="unesco" class="relative py-32 px-6 md:px-16 z-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex items-center gap-4 mb-4">
+      <span class="section-num">— 04 · WORLD HERITAGE</span>
+      <span class="unesco-badge">UNESCO</span>
+    </div>
+    <h2 class="serif text-5xl md:text-7xl font-light text-snow">Two treasures of mankind</h2>
+    <p class="text-white/60 mt-4 max-w-2xl">Afghanistan holds two properties on the World Heritage List — both testaments to a civilization that shaped Buddhism, Islam, and the Silk Road.</p>
+
+    <div class="grid md:grid-cols-2 gap-8 mt-16">
+      <!-- Bamiyan -->
+      <div class="glass rounded-[28px] overflow-hidden group">
+        <div class="aspect-[4/3] overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80" alt="Bamiyan" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+        </div>
+        <div class="p-8">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="unesco-badge">UNESCO 2003</span>
+            <span class="text-[10px] tracking-widest uppercase text-white/50">In Danger</span>
+          </div>
+          <h3 class="serif text-4xl text-snow mb-3">Bamiyan Valley</h3>
+          <p class="text-white/70 text-sm leading-relaxed mb-6">
+            From the 1st to the 13th century, Buddhist monasteries flourished here. The two colossal Buddhas — 55m and 38m tall — were carved in the 6th century, then destroyed in 2001. Today, the empty niches stand as a universal memorial to cultural heritage.
+          </p>
+          <div class="flex gap-6 text-xs text-white/50">
+            <div><div class="text-snow serif text-2xl">2003</div>Inscribed</div>
+            <div><div class="text-snow serif text-2xl">159 ha</div>Area</div>
+            <div><div class="text-snow serif text-2xl">8</div>Cave complexes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minaret of Jam -->
+      <div class="glass rounded-[28px] overflow-hidden group">
+        <div class="aspect-[4/3] overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80" alt="Minaret of Jam" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+        </div>
+        <div class="p-8">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="unesco-badge">UNESCO 2002</span>
+            <span class="text-[10px] tracking-widest uppercase text-white/50">In Danger</span>
+          </div>
+          <h3 class="serif text-4xl text-snow mb-3">Minaret of Jam</h3>
+          <p class="text-white/70 text-sm leading-relaxed mb-6">
+            Rising 65 meters from the confluence of the Hari and Jam rivers, this brick minaret was built in 1194 by Sultan Ghiyath al-Din of the Ghurid dynasty. Its intricate geometric Kufic inscriptions influenced the Qutub Minar in Delhi.
+          </p>
+          <div class="flex gap-6 text-xs text-white/50">
+            <div><div class="text-snow serif text-2xl">1194</div>Built</div>
+            <div><div class="text-snow serif text-2xl">65m</div>Height</div>
+            <div><div class="text-snow serif text-2xl">70 ha</div>Buffer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 glass rounded-[28px] p-8 border border-sand/20">
+      <div class="flex flex-wrap items-center justify-between gap-6">
+        <div>
+          <div class="text-[10px] tracking-widest uppercase text-sand mb-2">Tentative List</div>
+          <h4 class="serif text-2xl text-snow">Band-e Amir National Park</h4>
+          <p class="text-white/60 text-sm mt-1">Submitted to UNESCO in 2009 — awaiting World Heritage status.</p>
+        </div>
+        <div class="flex gap-3 text-[10px] tracking-widest uppercase">
+          <span class="px-3 py-2 rounded-full border border-white/10">Band-e Haibat</span>
+          <span class="px-3 py-2 rounded-full border border-white/10">Band-e Qambar</span>
+          <span class="px-3 py-2 rounded-full border border-white/10">Band-e Panir</span>
+          <span class="px-3 py-2 rounded-full border border-white/10 hidden md:inline-block">Band-e Zulfiqar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== TIMELINE ====================== -->
+<section id="history" class="relative py-32 px-6 md:px-16 z-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="section-num mb-4">— 05 · TIMELINE</div>
+    <h2 class="serif text-5xl md:text-7xl font-light text-snow">5,000 years of civilization</h2>
+    <p class="text-white/60 mt-4 max-w-2xl">From Bronze Age Bactria to the modern republic — a scrollable journey through the ages.</p>
+
+    <div class="relative mt-20">
+      <div class="timeline-line absolute top-1/2 left-0 right-0 -translate-y-1/2"></div>
+      <div id="timeline" class="relative flex overflow-x-auto pb-8" style="scrollbar-width: thin;">
+        <div class="flex gap-12 min-w-max px-8">
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">~3000 BCE</div>
+            <h4 class="serif text-2xl text-snow mb-2">Bronze Age Bactria</h4>
+            <p class="text-white/60 text-sm">The Oxus Civilization flourishes — early urban settlements along the Amu Darya.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">~600 BCE</div>
+            <h4 class="serif text-2xl text-snow mb-2">Zoroaster in Balkh</h4>
+            <p class="text-white/60 text-sm">The prophet founds one of the world's oldest monotheistic faiths in northern Afghanistan.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">330 BCE</div>
+            <h4 class="serif text-2xl text-snow mb-2">Alexander's Empire</h4>
+            <p class="text-white/60 text-sm">Alexandria in Arachosia (Kandahar), Alexandria Eschate, and Herat founded by Alexander the Great.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">~100 CE</div>
+            <h4 class="serif text-2xl text-snow mb-2">Kushan Empire</h4>
+            <p class="text-white/60 text-sm">Buddhism spreads along the Silk Road. Bamiyan's first monasteries are carved.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">7th century</div>
+            <h4 class="serif text-2xl text-snow mb-2">Islamic Arrival</h4>
+            <p class="text-white/60 text-sm">Arab armies bring Islam. Herat and Balkh become centers of Islamic learning.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">977 – 1186</div>
+            <h4 class="serif text-2xl text-snow mb-2">Ghaznavid Golden Age</h4>
+            <p class="text-white/60 text-sm">Mahmud of Ghazni turns Ghazni into a center of Persian poetry and science. Al-Biruni writes here.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">1194</div>
+            <h4 class="serif text-2xl text-snow mb-2">Minaret of Jam built</h4>
+            <p class="text-white/60 text-sm">Ghiyath al-Din of the Ghurids erects the tallest brick minaret in the world.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">1207</div>
+            <h4 class="serif text-2xl text-snow mb-2">Birth of Rumi</h4>
+            <p class="text-white/60 text-sm">Jalal ad-Din Muhammad Rumi is born in Balkh — the world's most translated poet.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">1221</div>
+            <h4 class="serif text-2xl text-snow mb-2">Genghis Khan</h4>
+            <p class="text-white/60 text-sm">The Mongol invasion devastates Bamiyan, Herat, and Balkh. The Buddhas survive.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">1405 – 1507</div>
+            <h4 class="serif text-2xl text-snow mb-2">Timurid Renaissance</h4>
+            <p class="text-white/60 text-sm">Herat becomes the Florence of the East — home to Jami, Bihzad, and Queen Gawharshad.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">1504</div>
+            <h4 class="serif text-2xl text-snow mb-2">Babur conquers Kabul</h4>
+            <p class="text-white/60 text-sm">The Mughal emperor plants the gardens that still bear his name.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-sand serif text-sm mb-2">1747</div>
+            <h4 class="serif text-2xl text-snow mb-2">Modern Afghanistan</h4>
+            <p class="text-white/60 text-sm">Ahmad Shah Durrani crowned in Kandahar — the Durrani Empire is born.</p>
+          </div>
+
+          <div class="flex-shrink-0 w-72 glass rounded-2xl p-6 relative">
+            <div class="text-lake serif text-sm mb-2">2026</div>
+            <h4 class="serif text-2xl text-snow mb-2">Reopening to the world</h4>
+            <p class="text-white/60 text-sm">A new generation invites travelers to rediscover a land of breathtaking wonder.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== DESTINATIONS GRID ====================== -->
+<section class="relative py-32 px-6 md:px-16 z-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="section-num mb-4">— 06 · MORE TO DISCOVER</div>
+    <h2 class="serif text-5xl md:text-7xl font-light text-snow">Every province, a universe</h2>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 mt-16">
+      <!-- 16 cards -->
+      <article class="dest-card glass-hover" data-search="ghazni historical">
+        <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80" alt="Ghazni" />
+        <div class="absolute inset-0 flex flex-col justify-end p-6" style="background: linear-gradient(180deg, transparent 40%, rgba(4,7,13,0.95) 100%);">
+          <span class="text-[9px] tracking-widest uppercase text-lake">Ghazni</span>
+          <h3 class="serif text-xl text-snow">Ghazni Citadel</h3>
+          <span class="text-[10px] text-white/50 mt-1">2,219m · 14 towers</span>
+        </div>
+      </article>
+
+      <article class="dest-card glass-hover" data-search="kabul gardens">
+        <img src="https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80" alt="Kabul" />
+        <div class="absolute inset-0 flex flex-col justify-end p-6" style="background: linear-gradient(180deg, transparent 40%, rgba(4,7,13,0.95) 100%);">
+          <span class="text-[9px] tracking-widest uppercase text-lake">Kabul</span>
+          <h3 class="serif text-xl text-snow">City of Gardens</h3>
+          <span class="text-[10px] text-white/50 mt-1">1,790m · Capital</span>
+        </div>
+      </article>
+
+      <article class="dest-card glass-hover" data-search="balkh historical">
+        <img src="https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=800&q=80" alt="Balkh" />
+        <div class="absolute inset-0 flex flex-col justify-end p-6" style="background: linear-gradient(180deg, transparent 40%, rgba(4,7,13,0.95) 100%);">
+          <span class="text-[9px] tracking-widest uppercase text-lake">Balkh</span>
+          <h3 class="serif text-xl text-snow">Mother of Cities</h3>
+          <span class="text-[10px] text-white/50 mt-1">380m · 2,500 yrs</span>
+        </div>
+      </article>
+
+      <article class="dest-card glass-hover" data-search="ajar valley nature">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80" alt="Ajar Valley" />
+        <div class="absolute inset-0 flex flex-col justify-end p-6" style="background: linear-gradient(180deg, transparent 40%, rgba(4,7,13,0.95) 100%);">
+          <span class="text-[9px] tracking-widest uppercase text-lake">Bamyan</span>
+          <h3 class="serif text-xl text-snow">Ajar Valley</h3>
+          <span class="text-[10px] text-white/50 mt-1">3,100m · Wildlife reserve</span>
+        </div>
+      </article>
+
+      <article class="dest-card glass-hover" data-search="shahr e gholghola historical">
+        <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80" alt="Shahr-e Gholghola" />
+        <div class="absolute inset-0 flex flex-col justify-end p-6" style="background: linear-gradient(180deg, transparent 40%, rgba(4,7,13,0.95) 100%);">
+          <span class="text-[9px] tracking-widest uppercase text-lake">Bamyan</span>
+          <h3 class="serif text-xl text-snow">Shahr-e Gholghola</h3>
+          <span class="text-[10px] text-white/50 mt-1">City of Screams · 2,600m</span>
+        </div>
+      </article>
+
+      <article class="dest-card glass-hover" data-search="salang pass mountains">
+        <img src="https://images.unsplash.com/photo-1445308394109-4ec2920981b1?auto=format&fit=crop&w=800&q=80" alt="Salang" />
+        <div class="absolute inset-0 flex flex-col justify-end p-6" style="background: linear-gradient(180deg, transparent 40%, rgba(4,7,13,0.95) 100%);">
+          <span class="text-[9px] tracking-widest uppercase text-lake">Parwan</span>
+          <h3 class="serif text-xl text-snow">Salang Pass</h3>
+          <span class="text-[10px] text-white/50 mt-1">3,877m · Tunnel</span>
+        </div>
+      </article>
+
+      <article class="dest-card glass-hover" data-search="nuristan nature culture">
+        <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80" alt="Nuristan" />
+        <div class="absolute inset-0 flex flex-col justify-end p-6" style="background: linear-gradient(180deg, transparent 40%, rgba(4,7,13,0.95) 100%);">
+          <span class="text-[9px] tracking-widest uppercase text-lake">Nuristan</span>
+          <h3 class="serif text-xl text-snow">Land of Light</h3>
+          <span class="text-[10px] text-white/50 mt-1">2,000m · Cedar forests</span>
+        </div>
+      </article>
+
+      <article class="dest-card glass-hover" data-search="wakhan mountains">
+        <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=800&q=80" alt="Wakhan" />
+        <div class="absolute inset-0 flex flex-col justify-end p-6" style="background: linear-gradient(180deg, transparent 40%, rgba(4,7,13,0.95) 100%);">
+          <span class="text-[9px] tracking-widest uppercase text-lake">Badakhshan</span>
+          <h3 class="serif text-xl text-snow">Wakhan Corridor</h3>
+          <span class="text-[10px] text-white/50 mt-1">3,000m · Pamir frontier</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== CULTURE ====================== -->
+<section id="culture" class="relative py-32 px-6 md:px-16 z-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="section-num mb-4">— 07 · CULTURE</div>
+    <h2 class="serif text-5xl md:text-7xl font-light text-snow">The soul of the land</h2>
+    <p class="text-white/60 mt-4 max-w-2xl">Beyond mountains and minarets — Afghanistan's living culture pulses through poetry, carpets, and hospitality.</p>
+
+    <div class="grid md:grid-cols-3 gap-6 mt-16">
+      <div class="culture-item">
+        <div class="text-4xl mb-4">📜</div>
+        <h3 class="serif text-2xl text-snow mb-3">Poetry & Calligraphy</h3>
+        <p class="text-white/60 text-sm leading-relaxed">From Rumi's Balkh to Rahman Baba's Pashto verse, poetry is the heartbeat of Afghan life. Every Thursday, Heratis gather at Jami's tomb for poetry readings called <em>shab-e she'r</em>.</p>
+      </div>
+      <div class="culture-item">
+        <div class="text-4xl mb-4">🧶</div>
+        <h3 class="serif text-2xl text-snow mb-3">Carpets & Crafts</h3>
+        <p class="text-white/60 text-sm leading-relaxed">A single Afghan Turkmen carpet holds 400 knots per square inch. Mazar's red rugs, Baluch prayer mats, and Istalif ceramics are living art forms passed through generations.</p>
+      </div>
+      <div class="culture-item">
+        <div class="text-4xl mb-4">🎵</div>
+        <h3 class="serif text-2xl text-snow mb-3">Music</h3>
+        <p class="text-white/60 text-sm leading-relaxed">The rubab — Afghanistan's national lute — has 18 strings and a 1,500-year lineage. Classical ghazal, Logari dance tunes, and Uzbek dombra melodies weave the country's sonic tapestry.</p>
+      </div>
+      <div class="culture-item">
+        <div class="text-4xl mb-4">👘</div>
+        <h3 class="serif text-2xl text-snow mb-3">Traditional Dress</h3>
+        <p class="text-white/60 text-sm leading-relaxed">The perahan tunban, Nuristan's silver embroidery, Kandahari doozi needlework — each region's clothing tells a story of trade, faith, and identity.</p>
+      </div>
+      <div class="culture-item">
+        <div class="text-4xl mb-4">🕌</div>
+        <h3 class="serif text-2xl text-snow mb-3">Architecture</h3>
+        <p class="text-white/60 text-sm leading-relaxed">Timurid tilework, Ghurid brick geometry, Mughal gardens, and mud-brick qala fortresses coexist in one of the world's most diverse architectural landscapes.</p>
+      </div>
+      <div class="culture-item">
+        <div class="text-4xl mb-4">🌸</div>
+        <h3 class="serif text-2xl text-snow mb-3">Festivals</h3>
+        <p class="text-white/60 text-sm leading-relaxed">Nowruz (March 21), Janda Bala at the Blue Mosque, and the Gul-e Surkh tulip festival in Mazar mark the rhythm of Afghan seasons.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== FOOD ====================== -->
+<section class="relative py-32 px-6 md:px-16 z-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="section-num mb-4">— 08 · CUISINE</div>
+    <h2 class="serif text-5xl md:text-7xl font-light text-snow">A feast of the Silk Road</h2>
+    <p class="text-white/60 mt-4 max-w-2xl">Lamb, saffron, cardamom, pomegranate — every Afghan dish carries centuries of trade and hospitality.</p>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mt-16">
+      <div class="food-card glass-hover">
+        <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80" alt="Kabuli Pulao" class="w-full h-full object-cover" />
+        <div class="absolute bottom-0 left-0 right-0 p-5 z-10" style="background: linear-gradient(180deg, transparent, rgba(4,7,13,0.9));">
+          <h4 class="serif text-xl text-snow">Kabuli Pulao</h4>
+          <p class="text-[11px] text-white/60">Lamb, carrots, raisins, pistachios</p>
+        </div>
+      </div>
+      <div class="food-card glass-hover">
+        <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=600&q=80" alt="Mantu" class="w-full h-full object-cover" />
+        <div class="absolute bottom-0 left-0 right-0 p-5 z-10" style="background: linear-gradient(180deg, transparent, rgba(4,7,13,0.9));">
+          <h4 class="serif text-xl text-snow">Mantu</h4>
+          <p class="text-[11px] text-white/60">Lamb dumplings, yogurt, tomato</p>
+        </div>
+      </div>
+      <div class="food-card glass-hover">
+        <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc808?auto=format&fit=crop&w=600&q=80" alt="Ashak" class="w-full h-full object-cover" />
+        <div class="absolute bottom-0 left-0 right-0 p-5 z-10" style="background: linear-gradient(180deg, transparent, rgba(4,7,13,0.9));">
+          <h4 class="serif text-xl text-snow">Ashak</h4>
+          <p class="text-[11px] text-white/60">Leek dumplings, qorma sauce</p>
+        </div>
+      </div>
+      <div class="food-card glass-hover">
+        <img src="https://images.unsplash.com/photo-1601050690591-df2e0a8c7d56?auto=format&fit=crop&w=600&q=80" alt="Bolani" class="w-full h-full object-cover" />
+        <div class="absolute bottom-0 left-0 right-0 p-5 z-10" style="background: linear-gradient(180deg, transparent, rgba(4,7,13,0.9));">
+          <h4 class="serif text-xl text-snow">Bolani</h4>
+          <p class="text-[11px] text-white/60">Potato flatbread, chutney</p>
+        </div>
+      </div>
+      <div class="food-card glass-hover">
+        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80" alt="Kebab" class="w-full h-full object-cover" />
+        <div class="absolute bottom-0 left-0 right-0 p-5 z-10" style="background: linear-gradient(180deg, transparent, rgba(4,7,13,0.9));">
+          <h4 class="serif text-xl text-snow">Chapli Kebab</h4>
+          <p class="text-[11px] text-white/60">Spiced lamb, naan</p>
+        </div>
+      </div>
+      <div class="food-card glass-hover">
+        <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=600&q=80" alt="Firni" class="w-full h-full object-cover" />
+        <div class="absolute bottom-0 left-0 right-0 p-5 z-10" style="background: linear-gradient(180deg, transparent, rgba(4,7,13,0.9));">
+          <h4 class="serif text-xl text-snow">Firni</h4>
+          <p class="text-[11px] text-white/60">Cardamom rice pudding</p>
+        </div>
+      </div>
+      <div class="food-card glass-hover">
+        <img src="https://images.unsplash.com/photo-1528308108820-5df2c068f5f5?auto=format&fit=crop&w=600&q=80" alt="Green Tea" class="w-full h-full object-cover" />
+        <div class="absolute bottom-0 left-0 right-0 p-5 z-10" style="background: linear-gradient(180deg, transparent, rgba(4,7,13,0.9));">
+          <h4 class="serif text-xl text-snow">Qawa Tea</h4>
+          <p class="text-[11px] text-white/60">Cardamom green tea</p>
+        </div>
+      </div>
+      <div class="food-card glass-hover">
+        <img src="https://images.unsplash.com/photo-1599599810694-b5b978ef2059?auto=format&fit=crop&w=600&q=80" alt="Shor Nakhod" class="w-full h-full object-cover" />
+        <div class="absolute bottom-0 left-0 right-0 p-5 z-10" style="background: linear-gradient(180deg, transparent, rgba(4,7,13,0.9));">
+          <h4 class="serif text-xl text-snow">Shor Nakhod</h4>
+          <p class="text-[11px] text-white/60">Chickpeas, chili, lime</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== GALLERY ====================== -->
+<section id="gallery" class="relative py-32 px-6 md:px-16 z-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="section-num mb-4">— 09 · GALLERY</div>
+    <h2 class="serif text-5xl md:text-7xl font-light text-snow">A visual poem</h2>
+
+    <div class="flex flex-wrap gap-2 mb-10 text-[10px] tracking-widest uppercase">
+      <button class="filter-btn px-4 py-2 rounded-full border border-white/10 hover:border-lake hover:text-lake transition" data-filter="all">All</button>
+      <button class="filter-btn px-4 py-2 rounded-full border border-white/10 hover:border-lake hover:text-lake transition" data-filter="nature">Nature</button>
+      <button class="filter-btn px-4 py-2 rounded-full border border-white/10 hover:border-lake hover:text-lake transition" data-filter="cities">Cities</button>
+      <button class="filter-btn px-4 py-2 rounded-full border border-white/10 hover:border-lake hover:text-lake transition" data-filter="culture">Culture</button>
+      <button class="filter-btn px-4 py-2 rounded-full border border-white/10 hover:border-lake hover:text-lake transition" data-filter="architecture">Architecture</button>
+    </div>
+
+    <div class="masonry" id="gallery">
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80" alt="mountains" data-cat="nature" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80" alt="valley" data-cat="nature" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=800&q=80" alt="architecture" data-cat="architecture" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80" alt="forest" data-cat="nature" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80" alt="lake" data-cat="nature" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80" alt="desert" data-cat="architecture" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1544733713-2e7b4d9eb0fa?auto=format&fit=crop&w=800&q=80" alt="mosque" data-cat="architecture" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80" alt="garden" data-cat="cities" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=800&q=80" alt="peak" data-cat="nature" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1445308394109-4ec2920981b1?auto=format&fit=crop&w=800&q=80" alt="road" data-cat="cities" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80" alt="desert road" data-cat="nature" class="w-full rounded-lg cursor-zoom-in"/></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=800&q=80" alt="field" data-cat="nature" class="w-full rounded-lg cursor-zoom-in"/></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== CTA ====================== -->
+<section class="relative py-40 px-6 md:px-16 z-10">
+  <div class="max-w-5xl mx-auto text-center glass rounded-[40px] p-12 md:p-20 relative overflow-hidden">
+    <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-lake/20 blur-3xl"></div>
+    <div class="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-sunset/20 blur-3xl"></div>
+    <div class="relative z-10">
+      <div class="section-num mb-6">— 10 · BEGIN YOUR JOURNEY</div>
+      <h2 class="serif text-5xl md:text-7xl font-light text-snow leading-tight">
+        Afghanistan awaits<br/>
+        <em class="text-lake">your story</em>.
+      </h2>
+      <p class="text-white/60 mt-6 max-w-2xl mx-auto">Plan your expedition with verified local guides, expertly curated itineraries, and safe, responsible travel experiences.</p>
+      <div class="mt-10 flex flex-wrap gap-4 justify-center">
+        <a href="#" class="mag-btn"><span class="text-sm tracking-widest uppercase">Plan a Trip</span><svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        <a href="#" class="mag-btn" style="border-color: rgba(217,179,106,0.4); background: linear-gradient(135deg, rgba(217,179,106,0.12), transparent);"><span class="text-sm tracking-widest uppercase">Download Guide</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== FOOTER ====================== -->
+<footer class="relative z-10 py-16 px-6 md:px-16 border-t border-white/5">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-8">
+      <div>
+        <div class="serif text-2xl mb-4 flex items-center gap-2"><span class="text-lake">◈</span> Afghanistan Wonders</div>
+        <p class="text-white/50 text-sm">A cinematic tourism portal celebrating the landscapes, people, and heritage of Afghanistan.</p>
+      </div>
+      <div>
+        <div class="text-[10px] tracking-widest uppercase text-white/40 mb-4">Explore</div>
+        <ul class="space-y-2 text-sm text-white/70">
+          <li><a href="#destinations" class="hover:text-lake">Destinations</a></li>
+          <li><a href="#unesco" class="hover:text-lake">UNESCO Sites</a></li>
+          <li><a href="#history" class="hover:text-lake">History</a></li>
+          <li><a href="#culture" class="hover:text-lake">Culture</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-[10px] tracking-widest uppercase text-white/40 mb-4">Plan</div>
+        <ul class="space-y-2 text-sm text-white/70">
+          <li><a href="#" class="hover:text-lake">Travel Guide</a></li>
+          <li><a href="#" class="hover:text-lake">Local Guides</a></li>
+          <li><a href="#" class="hover:text-lake">Safety Info</a></li>
+          <li><a href="#" class="hover:text-lake">Visa & Permits</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-[10px] tracking-widest uppercase text-white/40 mb-4">Stay in touch</div>
+        <p class="text-white/70 text-sm mb-3">Monthly stories from the Silk Road.</p>
+        <form class="flex">
+          <input type="email" placeholder="your@email.com" class="bg-white/5 border border-white/10 rounded-l-full px-4 py-2 text-sm flex-1 outline-none focus:border-lake" />
+          <button class="bg-lake text-navy-950 px-5 rounded-r-full text-xs tracking-widest uppercase font-medium">Join</button>
+        </form>
+      </div>
+    </div>
+    <div class="mt-12 pt-8 border-t border-white/5 flex flex-wrap items-center justify-between gap-4 text-xs text-white/40">
+      <div>© 2026 Afghanistan Wonders · A cinematic tourism experience</div>
+      <div class="flex gap-4">
+        <span>Made with reverence for a timeless land</span>
+        <span>·</span>
+        <a href="#" class="hover:text-lake">Privacy</a>
+        <a href="#" class="hover:text-lake">Terms</a>
+        <a href="#" class="hover:text-lake">Accessibility</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button id="closeLightbox" class="absolute top-6 right-6 text-white text-3xl hover:text-lake">×</button>
+  <img id="lightboxImg" class="max-w-[90vw] max-h-[90vh] object-contain rounded-lg" />
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="max-w-3xl mx-auto p-6 md:p-12 relative">
+    <button id="closeModal" class="absolute top-6 right-6 text-white text-3xl hover:text-lake z-50">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+/* ================== LOADER ================== */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    gsap.to(loader, { opacity: 0, duration: 0.6, onComplete: () => loader.remove() });
+    // Hero reveal
+    gsap.to('.reveal-mask > span', { y: 0, duration: 1.2, stagger: 0.12, ease: 'power4.out', delay: 0.2 });
+  }, 2400);
+});
+
+/* ================== LENIS SMOOTH SCROLL ================== */
+const lenis = new Lenis({
+  duration: 1.3,
+  easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  smoothWheel: true,
+  smoothTouch: false,
+});
+
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((time) => lenis.raf(time * 1000));
+gsap.ticker.lagSmoothing(0);
+
+/* ================== CUSTOM CURSOR ================== */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+window.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  gsap.to(cursor, { x: mouseX - 6, y: mouseY - 6, duration: 0.1 });
+});
+
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.15;
+  ringY += (mouseY - ringY) * 0.15;
+  ring.style.transform = `translate(${ringX - 20}px, ${ringY - 20}px)`;
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .dest-card, .food-card, .culture-item, .map-province, .masonry-item img').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.classList.add('expand'); ring.classList.add('expand'); });
+  el.addEventListener('mouseleave', () => { cursor.classList.remove('expand'); ring.classList.remove('expand'); });
+});
+
+/* ================== THREE.JS AURORA PARTICLES ================== */
+(function threeScene() {
+  const canvas = document.getElementById('aurora-canvas');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 3;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const count = 2200;
+  const geom = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const palette = [
+    [0.37, 0.79, 0.79], // lake
+    [0.29, 0.50, 0.72], // mountain
+    [0.85, 0.70, 0.42], // sand
+    [0.88, 0.48, 0.25], // sunset
+    [0.23, 0.65, 0.47], // emerald
+  ];
+
+  for (let i = 0; i < count; i++) {
+    positions[i*3]   = (Math.random() - 0.5) * 20;
+    positions[i*3+1] = (Math.random() - 0.5) * 10;
+    positions[i*3+2] = (Math.random() - 0.5) * 20;
+    const c = palette[Math.floor(Math.random() * palette.length)];
+    colors[i*3]   = c[0];
+    colors[i*3+1] = c[1];
+    colors[i*3+2] = c[2];
+  }
+  geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const mat = new THREE.PointsMaterial({
+    size: 0.035, vertexColors: true, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const points = new THREE.Points(geom, mat);
+  scene.add(points);
+
+  let scrollY = 0;
+  window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+  function tick() {
+    points.rotation.y += 0.0004;
+    points.rotation.x = Math.sin(Date.now() * 0.0001) * 0.1;
+    points.position.y = -scrollY * 0.0005;
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+/* ================== GSAP ANIMATIONS ================== */
+gsap.registerPlugin(ScrollTrigger);
+
+// Progress bar
+gsap.to('#progress', {
+  scaleX: 1,
+  ease: 'none',
+  scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: 0.3 }
+});
+
+// Scroll indicator pulse
+gsap.to('#scrollLine', {
+  y: 10, opacity: 0.3, repeat: -1, yoyo: true, duration: 1.8, ease: 'sine.inOut'
+});
+
+// Intro lines reveal
+gsap.utils.toArray('.intro-line').forEach((line, i) => {
+  gsap.fromTo(line, { opacity: 0, y: 40 }, {
+    opacity: 1, y: 0, duration: 1.2, ease: 'power3.out',
+    scrollTrigger: { trigger: line, start: 'top 85%' }
+  });
+});
+
+// Section headings
+gsap.utils.toArray('h2').forEach(h => {
+  gsap.fromTo(h, { opacity: 0, y: 60 }, {
+    opacity: 1, y: 0, duration: 1.2, ease: 'power4.out',
+    scrollTrigger: { trigger: h, start: 'top 85%' }
+  });
+});
+
+// Horizontal scroll (destinations)
+const hContainer = document.getElementById('hScrollContainer');
+const hWrap = hContainer.querySelector('.h-scroll-wrap');
+if (hContainer && hWrap) {
+  const getScrollAmount = () => {
+    const wrapWidth = hWrap.scrollWidth;
+    const viewWidth = window.innerWidth;
+    return -(wrapWidth - viewWidth);
+  };
+
+  const tween = gsap.to(hWrap, {
+    x: getScrollAmount,
+    ease: 'none',
+  });
+
+  ScrollTrigger.create({
+    trigger: hContainer,
+    start: 'top top',
+    end: () => `+=${hWrap.scrollWidth}`,
+    pin: true,
+    animation: tween,
+    scrub: 1,
+    invalidateOnRefresh: true,
+  });
+}
+
+// Timeline horizontal scroll
+const timeline = document.getElementById('timeline');
+if (timeline) {
+  const inner = timeline.querySelector('.flex');
+  gsap.to(inner, {
+    x: () => -(inner.scrollWidth - window.innerWidth + 64),
+    ease: 'none',
+    scrollTrigger: {
+      trigger: '#history',
+      start: 'top top',
+      end: () => `+=${inner.scrollWidth}`,
+      pin: '#history',
+      scrub: 1,
+      invalidateOnRefresh: true,
+    }
+  });
+}
+
+// Destination cards stagger
+gsap.utils.toArray('.dest-card').forEach((card, i) => {
+  gsap.fromTo(card, { opacity: 0, y: 50, scale: 0.95 }, {
+    opacity: 1, y: 0, scale: 1, duration: 1, ease: 'power3.out',
+    scrollTrigger: { trigger: card, start: 'top 90%' },
+    delay: (i % 4) * 0.08
+  });
+});
+
+// Culture items
+gsap.utils.toArray('.culture-item').forEach((item, i) => {
+  gsap.fromTo(item, { opacity: 0, y: 40 }, {
+    opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
+    scrollTrigger: { trigger: item, start: 'top 90%' },
+    delay: i * 0.05
+  });
+});
+
+// Food cards
+gsap.utils.toArray('.food-card').forEach((c, i) => {
+  gsap.fromTo(c, { opacity: 0, y: 40 }, {
+    opacity: 1, y: 0, duration: 0.8, ease: 'power3.out',
+    scrollTrigger: { trigger: c, start: 'top 92%' },
+    delay: (i % 4) * 0.06
+  });
+});
+
+/* ================== INTERACTIVE MAP ================== */
+document.querySelectorAll('.map-province').forEach(p => {
+  p.addEventListener('mouseenter', () => {
+    document.getElementById('mapTitle').textContent = p.dataset.province;
+    document.getElementById('mapDesc').textContent = p.dataset.info;
+  });
+  p.addEventListener('click', () => {
+    openModal(p.dataset.province, p.dataset.info);
+  });
+});
+
+/* ================== MODAL ================== */
+const modal = document.getElementById('modal');
+const modalContent = document.getElementById('modalContent');
+
+function openModal(title, info) {
+  modalContent.innerHTML = `
+    <div class="glass rounded-[28px] p-8 md:p-12 mt-16">
+      <div class="section-num mb-4">— PROVINCE</div>
+      <h3 class="serif text-5xl text-snow mb-6">${title}</h3>
+      <p class="text-white/70 text-lg leading-relaxed mb-8">${info}</p>
+      <div class="grid grid-cols-2 gap-4 text-sm">
+        <div class="glass rounded-xl p-4"><div class="text-[10px] uppercase tracking-widest text-lake mb-1">Best Season</div><div class="text-snow">Spring · Autumn</div></div>
+        <div class="glass rounded-xl p-4"><div class="text-[10px] uppercase tracking-widest text-lake mb-1">Language</div><div class="text-snow">Dari · Pashto</div></div>
+        <div class="glass rounded-xl p-4"><div class="text-[10px] uppercase tracking-widest text-lake mb-1">Cuisine</div><div class="text-snow">Local specialties</div></div>
+        <div class="glass rounded-xl p-4"><div class="text-[10px] uppercase tracking-widest text-lake mb-1">Climate</div><div class="text-snow">Continental</div></div>
+      </div>
+      <button class="mag-btn mt-8"><span class="text-sm tracking-widest uppercase">Plan a visit</span></button>
+    </div>`;
+  modal.classList.add('active');
+  lenis.stop();
+}
+
+document.getElementById('closeModal').addEventListener('click', () => {
+  modal.classList.remove('active');
+  lenis.start();
+});
+
+/* ================== LIGHTBOX ================== */
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+
+document.querySelectorAll('.masonry-item img').forEach(img => {
+  img.addEventListener('click', () => {
+    lightboxImg.src = img.src;
+    lightbox.classList.add('active');
+    lenis.stop();
+  });
+});
+document.getElementById('closeLightbox').addEventListener('click', () => {
+  lightbox.classList.remove('active');
+  lenis.start();
+});
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) { lightbox.classList.remove('active'); lenis.start(); } });
+
+/* ================== GALLERY FILTER ================== */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'text-lake', 'border-lake'));
+    btn.classList.add('active', 'text-lake', 'border-lake');
+    const filter = btn.dataset.filter;
+    document.querySelectorAll('.masonry-item').forEach(item => {
+      const img = item.querySelector('img');
+      if (filter === 'all' || img.dataset.cat === filter) {
+        item.style.display = '';
+        gsap.fromTo(item, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 });
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  });
+});
+
+/* ================== LANGUAGE SWITCH ================== */
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const lang = btn.dataset.lang;
+    if (lang === 'fa' || lang === 'ps') {
+      document.documentElement.dir = 'rtl';
+    } else {
+      document.documentElement.dir = 'ltr';
+    }
+  });
+});
+
+/* ================== KEYBOARD NAV LIGHTBOX ================== */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    lightbox.classList.remove('active');
+    modal.classList.remove('active');
+    lenis.start();
+  }
+});
+
+/* ================== MAGNETIC BUTTONS ================== */
+document.querySelectorAll('.mag-btn').forEach(btn => {
+  btn.addEventListener('mousemove', (e) => {
+    const r = btn.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width / 2;
+    const y = e.clientY - r.top - r.height / 2;
+    btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+  });
+  btn.addEventListener('mouseleave', () => {
+    btn.style.transform = '';
+  });
+});
+
+/* ================== DUST PARTICLES (HERO) ================== */
+const dust = document.getElementById('dust');
+for (let i = 0; i < 60; i++) {
+  const d = document.createElement('div');
+  const size = Math.random() * 3 + 1;
+  d.style.cssText = `
+    position: absolute; width: ${size}px; height: ${size}px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.8), transparent);
+    left: ${Math.random() * 100}%; top: ${Math.random() * 100}%;
+    animation: floatDust ${Math.random() * 20 + 15}s linear infinite;
+    animation-delay: -${Math.random() * 20}s;
+  `;
+  dust.appendChild(d);
+}
+const styleSheet = document.createElement('style');
+styleSheet.textContent = `@keyframes floatDust {
+  0% { transform: translate(0,0) scale(1); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.8; }
+  100% { transform: translate(${Math.random()*200-100}px, -400px) scale(0.3); opacity: 0; }
+}`;
+document.head.appendChild(styleSheet);
+
+/* ================== ACCESSIBILITY: reduced motion ================== */
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  gsap.globalTimeline.timeScale(0);
+  lenis.destroy();
+}
+</script>
+</body>
+</html>

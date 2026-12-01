@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kam Air — Trustable Wings | Afghanistan's Flagship Airline</title>
+<meta name="description" content="Fly with Trustable Wings. Book flights from Kabul to Dubai, Jeddah, Istanbul, Delhi and more." />
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- React 18 -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<!-- Babel for JSX -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<!-- Framer Motion -->
+<script src="https://cdn.jsdelivr.net/npm/framer-motion@11.3.19/dist/framer-motion.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          navy: { 900: '#0F172A', 800: '#1E293B', 700: '#334155' },
+          kam: {
+            orange: '#F97316',
+            'orange-dark': '#EA580C',
+            gold: '#D97706',
+            'gold-light': '#F59E0B',
+          },
+          ice: '#F8FAFC',
+        },
+        fontFamily: {
+          sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          display: ['Plus Jakarta Sans', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        boxShadow: {
+          'glow-orange': '0 0 40px rgba(249,115,22,0.35)',
+          'glow-gold': '0 0 30px rgba(245,158,11,0.25)',
+        },
+      }
+    }
+  }
+</script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    background: #FFFFFF;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-mono-flight { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.02em; }
+
+  /* Animated cloud / sky hero background */
+  .hero-sky {
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(249,115,22,0.25) 0%, transparent 45%),
+      radial-gradient(ellipse at 80% 30%, rgba(245,158,11,0.18) 0%, transparent 50%),
+      linear-gradient(180deg, #0F172A 0%, #1E293B 45%, #334155 100%);
+  }
+  .cloud {
+    position: absolute;
+    background: radial-gradient(ellipse, rgba(255,255,255,0.15), rgba(255,255,255,0) 70%);
+    border-radius: 9999px;
+    filter: blur(20px);
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    0% { transform: translateX(-20vw); }
+    100% { transform: translateX(120vw); }
+  }
+  .flight-arc {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: drawArc 4s ease-in-out infinite;
+  }
+  @keyframes drawArc {
+    0% { stroke-dashoffset: 1000; opacity: 0; }
+    30% { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  .plane-move {
+    offset-path: path('M 0 100 Q 250 20 500 100');
+    animation: fly 8s linear infinite;
+  }
+  @keyframes fly {
+    0% { offset-distance: 0%; }
+    100% { offset-distance: 100%; }
+  }
+  .pulse-dot {
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.6; }
+  }
+  .shimmer {
+    background: linear-gradient(90deg, transparent, rgba(249,115,22,0.15), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Hide scrollbar for carousels */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Custom select styling */
+  select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F97316' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+
+  /* Route trajectory animation on hover */
+  .route-path {
+    stroke-dasharray: 300;
+    stroke-dashoffset: 300;
+    transition: stroke-dashoffset 1.2s ease-out;
+  }
+  .group:hover .route-path { stroke-dashoffset: 0; }
+
+  /* Glass panel */
+  .glass {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .glass-white {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+  }
+</style>
+</head>
+<body class="bg-white">
+<div id="root"></div>
+
+<script type="text/babel" data-type="module">
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+const { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring } = window.Motion || window.FramerMotion || {};
+
+/* =========================================================
+   MOCK DATA
+   ========================================================= */
+const AIRPORTS = [
+  { code: 'KBL', city: 'Kabul', country: 'Afghanistan', name: 'Kabul International Airport' },
+  { code: 'DXB', city: 'Dubai', country: 'UAE', name: 'Dubai International Airport' },
+  { code: 'AUH', city: 'Abu Dhabi', country: 'UAE', name: 'Zayed International Airport' },
+  { code: 'JED', city: 'Jeddah', country: 'Saudi Arabia', name: 'King Abdulaziz International Airport' },
+  { code: 'TAS', city: 'Tashkent', country: 'Uzbekistan', name: 'Islam Karimov International Airport' },
+  { code: 'DEL', city: 'Delhi', country: 'India', name: 'Indira Gandhi International Airport' },
+  { code: 'IST', city: 'Istanbul', country: 'Turkey', name: 'Istanbul Airport' },
+  { code: 'ISB', city: 'Islamabad', country: 'Pakistan', name: 'Islamabad International Airport' },
+  { code: 'MHD', city: 'Mashhad', country: 'Iran', name: 'Shahid Hashemi Nejad Airport' },
+  { code: 'THR', city: 'Tehran', country: 'Iran', name: 'Imam Khomeini International Airport' },
+];
+
+const FLIGHTS = [
+  { flightNumber: 'RQ-101', origin: 'KBL', destination: 'DXB', departureTime: '08:30', arrivalTime: '10:45', status: 'In Air', aircraft: 'Boeing 737-800', altitude: '34,000 ft', speed: '487 mph', eta: '10:45', progress: 62 },
+  { flightNumber: 'RQ-204', origin: 'DXB', destination: 'KBL', departureTime: '14:15', arrivalTime: '16:30', status: 'On Time', aircraft: 'Airbus A340-300', altitude: 'Gate', speed: '0 mph', eta: '14:15', progress: 0 },
+  { flightNumber: 'RQ-312', origin: 'KBL', destination: 'JED', departureTime: '02:10', arrivalTime: '05:20', status: 'Landed', aircraft: 'Airbus A340-300', altitude: '0 ft', speed: '0 mph', eta: '05:20', progress: 100 },
+  { flightNumber: 'RQ-418', origin: 'IST', destination: 'KBL', departureTime: '11:00', arrivalTime: '16:45', status: 'On Time', aircraft: 'Boeing 737-800', altitude: 'Gate', speed: '0 mph', eta: '11:00', progress: 0 },
+];
+
+const DESTINATIONS = [
+  { id: 1, title: 'Dubai', code: 'DXB', country: 'United Arab Emirates', price: 450, duration: '2h 15m', category: 'middle-east', image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&q=80', tag: 'Most Popular' },
+  { id: 2, title: 'Abu Dhabi', code: 'AUH', country: 'United Arab Emirates', price: 378, duration: '2h 30m', category: 'middle-east', image: 'https://images.unsplash.com/photo-1583405126383-3716c2bc6b1d?w=800&q=80', tag: 'Best Value' },
+  { id: 3, title: 'Jeddah', code: 'JED', country: 'Saudi Arabia', price: 780, duration: '3h 10m', category: 'middle-east', image: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?w=800&q=80', tag: 'Hajj & Umrah' },
+  { id: 4, title: 'Tashkent', code: 'TAS', country: 'Uzbekistan', price: 320, duration: '1h 45m', category: 'central-asia', image: 'https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?w=800&q=80', tag: 'New Route' },
+  { id: 5, title: 'Istanbul', code: 'IST', country: 'Turkey', price: 620, duration: '4h 50m', category: 'popular', image: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=800&q=80', tag: 'Cultural Hub' },
+  { id: 6, title: 'Delhi', code: 'DEL', country: 'India', price: 410, duration: '2h 00m', category: 'popular', image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&q=80', tag: 'Business Hub' },
+];
+
+/* =========================================================
+   ICONS (inline SVG — no external icon lib dependency)
+   ========================================================= */
+const Icon = ({ name, className = "w-5 h-5", stroke = 2 }) => {
+  const paths = {
+    plane: <><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></>,
+    search: <><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></>,
+    swap: <><path d="M7 10h10M7 10l3-3M7 10l3 3M17 14H7M17 14l-3 3M17 14l-3-3"/></>,
+    calendar: <><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></>,
+    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
+    menu: <><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>,
+    x: <><path d="M18 6 6 18M6 6l12 12"/></>,
+    chevronDown: <><path d="m6 9 6 6 6-6"/></>,
+    chevronRight: <><path d="m9 18 6-6-6-6"/></>,
+    chevronLeft: <><path d="m15 18-6-6 6-6"/></>,
+    plus: <><path d="M5 12h14M12 5v14"/></>,
+    minus: <><path d="M5 12h14"/></>,
+    mapPin: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>,
+    clock: <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
+    award: <><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></>,
+    shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></>,
+    globe: <><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></>,
+    luggage: <><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2M9 15l1 1M15 15l-1 1"/></>,
+    coffee: <><path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM6 2v3M10 2v3M14 2v3"/></>,
+    check: <><path d="M20 6 9 17l-5-5"/></>,
+    star: <><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></>,
+    phone: <><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></>,
+    apple: <><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1.07 0 2.46.67 3 2-.54 1.33-1.93 2-3 2-1.07 0-2.46-.67-3-2 .54-1.33 1.93-2 3-2Z"/></>,
+    play: <><polygon points="6 3 20 12 6 21 6 3"/></>,
+    facebook: <><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></>,
+    twitter: <><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></>,
+    instagram: <><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01"/></>,
+    arrowRight: <><path d="M5 12h14M12 5l7 7-7 7"/></>,
+    sparkle: <><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></>,
+    wifi: <><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></>,
+    seat: <><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2M14 10V4a2 2 0 0 0-4 0v6M2 19V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM18 21V11a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v10"/></>,
+  };
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      {paths[name]}
+    </svg>
+  );
+};
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [currency, setCurrency] = useState('USD');
+  const [lang, setLang] = useState('EN');
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const navLinks = [
+    { label: 'Plan & Book', href: '#book' },
+    { label: 'Flight Status', href: '#tracker' },
+    { label: 'Orange Miles', href: '#loyalty' },
+    { label: 'Fleet & Experience', href: '#fleet' },
+    { label: 'Cargo', href: '#' },
+    { label: 'Contact', href: '#footer' },
+  ];
+
+  return (
+    <motion.header
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.6, ease: 'easeOut' }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled ? 'bg-white/95 backdrop-blur-xl shadow-sm border-b border-slate-100' : 'bg-transparent'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-20">
+          {/* Logo */}
+          <a href="#" className="flex items-center gap-3 group">
+            <div className={`relative w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 ${
+              scrolled ? 'bg-gradient-to-br from-kam-orange to-kam-orange-dark shadow-glow-orange' : 'bg-white/10 backdrop-blur border border-white/20'
+            }`}>
+              <Icon name="plane" className={`w-6 h-6 ${scrolled ? 'text-white' : 'text-kam-orange'}`} />
+            </div>
+            <div className="flex flex-col leading-tight">
+              <span className={`font-display font-extrabold text-xl tracking-tight ${scrolled ? 'text-navy-900' : 'text-white'}`}>
+                Kam Air
+              </span>
+              <span className={`text-[10px] font-medium tracking-[0.15em] uppercase ${scrolled ? 'text-kam-orange' : 'text-kam-gold-light'}`}>
+                Trustable Wings
+              </span>
+            </div>
+          </a>
+
+          {/* Desktop Nav */}
+          <nav className="hidden lg:flex items-center gap-1">
+            {navLinks.map(link => (
+              <a key={link.label} href={link.href}
+                className={`relative px-4 py-2 text-sm font-medium transition-colors ${
+                  scrolled ? 'text-slate-700 hover:text-kam-orange' : 'text-white/90 hover:text-white'
+                } group`}>
+                {link.label}
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-kam-orange group-hover:w-6 transition-all duration-300"></span>
+              </a>
+            ))}
+          </nav>
+
+          {/* Utilities */}
+          <div className="hidden lg:flex items-center gap-3">
+            <div className={`flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border ${
+              scrolled ? 'border-slate-200 text-slate-700' : 'border-white/20 text-white'
+            }`}>
+              <Icon name="globe" className="w-3.5 h-3.5" />
+              <span>{lang}</span>
+            </div>
+            <div className={`flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border ${
+              scrolled ? 'border-slate-200 text-slate-700' : 'border-white/20 text-white'
+            }`}>
+              <span>$</span>
+              <span>{currency}</span>
+            </div>
+            <button className="bg-gradient-to-r from-kam-orange to-kam-orange-dark text-white font-semibold text-sm px-5 py-2.5 rounded-full hover:shadow-glow-orange hover:scale-[1.03] transition-all duration-300">
+              Orange Miles
+            </button>
+          </div>
+
+          {/* Mobile toggle */}
+          <button onClick={() => setMobileOpen(!mobileOpen)} className={`lg:hidden p-2 rounded-lg ${scrolled ? 'text-navy-900' : 'text-white'}`}>
+            <Icon name={mobileOpen ? 'x' : 'menu'} className="w-6 h-6" />
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="lg:hidden bg-white border-t border-slate-100 overflow-hidden"
+          >
+            <div className="px-4 py-6 space-y-1">
+              {navLinks.map(link => (
+                <a key={link.label} href={link.href} onClick={() => setMobileOpen(false)}
+                  className="block px-4 py-3 text-slate-700 font-medium rounded-lg hover:bg-slate-50 hover:text-kam-orange">
+                  {link.label}
+                </a>
+              ))}
+              <div className="flex items-center gap-2 pt-4 border-t border-slate-100">
+                <button className="flex-1 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 text-slate-700">EN / AR / FA</button>
+                <button className="flex-1 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 text-slate-700">$ USD</button>
+              </div>
+              <button className="w-full mt-2 bg-gradient-to-r from-kam-orange to-kam-orange-dark text-white font-semibold py-3 rounded-lg">
+                Join Orange Miles
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  );
+}
+
+/* =========================================================
+   HERO + BOOKING WIDGET
+   ========================================================= */
+function Hero() {
+  return (
+    <section className="relative min-h-screen hero-sky overflow-hidden pt-20">
+      {/* Animated clouds */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="cloud" style={{ width: '400px', height: '120px', top: '15%', animationDuration: '60s' }}></div>
+        <div className="cloud" style={{ width: '300px', height: '90px', top: '35%', animationDuration: '80s', animationDelay: '-20s' }}></div>
+        <div className="cloud" style={{ width: '500px', height: '150px', top: '60%', animationDuration: '100s', animationDelay: '-40s' }}></div>
+      </div>
+
+      {/* Flight arcs */}
+      <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-40" preserveAspectRatio="none">
+        <path d="M -100 400 Q 500 100 1100 300" stroke="url(#arcGrad)" strokeWidth="2" fill="none" className="flight-arc"/>
+        <path d="M -100 600 Q 600 200 1300 500" stroke="url(#arcGrad)" strokeWidth="1.5" fill="none" className="flight-arc" style={{ animationDelay: '1.5s' }}/>
+        <defs>
+          <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#F97316" stopOpacity="0"/>
+            <stop offset="50%" stopColor="#F59E0B" stopOpacity="1"/>
+            <stop offset="100%" stopColor="#F97316" stopOpacity="0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      {/* Hero content */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-40">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="text-center max-w-4xl mx-auto"
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/20 text-white/90 text-xs font-medium mb-6">
+            <span className="w-2 h-2 rounded-full bg-kam-orange pulse-dot"></span>
+            Afghanistan's Flagship Carrier · Since 2003
+          </div>
+          <h1 className="font-display font-extrabold text-5xl sm:text-6xl lg:text-7xl text-white leading-[1.05] tracking-tight">
+            Fly with <span className="bg-gradient-to-r from-kam-orange via-kam-gold-light to-kam-orange bg-clip-text text-transparent">Trustable Wings</span>
+            <br className="hidden sm:block"/>
+            <span className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-white/90 mt-2 block">Connecting you to the world.</span>
+          </h1>
+          <p className="mt-6 text-lg text-white/70 max-w-2xl mx-auto">
+            From the heart of Kabul to Dubai, Jeddah, Istanbul, Delhi and beyond — experience Afghan hospitality at 35,000 feet.
+          </p>
+        </motion.div>
+      </div>
+
+      {/* Booking Widget */}
+      <BookingWidget />
+    </section>
+  );
+}
+
+function BookingWidget() {
+  const tabs = [
+    { id: 'book', label: 'Book Flight', icon: 'plane' },
+    { id: 'manage', label: 'Manage Booking', icon: 'luggage' },
+    { id: 'checkin', label: 'Web Check-in', icon: 'check' },
+    { id: 'status', label: 'Flight Status', icon: 'clock' },
+  ];
+  const [activeTab, setActiveTab] = useState('book');
+
+  return (
+    <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 z-20">
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, delay: 0.5 }}
+        className="bg-white rounded-3xl shadow-2xl shadow-navy-900/20 overflow-hidden border border-slate-100"
+      >
+        {/* Tabs */}
+        <div className="relative flex items-center border-b border-slate-100 overflow-x-auto no-scrollbar">
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className="relative flex items-center gap-2 px-6 py-5 text-sm font-semibold text-slate-600 hover:text-kam-orange transition-colors whitespace-nowrap"
+            >
+              {activeTab === tab.id && (
+                <motion.span
+                  layoutId="activeTabBg"
+                  className="absolute inset-0 bg-gradient-to-b from-kam-orange/5 to-transparent border-b-2 border-kam-orange"
+                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                />
+              )}
+              <span className="relative flex items-center gap-2">
+                <Icon name={tab.icon} className="w-4 h-4" />
+                {tab.label}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Tab content */}
+        <div className="p-6 lg:p-8">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25 }}
+            >
+              {activeTab === 'book' && <BookFlightForm />}
+              {activeTab === 'manage' && <SimpleForm title="Manage Booking" subtitle="Enter your booking reference and last name to view or modify your reservation." fields={['Booking Reference (PNR)', 'Last Name']} cta="Retrieve Booking" />}
+              {activeTab === 'checkin' && <SimpleForm title="Web Check-in" subtitle="Check in online up to 48 hours before departure. Have your boarding pass ready at the airport." fields={['Booking Reference', 'Departure Airport']} cta="Start Check-in" />}
+              {activeTab === 'status' && <SimpleForm title="Flight Status" subtitle="Track any Kam Air flight in real-time by flight number or route." fields={['Flight Number (e.g. RQ-101)', 'Date']} cta="Track Flight" />}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+function BookFlightForm() {
+  const [tripType, setTripType] = useState('round');
+  const [origin, setOrigin] = useState(AIRPORTS[0]);
+  const [destination, setDestination] = useState(AIRPORTS[1]);
+  const [departDate, setDepartDate] = useState('');
+  const [returnDate, setReturnDate] = useState('');
+  const [cabin, setCabin] = useState('Economy');
+  const [passengers, setPassengers] = useState({ adults: 1, children: 0, infants: 0 });
+  const [swapSpin, setSwapSpin] = useState(0);
+  const [passengerOpen, setPassengerOpen] = useState(false);
+  const [originOpen, setOriginOpen] = useState(false);
+  const [destOpen, setDestOpen] = useState(false);
+  const [originSearch, setOriginSearch] = useState('');
+  const [destSearch, setDestSearch] = useState('');
+
+  const totalPassengers = passengers.adults + passengers.children + passengers.infants;
+
+  const swap = () => {
+    setOrigin(destination);
+    setDestination(origin);
+    setSwapSpin(swapSpin + 180);
+  };
+
+  const filteredAirports = (query) =>
+    AIRPORTS.filter(a =>
+      a.city.toLowerCase().includes(query.toLowerCase()) ||
+      a.code.toLowerCase().includes(query.toLowerCase()) ||
+      a.country.toLowerCase().includes(query.toLowerCase())
+    );
+
+  return (
+    <div className="space-y-6">
+      {/* Trip type */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { id: 'round', label: 'Round Trip' },
+          { id: 'one', label: 'One Way' },
+          { id: 'multi', label: 'Multi-City' },
+        ].map(t => (
+          <button
+            key={t.id}
+            onClick={() => setTripType(t.id)}
+            className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+              tripType === t.id
+                ? 'bg-navy-900 text-white shadow-lg'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Main row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        {/* Origin */}
+        <div className="lg:col-span-3 relative">
+          <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 block">From</label>
+          <button
+            onClick={() => { setOriginOpen(!originOpen); setDestOpen(false); }}
+            className="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors"
+          >
+            <div className="font-mono-flight font-bold text-navy-900 text-lg">{origin.code}</div>
+            <div className="text-sm text-slate-600 truncate">{origin.city}, {origin.country}</div>
+          </button>
+          <AnimatePresence>
+            {originOpen && (
+              <AirportDropdown
+                query={originSearch}
+                setQuery={setOriginSearch}
+                airports={filteredAirports(originSearch)}
+                onSelect={(a) => { setOrigin(a); setOriginOpen(false); setOriginSearch(''); }}
+                onClose={() => setOriginOpen(false)}
+              />
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Swap button */}
+        <div className="lg:col-span-1 flex items-end justify-center pb-1">
+          <motion.button
+            onClick={swap}
+            animate={{ rotate: swapSpin }}
+            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+            className="w-11 h-11 rounded-full bg-gradient-to-br from-kam-orange to-kam-orange-dark text-white shadow-lg hover:shadow-glow-orange hover:scale-110 transition-all flex items-center justify-center"
+          >
+            <Icon name="swap" className="w-5 h-5" />
+          </motion.button>
+        </div>
+
+        {/* Destination */}
+        <div className="lg:col-span-3 relative">
+          <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 block">To</label>
+          <button
+            onClick={() => { setDestOpen(!destOpen); setOriginOpen(false); }}
+            className="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors"
+          >
+            <div className="font-mono-flight font-bold text-navy-900 text-lg">{destination.code}</div>
+            <div className="text-sm text-slate-600 truncate">{destination.city}, {destination.country}</div>
+          </button>
+          <AnimatePresence>
+            {destOpen && (
+              <AirportDropdown
+                query={destSearch}
+                setQuery={destSearch}
+                airports={filteredAirports(destSearch)}
+                onSelect={(a) => { setDestination(a); setDestOpen(false); setDestSearch(''); }}
+                onClose={() => setDestOpen(false)}
+              />
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Depart date */}
+        <div className="lg:col-span-2">
+          <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 block">Depart</label>
+          <input
+            type="date"
+            value={departDate}
+            onChange={(e) => setDepartDate(e.target.value)}
+            className="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 text-navy-900 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-kam-orange/30"
+          />
+        </div>
+
+        {/* Return date */}
+        <div className="lg:col-span-2">
+          <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 block">Return</label>
+          <input
+            type="date"
+            value={returnDate}
+            disabled={tripType !== 'round'}
+            onChange={(e) => setReturnDate(e.target.value)}
+            className="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 text-navy-900 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-kam-orange/30"
+          />
+        </div>
+      </div>
+
+      {/* Second row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {/* Cabin */}
+        <div>
+          <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 block">Cabin Class</label>
+          <select
+            value={cabin}
+            onChange={(e) => setCabin(e.target.value)}
+            className="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 text-navy-900 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-kam-orange/30 pr-10"
+          >
+            <option>Economy</option>
+            <option>Business</option>
+            <option>First Class</option>
+          </select>
+        </div>
+
+        {/* Passengers */}
+        <div className="relative">
+          <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 block">Passengers</label>
+          <button
+            onClick={() => setPassengerOpen(!passengerOpen)}
+            className="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors flex items-center justify-between"
+          >
+            <div>
+              <div className="font-medium text-navy-900">{totalPassengers} {totalPassengers === 1 ? 'Traveller' : 'Travellers'}</div>
+              <div className="text-xs text-slate-500">{cabin}</div>
+            </div>
+            <Icon name="chevronDown" className="w-4 h-4 text-slate-400" />
+          </button>
+          <AnimatePresence>
+            {passengerOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 z-30"
+              >
+                {[
+                  { key: 'adults', label: 'Adults', sub: '12+ years' },
+                  { key: 'children', label: 'Children', sub: '2-12 years' },
+                  { key: 'infants', label: 'Infants', sub: 'Under 2' },
+                ].map(p => (
+                  <div key={p.key} className="flex items-center justify-between py-3 border-b border-slate-100 last:border-0">
+                    <div>
+                      <div className="font-semibold text-navy-900">{p.label}</div>
+                      <div className="text-xs text-slate-500">{p.sub}</div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <motion.button
+                        whileTap={{ scale: 0.85 }}
+                        onClick={() => setPassengers(prev => ({ ...prev, [p.key]: Math.max(p.key === 'adults' ? 1 : 0, prev[p.key] - 1) }))}
+                        className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-navy-900"
+                      >
+                        <Icon name="minus" className="w-4 h-4" />
+                      </motion.button>
+                      <motion.span
+                        key={passengers[p.key]}
+                        initial={{ scale: 1.3, color: '#F97316' }}
+                        animate={{ scale: 1, color: '#0F172A' }}
+                        className="font-bold text-lg w-6 text-center"
+                      >
+                        {passengers[p.key]}
+                      </motion.span>
+                      <motion.button
+                        whileTap={{ scale: 0.85 }}
+                        onClick={() => setPassengers(prev => ({ ...prev, [p.key]: Math.min(9, prev[p.key] + 1) }))}
+                        className="w-8 h-8 rounded-full bg-kam-orange/10 hover:bg-kam-orange/20 text-kam-orange flex items-center justify-center"
+                      >
+                        <Icon name="plus" className="w-4 h-4" />
+                      </motion.button>
+                    </div>
+                  </div>
+                ))}
+                <button
+                  onClick={() => setPassengerOpen(false)}
+                  className="w-full mt-3 py-2 bg-navy-900 text-white text-sm font-semibold rounded-lg hover:bg-navy-800"
+                >
+                  Done
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Promo code */}
+        <div>
+          <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 block">Promo Code</label>
+          <input
+            type="text"
+            placeholder="Optional"
+            className="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 text-navy-900 font-medium placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-kam-orange/30"
+          />
+        </div>
+      </div>
+
+      {/* CTA */}
+      <motion.button
+        whileHover={{ scale: 1.01 }}
+        whileTap={{ scale: 0.99 }}
+        className="w-full relative overflow-hidden bg-gradient-to-r from-kam-orange to-kam-orange-dark text-white font-bold text-lg py-4 rounded-2xl shadow-lg hover:shadow-glow-orange transition-all group"
+      >
+        <span className="absolute inset-0 shimmer opacity-50"></span>
+        <span className="relative flex items-center justify-center gap-2">
+          Search Flights
+          <Icon name="arrowRight" className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+        </span>
+      </motion.button>
+    </div>
+  );
+}
+
+function AirportDropdown({ query, setQuery, airports, onSelect, onClose }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-30"
+    >
+      <div className="p-3 border-b border-slate-100">
+        <input
+          autoFocus
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search city, airport or code..."
+          className="w-full px-3 py-2 bg-slate-50 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-kam-orange/30"
+        />
+      </div>
+      <div className="max-h-64 overflow-y-auto">
+        {airports.length === 0 ? (
+          <div className="p-4 text-center text-sm text-slate-500">No airports found</div>
+        ) : (
+          airports.map(a => (
+            <button
+              key={a.code}
+              onClick={() => onSelect(a)}
+              className="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 border-b border-slate-50 last:border-0"
+            >
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-kam-orange/10 to-kam-gold-light/10 flex items-center justify-center font-mono-flight font-bold text-kam-orange text-sm">
+                {a.code}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold text-navy-900 truncate">{a.city}</div>
+                <div className="text-xs text-slate-500 truncate">{a.name}</div>
+              </div>
+              <div className="text-xs text-slate-400">{a.country}</div>
+            </button>
+          ))
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
+function SimpleForm({ title, subtitle, fields, cta }) {
+  return (
+    <div className="max-w-2xl mx-auto text-center">
+      <h3 className="font-display font-bold text-2xl text-navy-900">{title}</h3>
+      <p className="mt-2 text-slate-600">{subtitle}</p>
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
+        {fields.map((f, i) => (
+          <div key={i}>
+            <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 block">{f}</label>
+            <input
+              type="text"
+              placeholder={f}
+              className="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 text-navy-900 font-medium placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-kam-orange/30"
+            />
+          </div>
+        ))}
+      </div>
+      <motion.button
+        whileHover={{ scale: 1.01 }}
+        whileTap={{ scale: 0.99 }}
+        className="mt-6 relative overflow-hidden bg-gradient-to-r from-kam-orange to-kam-orange-dark text-white font-bold text-base px-8 py-3.5 rounded-xl shadow-lg hover:shadow-glow-orange transition-all inline-flex items-center gap-2 group"
+      >
+        <span className="absolute inset-0 shimmer opacity-50"></span>
+        <span className="relative flex items-center gap-2">
+          {cta}
+          <Icon name="arrowRight" className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+        </span>
+      </motion.button>
+    </div>
+  );
+}
+
+/* =========================================================
+   FLIGHT DEALS / DESTINATIONS
+   ========================================================= */
+function Destinations() {
+  const categories = [
+    { id: 'all', label: 'Popular Routes' },
+    { id: 'middle-east', label: 'Middle East' },
+    { id: 'central-asia', label: 'Central Asia' },
+    { id: 'popular', label: 'Special Offers' },
+  ];
+  const [active, setActive] = useState('all');
+
+  const filtered = useMemo(() =>
+    active === 'all' ? DESTINATIONS : DESTINATIONS.filter(d => d.category === active),
+    [active]
+  );
+
+  return (
+    <section className="py-20 lg:py-28 bg-ice">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: 0.6 }}
+          className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10"
+        >
+          <div>
+            <div className="inline-flex items-center gap-2 text-kam-orange font-semibold text-sm mb-3">
+              <Icon name="sparkle" className="w-4 h-4" />
+              LIVE FLIGHT DEALS
+            </div>
+            <h2 className="font-display font-extrabold text-4xl lg:text-5xl text-navy-900 tracking-tight">
+              Top destinations from Kabul
+            </h2>
+            <p className="mt-3 text-slate-600 max-w-2xl">
+              Hand-picked routes with unbeatable fares. Book today and earn Orange Miles on every flight.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {categories.map(c => (
+              <button
+                key={c.id}
+                onClick={() => setActive(c.id)}
+                className={`relative px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                  active === c.id
+                    ? 'bg-navy-900 text-white'
+                    : 'bg-white text-slate-600 hover:text-navy-900 border border-slate-200'
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </motion.div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {filtered.map((dest, i) => (
+            <DestinationCard key={dest.id} dest={dest} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DestinationCard({ dest, index }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-50px' }}
+      transition={{ duration: 0.5, delay: index * 0.08 }}
+      className="group relative bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-navy-900/10 transition-all duration-500 border border-slate-100"
+    >
+      {/* Image */}
+      <div className="relative h-56 overflow-hidden">
+        <img
+          src={dest.image}
+          alt={dest.title}
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+          loading="lazy"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy-900/80 via-navy-900/20 to-transparent"></div>
+
+        {/* Tag */}
+        <div className="absolute top-4 left-4 px-3 py-1 bg-white/95 backdrop-blur rounded-full text-xs font-bold text-navy-900">
+          {dest.tag}
+        </div>
+
+        {/* Price badge */}
+        <div className="absolute bottom-4 right-4 bg-gradient-to-br from-kam-orange to-kam-orange-dark text-white px-3 py-1.5 rounded-xl shadow-lg">
+          <div className="text-[10px] font-medium opacity-90">From</div>
+          <div className="font-bold text-lg leading-tight">${dest.price}</div>
+        </div>
+
+        {/* Animated flight trajectory */}
+        <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" viewBox="0 0 400 224" preserveAspectRatio="none">
+          <path d="M 40 180 Q 200 40 360 180" stroke="#F97316" strokeWidth="2" strokeDasharray="4 6" fill="none" className="route-path"/>
+          <circle cx="40" cy="180" r="5" fill="#F97316"/>
+          <circle cx="360" cy="180" r="5" fill="#F97316"/>
+          <g className="opacity-0 group-hover:opacity-100 transition-opacity duration-700 delay-300">
+            <circle cx="200" cy="80" r="8" fill="white"/>
+            <text x="200" y="84" textAnchor="middle" fontSize="10" fill="#F97316" fontWeight="bold">✈</text>
+          </g>
+        </svg>
+      </div>
+
+      {/* Content */}
+      <div className="p-5">
+        <div className="flex items-start justify-between mb-3">
+          <div>
+            <h3 className="font-display font-bold text-xl text-navy-900">{dest.title}</h3>
+            <div className="flex items-center gap-1.5 text-sm text-slate-500 mt-0.5">
+              <Icon name="mapPin" className="w-3.5 h-3.5" />
+              {dest.country}
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="font-mono-flight text-xs text-slate-400">KBL ⇄ {dest.code}</div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+          <div className="flex items-center gap-1.5 text-sm text-slate-600">
+            <Icon name="clock" className="w-4 h-4 text-kam-orange" />
+            {dest.duration}
+          </div>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="flex items-center gap-1 text-sm font-bold text-kam-orange group-hover:text-kam-orange-dark transition-colors"
+          >
+            Book Now
+            <Icon name="arrowRight" className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </motion.button>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/* =========================================================
+   FLIGHT TRACKER
+   ========================================================= */
+function FlightTracker() {
+  const [query, setQuery] = useState('RQ-101');
+  const [flight, setFlight] = useState(FLIGHTS[0]);
+
+  const handleSearch = () => {
+    const found = FLIGHTS.find(f => f.flightNumber.toLowerCase() === query.toLowerCase().replace(/\s/g,''));
+    if (found) setFlight(found);
+  };
+
+  const statusColors = {
+    'In Air': 'bg-kam-orange/10 text-kam-orange border-kam-orange/30',
+    'On Time': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    'Landed': 'bg-slate-100 text-slate-700 border-slate-200',
+  };
+
+  return (
+    <section id="tracker" className="py-20 lg:py-28 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-12"
+        >
+          <div className="inline-flex items-center gap-2 text-kam-orange font-semibold text-sm mb-3">
+            <Icon name="clock" className="w-4 h-4" />
+            LIVE FLIGHT TRACKER
+          </div>
+          <h2 className="font-display font-extrabold text-4xl lg:text-5xl text-navy-900 tracking-tight">
+            Track any flight in real-time
+          </h2>
+          <p className="mt-3 text-slate-600 max-w-2xl mx-auto">
+            Enter a flight number or route to see live position, altitude, speed and ETA.
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-50px' }}
+          transition={{ duration: 0.6 }}
+          className="grid grid-cols-1 lg:grid-cols-3 gap-6"
+        >
+          {/* Search panel */}
+          <div className="lg:col-span-1 bg-gradient-to-br from-navy-900 to-navy-800 rounded-3xl p-6 text-white">
+            <h3 className="font-display font-bold text-xl mb-1">Search Flight</h3>
+            <p className="text-white/60 text-sm mb-6">Try: RQ-101, RQ-204, RQ-312, RQ-418</p>
+
+            <div className="space-y-4">
+              <div>
+                <label className="text-[11px] font-semibold text-white/60 uppercase tracking-wider mb-1.5 block">Flight Number</label>
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                  className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-white/40 font-mono-flight focus:outline-none focus:ring-2 focus:ring-kam-orange/50"
+                  placeholder="RQ-101"
+                />
+              </div>
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleSearch}
+                className="w-full bg-gradient-to-r from-kam-orange to-kam-orange-dark text-white font-bold py-3 rounded-xl shadow-glow-orange flex items-center justify-center gap-2"
+              >
+                <Icon name="search" className="w-4 h-4" />
+                Track Flight
+              </motion.button>
+
+              <div className="pt-4 border-t border-white/10">
+                <div className="text-xs text-white/50 uppercase tracking-wider mb-3">Recent Flights</div>
+                <div className="space-y-2">
+                  {FLIGHTS.map(f => (
+                    <button
+                      key={f.flightNumber}
+                      onClick={() => { setQuery(f.flightNumber); setFlight(f); }}
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 transition-colors flex items-center justify-between"
+                    >
+                      <div>
+                        <div className="font-mono-flight font-bold text-sm">{f.flightNumber}</div>
+                        <div className="text-xs text-white/60">{f.origin} → {f.destination}</div>
+                      </div>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusColors[f.status]}`}>
+                        {f.status}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Map & details */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Map */}
+            <div className="relative bg-gradient-to-br from-navy-900 via-navy-800 to-slate-800 rounded-3xl overflow-hidden border border-slate-700 aspect-[16/10]">
+              {/* Grid lines */}
+              <svg className="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 800 500" preserveAspectRatio="none">
+                {[...Array(10)].map((_, i) => (
+                  <line key={`h${i}`} x1="0" y1={i*50} x2="800" y2={i*50} stroke="#F97316" strokeWidth="0.5"/>
+                ))}
+                {[...Array(16)].map((_, i) => (
+                  <line key={`v${i}`} x1={i*50} y1="0" x2={i*50} y2="500" stroke="#F97316" strokeWidth="0.5"/>
+                ))}
+              </svg>
+
+              {/* Flight path */}
+              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 800 500" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="flightPath" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#F97316" stopOpacity="0.3"/>
+                    <stop offset="50%" stopColor="#F59E0B" stopOpacity="1"/>
+                    <stop offset="100%" stopColor="#F97316" stopOpacity="0.3"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 120 380 Q 400 80 680 340" stroke="url(#flightPath)" strokeWidth="3" fill="none" strokeDasharray="8 6">
+                  <animate attributeName="stroke-dashoffset" from="0" to="-28" dur="1.5s" repeatCount="indefinite"/>
+                </path>
+                {/* Origin */}
+                <circle cx="120" cy="380" r="10" fill="#F97316" opacity="0.3"/>
+                <circle cx="120" cy="380" r="5" fill="#F97316"/>
+                <text x="120" y="410" textAnchor="middle" fill="white" fontSize="14" fontWeight="bold" fontFamily="JetBrains Mono">{flight.origin}</text>
+                {/* Destination */}
+                <circle cx="680" cy="340" r="10" fill="#F59E0B" opacity="0.3"/>
+                <circle cx="680" cy="340" r="5" fill="#F59E0B"/>
+                <text x="680" y="370" textAnchor="middle" fill="white" fontSize="14" fontWeight="bold" fontFamily="JetBrains Mono">{flight.destination}</text>
+                {/* Plane on path */}
+                <motion.g
+                  animate={{
+                    cx: [120, 680],
+                    cy: [380, 340],
+                  }}
+                  transition={{
+                    duration: 6,
+                    repeat: Infinity,
+                    ease: "linear"
+                  }}
+                >
+                  <circle r="18" fill="#F97316" opacity="0.25"/>
+                  <circle r="10" fill="#F97316"/>
+                  <text textAnchor="middle" dy="5" fill="white" fontSize="14" fontWeight="bold">✈</text>
+                </motion.g>
+              </svg>
+
+              {/* Flight badge */}
+              <div className="absolute top-4 left-4 glass rounded-xl px-4 py-2 flex items-center gap-3">
+                <div className="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></div>
+                <div>
+                  <div className="font-mono-flight font-bold text-white text-sm">{flight.flightNumber}</div>
+                  <div className="text-[10px] text-white/60 uppercase tracking-wider">LIVE TRACKING</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[
+                { label: 'Status', value: flight.status, accent: true },
+                { label: 'Aircraft', value: flight.aircraft },
+                { label: 'Altitude', value: flight.altitude },
+                { label: 'Speed', value: flight.speed },
+              ].map((s, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.05 }}
+                  className="bg-white border border-slate-100 rounded-2xl p-4"
+                >
+                  <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">{s.label}</div>
+                  <div className={`mt-1 font-bold ${s.accent ? 'text-kam-orange' : 'text-navy-900'}`}>{s.value}</div>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Progress bar */}
+            <div className="bg-white border border-slate-100 rounded-2xl p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="font-mono-flight font-bold text-navy-900">{flight.origin}</div>
+                  <div className="text-xs text-slate-500">{flight.departureTime}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="text-xs text-slate-500">ETA {flight.eta}</div>
+                  <div className="font-mono-flight font-bold text-navy-900">{flight.destination}</div>
+                </div>
+              </div>
+              <div className="relative h-2 bg-slate-100 rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${flight.progress}%` }}
+                  transition={{ duration: 1.5, ease: 'easeOut' }}
+                  className="absolute inset-y-0 left-0 bg-gradient-to-r from-kam-orange to-kam-gold-light rounded-full"
+                />
+              </div>
+              <div className="text-xs text-slate-500 mt-2 text-center font-medium">{flight.progress}% complete</div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
+   ORANGE MILES LOYALTY
+   ========================================================= */
+function OrangeMiles() {
+  const [distance, setDistance] = useState(2500);
+  const [tier, setTier] = useState('Silver');
+  const multiplier = { Bronze: 1, Silver: 1.25, Gold: 1.5, Platinum: 2 }[tier];
+  const earned = Math.round(distance * multiplier);
+
+  return (
+    <section id="loyalty" className="relative py-20 lg:py-28 overflow-hidden bg-navy-900">
+      {/* Background glows */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-kam-orange/20 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-kam-gold-light/15 rounded-full blur-3xl"></div>
+      </div>
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-14"
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-kam-orange/10 border border-kam-orange/30 text-kam-orange font-semibold text-sm mb-4">
+            <Icon name="award" className="w-4 h-4" />
+            ORANGE MILES REWARDS
+          </div>
+          <h2 className="font-display font-extrabold text-4xl lg:text-6xl text-white tracking-tight">
+            Every mile. <span className="bg-gradient-to-r from-kam-orange to-kam-gold-light bg-clip-text text-transparent">Every reward.</span>
+          </h2>
+          <p className="mt-4 text-lg text-white/70 max-w-2xl mx-auto">
+            Join Afghanistan's most rewarding frequent flyer program. Earn miles on every flight, redeem for seats with zero blackout dates.
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          {/* Features */}
+          <div className="space-y-4">
+            {[
+              { icon: 'sparkle', title: 'Instant Point Accrual', desc: 'Earn Orange Miles automatically on every Kam Air route — domestic and international.' },
+              { icon: 'calendar', title: 'Zero Blackout Dates', desc: 'Redeem your miles for award seats any day of the year, on any published route.' },
+              { icon: 'shield', title: 'Priority & Extra Baggage', desc: 'Silver tier and above enjoy priority check-in, lounge access and additional baggage allowance.' },
+              { icon: 'star', title: 'Tier Status Perks', desc: 'Bronze, Silver, Gold and Platinum tiers unlock progressively greater benefits and upgrades.' },
+            ].map((f, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="group flex gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-kam-orange/40 hover:bg-white/10 transition-all"
+              >
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-kam-orange to-kam-orange-dark flex items-center justify-center flex-shrink-0 shadow-glow-orange">
+                  <Icon name={f.icon} className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-display font-bold text-lg text-white mb-1">{f.title}</h3>
+                  <p className="text-sm text-white/60 leading-relaxed">{f.desc}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Estimator */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="relative bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl rounded-3xl p-8 border border-white/10"
+          >
+            <div className="absolute -top-3 -right-3 px-3 py-1 bg-kam-orange text-white text-xs font-bold rounded-full shadow-glow-orange">
+              LIVE CALCULATOR
+            </div>
+            <h3 className="font-display font-bold text-2xl text-white mb-1">Points Estimator</h3>
+            <p className="text-sm text-white/60 mb-6">See how many Orange Miles you'll earn on your next trip.</p>
+
+            <div className="space-y-6">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-semibold text-white/70 uppercase tracking-wider">Flight Distance</label>
+                  <span className="font-mono-flight font-bold text-kam-orange">{distance.toLocaleString()} mi</span>
+                </div>
+                <input
+                  type="range"
+                  min="200"
+                  max="8000"
+                  step="100"
+                  value={distance}
+                  onChange={(e) => setDistance(Number(e.target.value))}
+                  className="w-full h-2 bg-white/10 rounded-full appearance-none cursor-pointer accent-kam-orange"
+                  style={{ background: `linear-gradient(to right, #F97316 0%, #F97316 ${(distance-200)/7800*100}%, rgba(255,255,255,0.1) ${(distance-200)/7800*100}%, rgba(255,255,255,0.1) 100%)` }}
+                />
+                <div className="flex justify-between text-[10px] text-white/40 mt-1 font-mono-flight">
+                  <span>200</span><span>8000</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-white/70 uppercase tracking-wider mb-2 block">Membership Tier</label>
+                <div className="grid grid-cols-4 gap-2">
+                  {['Bronze', 'Silver', 'Gold', 'Platinum'].map(t => (
+                    <button
+                      key={t}
+                      onClick={() => setTier(t)}
+                      className={`py-2.5 rounded-xl text-xs font-bold transition-all ${
+                        tier === t
+                          ? 'bg-gradient-to-br from-kam-orange to-kam-orange-dark text-white shadow-glow-orange'
+                          : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-white/10">
+                <div className="text-xs text-white/60 uppercase tracking-wider mb-1">Estimated Miles Earned</div>
+                <motion.div
+                  key={earned}
+                  initial={{ scale: 1.1, color: '#F97316' }}
+                  animate={{ scale: 1, color: '#FFFFFF' }}
+                  transition={{ duration: 0.3 }}
+                  className="font-display font-extrabold text-5xl text-white"
+                >
+                  {earned.toLocaleString()}
+                </motion.div>
+                <div className="text-sm text-white/50 mt-1">Orange Miles · Redeemable value ≈ ${Math.round(earned * 0.015)}</div>
+              </div>
+
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="w-full bg-gradient-to-r from-kam-orange to-kam-orange-dark text-white font-bold py-4 rounded-2xl shadow-glow-orange flex items-center justify-center gap-2 group"
+              >
+                Join Orange Miles in 60 Seconds
+                <Icon name="arrowRight" className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </motion.button>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
+   FLEET & EXPERIENCE
+   ========================================================= */
+function Fleet() {
+  const [tab, setTab] = useState('fleet');
+  const tabs = [
+    { id: 'fleet', label: 'Fleet Specs', icon: 'plane' },
+    { id: 'dining', label: 'Inflight Dining', icon: 'coffee' },
+    { id: 'assist', label: 'Special Assistance', icon: 'shield' },
+  ];
+
+  return (
+    <section id="fleet" className="py-20 lg:py-28 bg-ice">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-12"
+        >
+          <div className="inline-flex items-center gap-2 text-kam-orange font-semibold text-sm mb-3">
+            <Icon name="award" className="w-4 h-4" />
+            INFLIGHT EXPERIENCE
+          </div>
+          <h2 className="font-display font-extrabold text-4xl lg:text-5xl text-navy-900 tracking-tight">
+            Modern fleet. Unmatched hospitality.
+          </h2>
+        </motion.div>
+
+        {/* Tabs */}
+        <div className="flex justify-center mb-10">
+          <div className="inline-flex bg-white rounded-2xl p-1.5 shadow-sm border border-slate-100">
+            {tabs.map(t => (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`relative flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                  tab === t.id ? 'text-white' : 'text-slate-600 hover:text-navy-900'
+                }`}
+              >
+                {tab === t.id && (
+                  <motion.span
+                    layoutId="fleetTab"
+                    className="absolute inset-0 bg-gradient-to-r from-navy-900 to-navy-800 rounded-xl"
+                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <span className="relative flex items-center gap-2">
+                  <Icon name={t.icon} className="w-4 h-4" />
+                  {t.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3 }}
+          >
+            {tab === 'fleet' && <FleetSpecs />}
+            {tab === 'dining' && <Dining />}
+            {tab === 'assist' && <Assistance />}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
+
+function FleetSpecs() {
+  const aircraft = [
+    {
+      name: 'Boeing 737-800',
+      subtitle: 'Short & Medium Haul',
+      image: 'https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=800&q=80',
+      stats: [
+        { label: 'Capacity', value: '162 seats' },
+        { label: 'Wingspan', value: '35.79 m' },
+        { label: 'Seat Pitch', value: '31-32"' },
+        { label: 'Range', value: '5,437 km' },
+        { label: 'Cruising Speed', value: '842 km/h' },
+        { label: 'Fleet Size', value: '6 aircraft' },
+      ]
+    },
+    {
+      name: 'Airbus A340-300',
+      subtitle: 'Long Haul',
+      image: 'https://images.unsplash.com/photo-1569629743817-70d8db6c323b?w=800&q=80',
+      stats: [
+        { label: 'Capacity', value: '267 seats' },
+        { label: 'Wingspan', value: '60.30 m' },
+        { label: 'Seat Pitch', value: '32-34"' },
+        { label: 'Range', value: '13,500 km' },
+        { label: 'Cruising Speed', value: '903 km/h' },
+        { label: 'Fleet Size', value: '2 aircraft' },
+      ]
+    },
+  ];
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {aircraft.map((a, i) => (
+        <motion.div
+          key={a.name}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: i * 0.1 }}
+          className="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all border border-slate-100"
+        >
+          <div className="relative h-56 overflow-hidden">
+            <img src={a.image} alt={a.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+            <div className="absolute inset-0 bg-gradient-to-t from-navy-900/80 to-transparent"></div>
+            <div className="absolute bottom-4 left-5">
+              <div className="text-xs text-kam-gold-light font-semibold uppercase tracking-wider">{a.subtitle}</div>
+              <h3 className="font-display font-bold text-2xl text-white">{a.name}</h3>
+            </div>
+          </div>
+          <div className="p-6 grid grid-cols-2 gap-4">
+            {a.stats.map((s, j) => (
+              <div key={j} className="border-l-2 border-kam-orange/30 pl-3">
+                <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">{s.label}</div>
+                <div className="font-bold text-navy-900 mt-0.5">{s.value}</div>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+function Dining() {
+  const items = [
+    { title: 'Afghan Hospitality', desc: 'Complimentary meals inspired by Afghan cuisine — kabuli pulaw, mantoo, fresh naan — served on every flight.', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80' },
+    { title: 'Premium Business Dining', desc: 'Multi-course meals curated by top chefs, paired with premium beverages in our Business Class cabin.', img: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80' },
+    { title: 'Special Meals on Request', desc: 'Vegetarian, vegan, halal, gluten-free, child and religious meals available with 24-hour advance notice.', img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80' },
+  ];
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {items.map((item, i) => (
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: i * 0.1 }}
+          className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all border border-slate-100"
+        >
+          <div className="h-48 overflow-hidden">
+            <img src={item.img} alt={item.title} className="w-full h-full object-cover hover:scale-110 transition-transform duration-700"/>
+          </div>
+          <div className="p-6">
+            <h3 className="font-display font-bold text-xl text-navy-900 mb-2">{item.title}</h3>
+            <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+function Assistance() {
+  const features = [
+    { icon: 'users', title: 'Unaccompanied Minors', desc: 'Dedicated escort service for children aged 5-12 traveling alone, with priority boarding and handover protocols.' },
+    { icon: 'shield', title: 'Refund Protect Guarantee', desc: 'Full refund protection on eligible tickets — cancel up to 24 hours before departure with peace of mind.' },
+    { icon: 'luggage', title: 'Mobility Assistance', desc: 'Wheelchair service, priority boarding and dedicated assistance for passengers with reduced mobility.' },
+    { icon: 'wifi', title: 'Medical Equipment', desc: 'Carry essential medical devices (CPAP, oxygen concentrators) onboard with prior notification.' },
+    { icon: 'award', title: 'Visual & Hearing Support', desc: 'Braille safety cards, sign-language capable crew and guide dog accommodation on all routes.' },
+    { icon: 'coffee', title: 'Dietary Accommodations', desc: 'Pre-order special meals for allergies, medical conditions or religious requirements at no extra cost.' },
+  ];
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {features.map((f, i) => (
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: i * 0.05 }}
+          className="p-6 bg-white rounded-2xl border border-slate-100 hover:border-kam-orange/30 hover:shadow-lg transition-all"
+        >
+          <div className="w-11 h-11 rounded-xl bg-kam-orange/10 flex items-center justify-center text-kam-orange mb-4">
+            <Icon name={f.icon} className="w-5 h-5" />
+          </div>
+          <h3 className="font-display font-bold text-lg text-navy-900 mb-2">{f.title}</h3>
+          <p className="text-sm text-slate-600 leading-relaxed">{f.desc}</p>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+function Footer() {
+  return (
+    <footer id="footer" className="bg-navy-900 text-white pt-16 pb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top CTA */}
+        <div className="relative overflow-hidden bg-gradient-to-r from-kam-orange to-kam-orange-dark rounded-3xl p-8 lg:p-12 mb-16 shadow-glow-orange">
+          <div className="absolute inset-0 opacity-20">
+            <div className="absolute -top-20 -right-20 w-80 h-80 bg-white rounded-full blur-3xl"></div>
+          </div>
+          <div className="relative flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div>
+              <h3 className="font-display font-extrabold text-3xl lg:text-4xl text-white">Ready for your next journey?</h3>
+              <p className="text-white/80 mt-2 max-w-xl">Join over 2 million passengers who trust Kam Air every year. Book today, earn Orange Miles tomorrow.</p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button className="bg-white text-kam-orange font-bold px-6 py-3 rounded-xl hover:scale-105 transition-transform">Book a Flight</button>
+              <button className="bg-navy-900/30 backdrop-blur text-white font-bold px-6 py-3 rounded-xl border border-white/20 hover:bg-navy-900/50 transition-colors">Join Orange Miles</button>
+            </div>
+          </div>
+        </div>
+
+        {/* Main footer */}
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 pb-12 border-b border-white/10">
+          <div className="col-span-2 lg:col-span-1">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-kam-orange to-kam-orange-dark flex items-center justify-center">
+                <Icon name="plane" className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <div className="font-display font-extrabold text-lg">Kam Air</div>
+                <div className="text-[10px] text-kam-gold-light uppercase tracking-wider">Trustable Wings</div>
+              </div>
+            </div>
+            <p className="text-sm text-white/60 leading-relaxed">Afghanistan's flagship commercial airline, connecting Kabul to the world since 2003.</p>
+            <div className="flex gap-2 mt-5">
+              {['facebook', 'twitter', 'instagram'].map(s => (
+                <a key={s} href="#" className="w-9 h-9 rounded-full bg-white/5 hover:bg-kam-orange border border-white/10 flex items-center justify-center transition-colors">
+                  <Icon name={s} className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {[
+            { title: 'Travel', links: ['Book a Flight', 'Flight Status', 'Manage Booking', 'Web Check-in', 'Flight Schedule'] },
+            { title: 'Experience', links: ['Orange Miles', 'Fleet & Aircraft', 'Inflight Dining', 'Baggage Info', 'Travel Classes'] },
+            { title: 'Support', links: ['Contact Us', 'Special Assistance', 'Refund Protect', 'Conditions of Carriage', 'Passenger Rights'] },
+            { title: 'Company', links: ['About Kam Air', 'Cargo Services', 'Travel Advisory', 'Complaints', 'Careers'] },
+          ].map(col => (
+            <div key={col.title}>
+              <h4 className="font-display font-bold text-sm uppercase tracking-wider text-kam-gold-light mb-4">{col.title}</h4>
+              <ul className="space-y-2.5">
+                {col.links.map(l => (
+                  <li key={l}>
+                    <a href="#" className="text-sm text-white/70 hover:text-kam-orange transition-colors">{l}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* App + Helpline */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-8 border-b border-white/10">
+          <div>
+            <div className="text-xs text-white/50 uppercase tracking-wider mb-3">Download the Kam Air App</div>
+            <div className="flex flex-wrap gap-3">
+              <a href="#" className="flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors">
+                <Icon name="apple" className="w-6 h-6" />
+                <div className="text-left">
+                  <div className="text-[9px] text-white/60 leading-none">Download on the</div>
+                  <div className="text-sm font-bold leading-tight">App Store</div>
+                </div>
+              </a>
+              <a href="#" className="flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors">
+                <Icon name="play" className="w-6 h-6" />
+                <div className="text-left">
+                  <div className="text-[9px] text-white/60 leading-none">Get it on</div>
+                  <div className="text-sm font-bold leading-tight">Google Play</div>
+                </div>
+              </a>
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-white/50 uppercase tracking-wider mb-3">24/7 Helpline</div>
+            <div className="space-y-2">
+              <a href="tel:4422" className="flex items-center gap-3 group">
+                <div className="w-9 h-9 rounded-full bg-kam-orange/10 border border-kam-orange/30 flex items-center justify-center text-kam-orange">
+                  <Icon name="phone" className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-[10px] text-white/50 uppercase tracking-wider">Within Afghanistan</div>
+                  <div className="font-mono-flight font-bold text-white group-hover:text-kam-orange transition-colors">4422</div>
+                </div>
+              </a>
+              <a href="tel:+93799974422" className="flex items-center gap-3 group">
+                <div className="w-9 h-9 rounded-full bg-kam-orange/10 border border-kam-orange/30 flex items-center justify-center text-kam-orange">
+                  <Icon name="phone" className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-[10px] text-white/50 uppercase tracking-wider">Worldwide</div>
+                  <div className="font-mono-flight font-bold text-white group-hover:text-kam-orange transition-colors">+93 799 974 422</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Copyright */}
+        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-white/50">
+          <div>© 2026 Kam Air. All rights reserved. "Trustable Wings" is a registered trademark.</div>
+          <div className="flex gap-5">
+            <a href="#" className="hover:text-kam-orange transition-colors">Privacy Policy</a>
+            <a href="#" className="hover:text-kam-orange transition-colors">Terms of Use</a>
+            <a href="#" className="hover:text-kam-orange transition-colors">Cookie Settings</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* =========================================================
+   APP
+   ========================================================= */
+function App() {
+  return (
+    <div className="min-h-screen bg-white">
+      <Header />
+      <main>
+        <Hero />
+        <Destinations />
+        <FlightTracker />
+        <OrangeMiles />
+        <Fleet />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>

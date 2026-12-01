@@ -1,0 +1,20 @@
+turnkey-consultancy/
+├── src/
+│   ├── components/
+│   │   ├── Navigation.tsx
+│   │   ├── Hero.tsx
+│   │   ├── TurnkeyEngine.tsx
+│   │   ├── Services.tsx
+│   │   ├── Process.tsx
+│   │   ├── Results.tsx
+│   │   └── Contact.tsx
+│   ├── styles/
+│   │   └── globals.css
+│   ├── App.tsx
+│   └── main.tsx
+├── public/
+├── index.html
+├── package.json
+├── vite.config.ts
+├── tsconfig.json
+└── README.md

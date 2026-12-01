@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeCraft Academy — Learn HTML. Master CSS. Build the Web.</title>
+    <meta name="description" content="Learn HTML and CSS through interactive lessons, live coding, challenges, and real-world projects.">
+    <meta property="og:title" content="CodeCraft Academy">
+    <meta property="og:description" content="Learn HTML. Master CSS. Build the Web.">
+    <meta name="theme-color" content="#080B12">
+    <style>
+        :root {
+            --bg: #080B12;
+            --bg-secondary: #111827;
+            --card: #151B2B;
+            --border: #263247;
+            --html: #FF6B35;
+            --css: #3B82F6;
+            --success: #22C55E;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, .4);
+            --transition: .25s cubic-bezier(.4, 0, .2, 1);
+            --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --spacing-2xl: 48px;
+            --sidebar-width: 260px;
+            --topbar-height: 56px;
+        }
+        [data-theme="light"] {
+            --bg: #F8FAFC;
+            --bg-secondary: #F1F5F9;
+            --card: #FFFFFF;
+            --border: #E2E8F0;
+            --text: #0F172A;
+            --muted: #64748B;
+            --shadow: 0 4px 24px rgba(0, 0, 0, .08);
+        }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background var(--transition), color var(--transition);
+        }
+        @media(prefers-reduced-motion:reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+        #app {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            transition: transform var(--transition);
+            overflow-y: auto;
+            padding: var(--spacing-md);
+        }
+        .sidebar-logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: var(--spacing-md) var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            color: var(--text);
+            text-decoration: none;
+            margin-bottom: var(--spacing-md);
+            letter-spacing: -.02em;
+        }
+        .sidebar-logo span {
+            background: linear-gradient(135deg, var(--html), var(--css));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .sidebar-nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .sidebar-section {
+            font-size: .7rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--muted);
+            padding: var(--spacing-md) var(--spacing-sm) var(--spacing-xs);
+            font-weight: 600;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            color: var(--muted);
+            text-decoration: none;
+            font-size: .9rem;
+            transition: all var(--transition);
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+        }
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: var(--card);
+            color: var(--text);
+        }
+        .sidebar-link.active {
+            font-weight: 600;
+            box-shadow: inset 3px 0 0 var(--css);
+        }
+        .sidebar-link .icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+        .sidebar-progress {
+            margin-top: auto;
+            padding: var(--spacing-md) var(--spacing-sm);
+            border-top: 1px solid var(--border);
+            font-size: .8rem;
+            color: var(--muted);
+        }
+        .sidebar-progress-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-top: var(--spacing-xs);
+            overflow: hidden;
+        }
+        .sidebar-progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 2px;
+            transition: width var(--transition);
+        }
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            height: var(--topbar-height);
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 var(--spacing-lg);
+            gap: var(--spacing-md);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            transition: background var(--transition);
+        }
+        .topbar-search {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+        .topbar-search input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            padding-left: 36px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: .85rem;
+            font-family: inherit;
+            transition: all var(--transition);
+        }
+        .topbar-search input:focus {
+            outline: none;
+            border-color: var(--css);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
+        }
+        .topbar-search .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+        }
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-left: auto;
+        }
+        .topbar-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: .8rem;
+            font-weight: 600;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .topbar-badge.xp {
+            color: var(--warning);
+            border-color: rgba(245, 158, 11, .3);
+        }
+        .topbar-badge.streak {
+            color: var(--html);
+            border-color: rgba(255, 107, 53, .3);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-sm);
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-family: inherit;
+            transition: all var(--transition);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--css);
+            color: #fff;
+            border-color: var(--css);
+        }
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background: var(--card);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+        }
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            border-color: transparent;
+        }
+        .btn-ghost:hover {
+            color: var(--text);
+            background: var(--card);
+        }
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: .75rem;
+            border-radius: 6px;
+        }
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .page {
+            padding: var(--spacing-xl);
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+            animation: fadeIn .35s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: var(--spacing-lg);
+            transition: all var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow);
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--spacing-md);
+        }
+        .landing-hero {
+            text-align: center;
+            padding: var(--spacing-2xl) var(--spacing-lg);
+            position: relative;
+            overflow: hidden;
+        }
+        .landing-hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            line-height: 1.15;
+            margin-bottom: var(--spacing-md);
+        }
+        .landing-hero h1 span {
+            background: linear-gradient(135deg, var(--html), var(--css));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .landing-hero p {
+            font-size: 1.15rem;
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto var(--spacing-lg);
+        }
+        .hero-preview {
+            max-width: 700px;
+            margin: var(--spacing-xl) auto 0;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            background: #1a1a2e;
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .hero-preview-bar {
+            background: #2a2a3e;
+            padding: 10px 16px;
+            display: flex;
+            gap: 8px;
+        }
+        .hero-preview-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff5f57;
+        }
+        .hero-preview-dot:nth-child(2) { background: #febc2e; }
+        .hero-preview-dot:nth-child(3) { background: #28c840; }
+        .hero-preview-content {
+            padding: var(--spacing-lg);
+            font-family: var(--font-mono);
+            font-size: .85rem;
+            color: #e0e0e0;
+            min-height: 120px;
+            display: flex;
+            gap: var(--spacing-lg);
+        }
+        .hero-preview-content pre {
+            flex: 1;
+            margin: 0;
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+        .hero-preview-content .html-code { color: #ff6b35; }
+        .hero-preview-content .css-code { color: #3b82f6; }
+        .hero-output {
+            background: #fff;
+            color: #1a1a2e;
+            padding: var(--spacing-md);
+            border-radius: 6px;
+            font-family: var(--font-sans);
+            min-width: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: heroGlow 3s ease-in-out infinite;
+        }
+        @keyframes heroGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, .3); }
+            50% { box-shadow: 0 0 40px rgba(59, 130, 246, .6); }
+        }
+        .hero-output h2 {
+            font-size: 1.8rem;
+            color: #3b82f6;
+            margin: 0;
+        }
+        .feature-card {
+            text-align: center;
+            padding: var(--spacing-lg);
+        }
+        .feature-card .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+        }
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width .6s ease;
+            background: var(--success);
+        }
+        .progress-fill.html-fill { background: var(--html); }
+        .progress-fill.css-fill { background: var(--css); }
+        .lesson-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+        .lesson-content {
+            overflow-y: auto;
+            max-height: calc(100vh - 200px);
+            padding-right: var(--spacing-sm);
+        }
+        .lesson-editor {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .editor-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+        .editor-tab {
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-size: .8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--muted);
+            font-family: inherit;
+            transition: all var(--transition);
+        }
+        .editor-tab.active {
+            color: var(--text);
+            box-shadow: inset 0 -2px 0 var(--css);
+        }
+        .editor-area {
+            flex: 1;
+            min-height: 250px;
+            position: relative;
+        }
+        .editor-area textarea {
+            width: 100%;
+            height: 100%;
+            min-height: 250px;
+            background: #0d1117;
+            color: #e6edf3;
+            border: none;
+            padding: var(--spacing-md);
+            font-family: var(--font-mono);
+            font-size: .85rem;
+            line-height: 1.7;
+            resize: none;
+            tab-size: 2;
+            outline: none;
+        }
+        .preview-frame {
+            width: 100%;
+            min-height: 250px;
+            border: none;
+            background: #fff;
+            flex: 1;
+        }
+        .editor-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm);
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+        .quiz-option {
+            display: block;
+            width: 100%;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            font-size: .9rem;
+            background: var(--card);
+            color: var(--text);
+            transition: all var(--transition);
+        }
+        .quiz-option:hover { border-color: var(--css); }
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: rgba(34, 197, 94, .1);
+        }
+        .quiz-option.wrong {
+            border-color: var(--error);
+            background: rgba(239, 68, 68, .1);
+        }
+        .badge-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            font-size: 1.8rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+        }
+        .badge-icon.earned {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, .15);
+            animation: badgePop .5s ease;
+        }
+        @keyframes badgePop {
+            0% { transform: scale(0); }
+            60% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .toast-container {
+            position: fixed;
+            bottom: var(--spacing-lg);
+            right: var(--spacing-lg);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            pointer-events: none;
+        }
+        .toast {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-size: .85rem;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            animation: slideIn .3s ease;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .playground-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--spacing-md);
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .control-group label {
+            font-size: .75rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .control-group select,
+        .control-group input[type="range"] {
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-family: inherit;
+            font-size: .85rem;
+        }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .6);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn .2s ease;
+        }
+        .modal {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: var(--spacing-xl);
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow);
+            animation: modalSlide .3s ease;
+        }
+        @keyframes modalSlide {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .box-model-demo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-xl);
+            position: relative;
+        }
+        .box-model-margin {
+            background: rgba(245, 158, 11, .2);
+            border: 2px dashed var(--warning);
+            padding: 20px;
+            border-radius: 4px;
+            font-size: .7rem;
+            color: var(--warning);
+            text-align: center;
+            min-width: 160px;
+        }
+        .box-model-border {
+            background: rgba(255, 107, 53, .2);
+            border: 3px solid var(--html);
+            padding: 18px;
+            border-radius: 3px;
+            font-size: .7rem;
+            color: var(--html);
+            text-align: center;
+        }
+        .box-model-padding {
+            background: rgba(59, 130, 246, .2);
+            border: 2px dashed var(--css);
+            padding: 16px;
+            border-radius: 2px;
+            font-size: .7rem;
+            color: var(--css);
+            text-align: center;
+        }
+        .box-model-content {
+            background: var(--success);
+            color: #fff;
+            padding: 20px 30px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: .85rem;
+            text-align: center;
+            min-width: 80px;
+        }
+        .flex-playground-container {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-md);
+            min-height: 200px;
+            display: flex;
+            gap: 8px;
+            transition: all var(--transition);
+        }
+        .flex-item {
+            background: var(--css);
+            color: #fff;
+            padding: var(--spacing-md);
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: .85rem;
+            text-align: center;
+            min-width: 50px;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .flex-item:nth-child(odd) { background: var(--html); }
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 4px;
+        }
+        @media(max-width:1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .mobile-menu-btn { display: block; }
+            .lesson-layout { grid-template-columns: 1fr; }
+            .topbar-search { max-width: 200px; }
+        }
+        @media(max-width:640px) {
+            .page { padding: var(--spacing-md); }
+            .topbar { padding: 0 var(--spacing-md); gap: var(--spacing-sm); }
+            .topbar-search { max-width: 140px; }
+            .topbar-badge { font-size: .7rem; padding: 3px 7px; }
+            .card-grid { grid-template-columns: 1fr; }
+            .hero-preview-content { flex-direction: column; }
+            .playground-controls { flex-direction: column; }
+            .landing-hero h1 { font-size: 1.6rem; }
+        }
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-md { margin-top: var(--spacing-md); }
+        .mt-lg { margin-top: var(--spacing-lg); }
+        .mb-md { margin-bottom: var(--spacing-md); }
+        .gap-md { gap: var(--spacing-md); }
+        .flex-wrap { display: flex; flex-wrap: wrap; }
+        code {
+            background: var(--bg-secondary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: .85em;
+        }
+        pre {
+            background: #0d1117;
+            color: #e6edf3;
+            padding: var(--spacing-md);
+            border-radius: var(--radius-sm);
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: .85rem;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <aside class="sidebar" id="sidebar">
+            <a href="#/" class="sidebar-logo" onclick="navigate('/')">🎨 <span>CodeCraft</span></a>
+            <nav class="sidebar-nav">
+                <a href="#/dashboard" class="sidebar-link" data-route="/dashboard">📊 Dashboard</a>
+                <div class="sidebar-section">Learn</div>
+                <a href="#/learn/html" class="sidebar-link" data-route="/learn/html">🟠 HTML Course</a>
+                <a href="#/learn/css" class="sidebar-link" data-route="/learn/css">🔵 CSS Course</a>
+                <div class="sidebar-section">Practice</div>
+                <a href="#/playground" class="sidebar-link" data-route="/playground">⚡ Playground</a>
+                <a href="#/challenges" class="sidebar-link" data-route="/challenges">🏆 Challenges</a>
+                <a href="#/quizzes" class="sidebar-link" data-route="/quizzes">📝 Quizzes</a>
+                <div class="sidebar-section">Build</div>
+                <a href="#/projects" class="sidebar-link" data-route="/projects">🚀 Projects</a>
+                <div class="sidebar-section">Reference</div>
+                <a href="#/reference/html" class="sidebar-link" data-route="/reference/html">📖 HTML Ref</a>
+                <a href="#/reference/css" class="sidebar-link" data-route="/reference/css">📖 CSS Ref</a>
+                <div class="sidebar-section">Tools</div>
+                <a href="#/playground/flexbox" class="sidebar-link" data-route="/playground/flexbox">🔲 Flexbox Lab</a>
+                <a href="#/playground/grid" class="sidebar-link" data-route="/playground/grid">🔳 Grid Lab</a>
+                <a href="#/playground/boxmodel" class="sidebar-link" data-route="/playground/boxmodel">📦 Box Model</a>
+                <a href="#/playground/colors" class="sidebar-link" data-route="/playground/colors">🎨 Color Lab</a>
+                <a href="#/settings" class="sidebar-link" data-route="/settings">⚙️ Settings</a>
+            </nav>
+            <div class="sidebar-progress">
+                Overall Progress
+                <div class="sidebar-progress-bar"><div class="sidebar-progress-fill" id="sidebarProgressFill" style="width:0%"></div></div>
+            </div>
+        </aside>
+        <div class="main-content">
+            <header class="topbar">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+                <div class="topbar-search">
+                    <span class="search-icon">🔍</span>
+                    <input type="search" placeholder="Search lessons... (Ctrl+K)" id="globalSearch" onfocus="showSearchModal()" onkeydown="if(event.key==='Enter')performSearch()">
+                </div>
+                <div class="topbar-actions">
+                    <span class="topbar-badge xp" id="xpBadge">⚡ <span id="xpDisplay">0</span> XP</span>
+                    <span class="topbar-badge streak" id="streakBadge">🔥 <span id="streakDisplay">0</span> days</span>
+                    <button class="btn btn-icon btn-ghost" onclick="toggleTheme()" title="Toggle theme">🌓</button>
+                </div>
+            </header>
+            <div id="pageContent" class="page"></div>
+        </div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="modal-overlay hidden" id="searchModal">
+        <div class="modal" style="max-width:600px">
+            <h3 style="margin-bottom:16px">🔍 Search</h3>
+            <input type="text" id="searchModalInput" placeholder="Search..." style="width:100%;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:1rem;margin-bottom:12px" oninput="performLiveSearch()">
+            <div id="searchResults" style="max-height:400px;overflow-y:auto"></div>
+            <button class="btn btn-secondary mt-md" onclick="closeSearchModal()" style="width:100%">Close (Esc)</button>
+        </div>
+    </div>
+    <div class="modal-overlay hidden" id="achievementModal">
+        <div class="modal text-center">
+            <div class="badge-icon earned" style="width:80px;height:80px;font-size:2.5rem;margin:0 auto 16px" id="achievementIcon">🏆</div>
+            <h2 id="achievementTitle">Achievement Unlocked!</h2>
+            <p id="achievementDesc" style="color:var(--muted)"></p>
+            <p style="font-weight:700;color:var(--warning);margin-top:8px" id="achievementXP"></p>
+            <button class="btn btn-primary mt-md" onclick="closeAchievementModal()">Awesome!</button>
+        </div>
+    </div>
+
+    <script>
+        try {
+            // ==================== STATE ====================
+            const State = {
+                currentRoute: '/',
+                theme: 'dark',
+                user: {
+                    name: 'Student',
+                    xp: 0,
+                    streak: 0,
+                    lastActiveDate: '',
+                    level: 1,
+                    achievements: [],
+                    htmlProgress: 0,
+                    cssProgress: 0,
+                    lessonsCompleted: [],
+                    challengesCompleted: [],
+                    quizScores: [],
+                    projectsCompleted: [],
+                    dailyGoal: 5,
+                    dailyActivities: 0,
+                },
+                editorHTML: '<h1>Hello, World!</h1>\n<p>Welcome to CodeCraft Academy.</p>',
+                editorCSS: 'h1 {\n  color: #3b82f6;\n  font-size: 2rem;\n}\n\np {\n  color: #333;\n  font-size: 1rem;\n}',
+                currentLesson: null,
+                currentQuiz: null,
+                quizAnswered: false,
+            };
+
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem('codecraft_state');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        State.user = { ...State.user, ...parsed.user };
+                        State.theme = parsed.theme || 'dark';
+                        State.editorHTML = parsed.editorHTML || State.editorHTML;
+                        State.editorCSS = parsed.editorCSS || State.editorCSS;
+                    }
+                } catch (e) {}
+                document.documentElement.setAttribute('data-theme', State.theme);
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem('codecraft_state', JSON.stringify({
+                        user: State.user,
+                        theme: State.theme,
+                        editorHTML: State.editorHTML,
+                        editorCSS: State.editorCSS,
+                    }));
+                } catch (e) {}
+            }
+
+            function updateXP(amount) {
+                State.user.xp += amount;
+                State.user.level = Math.floor(State.user.xp / 1000) + 1;
+                updateTopbar();
+                saveState();
+                showToast(`+${amount} XP`, '⚡');
+            }
+
+            function updateStreak() {
+                const today = new Date().toISOString().split('T')[0];
+                if (State.user.lastActiveDate !== today) {
+                    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+                    if (State.user.lastActiveDate === yesterday) {
+                        State.user.streak += 1;
+                    } else if (State.user.lastActiveDate !== today) {
+                        State.user.streak = 1;
+                    }
+                    State.user.lastActiveDate = today;
+                    State.user.dailyActivities = 0;
+                    saveState();
+                }
+                if (State.user.streak >= 7 && !State.user.achievements.includes('7day')) {
+                    State.user.achievements.push('7day');
+                    showAchievement('🔥 7 Day Streak!', 'You have been learning for 7 consecutive days!', 200);
+                }
+                updateTopbar();
+            }
+
+            function completeLesson(lessonId) {
+                if (!State.user.lessonsCompleted.includes(lessonId)) {
+                    State.user.lessonsCompleted.push(lessonId);
+                    State.user.dailyActivities += 1;
+                    updateXP(50);
+                    if (State.user.lessonsCompleted.length === 1 && !State.user.achievements.includes('firstLesson')) {
+                        State.user.achievements.push('firstLesson');
+                        showAchievement('🏆 First Lesson!', 'You completed your very first lesson!', 100);
+                    }
+                    saveState();
+                    showToast('Lesson completed! +50 XP', '✅');
+                }
+                updateProgress();
+            }
+
+            function updateProgress() {
+                const totalHTMLLessons = 30;
+                const totalCSSLessons = 34;
+                const htmlDone = State.user.lessonsCompleted.filter(l => l.startsWith('html-')).length;
+                const cssDone = State.user.lessonsCompleted.filter(l => l.startsWith('css-')).length;
+                State.user.htmlProgress = Math.min(100, Math.round((htmlDone / totalHTMLLessons) * 100));
+                State.user.cssProgress = Math.min(100, Math.round((cssDone / totalCSSLessons) * 100));
+                const overall = Math.round((State.user.htmlProgress + State.user.cssProgress) / 2);
+                document.getElementById('sidebarProgressFill').style.width = overall + '%';
+                saveState();
+            }
+
+            function updateTopbar() {
+                document.getElementById('xpDisplay').textContent = State.user.xp.toLocaleString();
+                document.getElementById('streakDisplay').textContent = State.user.streak;
+            }
+
+            // ==================== ROUTING ====================
+            function navigate(route, data = null) {
+                State.currentRoute = route;
+                if (data) State.currentLesson = data;
+                window.location.hash = '#' + route;
+                renderPage(route);
+                updateActiveNav(route);
+                document.getElementById('sidebar').classList.remove('open');
+                updateStreak();
+                updateTopbar();
+                updateProgress();
+            }
+
+            function updateActiveNav(route) {
+                document.querySelectorAll('.sidebar-link').forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('data-route') === route) link.classList.add('active');
+                });
+            }
+
+            function renderPage(route) {
+                const content = document.getElementById('pageContent');
+                if (route === '/' || route === '') content.innerHTML = renderLandingPage();
+                else if (route === '/dashboard') content.innerHTML = renderDashboard();
+                else if (route === '/learn/html') content.innerHTML = renderCoursePage('html');
+                else if (route === '/learn/css') content.innerHTML = renderCoursePage('css');
+                else if (route.startsWith('/learn/html/')) renderLessonPage('html', route.split('/').pop());
+                else if (route.startsWith('/learn/css/')) renderLessonPage('css', route.split('/').pop());
+                else if (route === '/playground') content.innerHTML = renderPlayground();
+                else if (route === '/playground/flexbox') content.innerHTML = renderFlexboxPlayground();
+                else if (route === '/playground/grid') content.innerHTML = renderGridPlayground();
+                else if (route === '/playground/boxmodel') content.innerHTML = renderBoxModelPlayground();
+                else if (route === '/playground/colors') content.innerHTML = renderColorPlayground();
+                else if (route === '/challenges') content.innerHTML = renderChallengesPage();
+                else if (route.startsWith('/challenges/')) renderChallengePage(route.split('/').pop());
+                else if (route === '/quizzes') content.innerHTML = renderQuizzesPage();
+                else if (route === '/projects') content.innerHTML = renderProjectsPage();
+                else if (route === '/reference/html') content.innerHTML = renderHTMLReference();
+                else if (route === '/reference/css') content.innerHTML = renderCSSReference();
+                else if (route === '/settings') content.innerHTML = renderSettingsPage();
+                else content.innerHTML = renderLandingPage();
+                setTimeout(bindPageEvents, 50);
+            }
+
+            function escapeHTML(str) {
+                return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+
+            // ==================== LANDING ====================
+            function renderLandingPage() {
+                return `
+                <div class="landing-hero">
+                  <h1>Build Your First Website.<br><span>Then Build Anything.</span></h1>
+                  <p>Learn HTML and CSS through interactive lessons, live coding, challenges, and real-world projects — all in your browser.</p>
+                  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+                    <button class="btn btn-primary" onclick="navigate('/learn/html')" style="font-size:1rem;padding:12px 24px">🚀 Start Learning</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('curriculumSection').scrollIntoView({behavior:'smooth'})" style="font-size:1rem;padding:12px 24px">📋 Explore Curriculum</button>
+                  </div>
+                  <div class="hero-preview">
+                    <div class="hero-preview-bar"><div class="hero-preview-dot"></div><div class="hero-preview-dot"></div><div class="hero-preview-dot"></div></div>
+                    <div class="hero-preview-content">
+                      <pre class="html-code">&lt;!-- HTML --&gt;<br>&lt;h1&gt;Hello, Web!&lt;/h1&gt;<br>&lt;p&gt;I am learning HTML.&lt;/p&gt;</pre>
+                      <pre class="css-code">/* CSS */<br>h1 {<br>  color: #3b82f6;<br>  font-size: 48px;<br>}</pre>
+                      <div class="hero-output"><div><h2>Hello, Web!</h2><p style="color:#555">I am learning HTML.</p></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="page" id="curriculumSection">
+                  <h2 style="text-align:center;margin-bottom:24px">Why Learn Here?</h2>
+                  <div class="card-grid">
+                    ${['🎯 Interactive Lessons','⚡ Live Code Editor','👁 Instant Preview','🏆 Practice Challenges','📝 Quizzes','🚀 Real Projects','📊 Progress Tracking','🏅 Achievements'].map((f,i)=>`
+                    <div class="card feature-card">
+                      <div class="feature-icon" style="background:var(--bg-secondary)">${f.split(' ')[0]}</div>
+                      <h3>${f.split(' ').slice(1).join(' ')}</h3>
+                      <p>${['Step-by-step explanations with visual examples','Write and run code directly in your browser','See your changes instantly as you code','Test your skills with automated validation','Reinforce your knowledge with interactive quizzes','Build portfolio-worthy websites from scratch','Track your learning journey with detailed stats','Earn badges and XP as you master new skills'][i]}</p>
+                    </div>`).join('')}
+                  </div>
+                  <h2 style="text-align:center;margin:48px 0 24px">Learning Path</h2>
+                  <div style="max-width:400px;margin:0 auto;font-size:.9rem;line-height:2.2;text-align:center;color:var(--muted)">
+                    📄 HTML Basics → 📄 HTML Structure → 📄 Semantic HTML → 📄 Forms → 🎨 CSS Basics → 🎨 Selectors → 📦 Box Model → 🔲 Flexbox → 🔳 Grid → 📱 Responsive Design → ✨ Animations → 🚀 Projects
+                  </div>
+                  <div style="text-align:center;margin-top:48px">
+                    <h2>Ready to Start Building?</h2>
+                    <p style="color:var(--muted);margin-bottom:16px">No setup required. Just open your browser and start coding.</p>
+                    <button class="btn btn-primary" onclick="navigate('/learn/html')" style="font-size:1.1rem;padding:14px 28px">Start Building for Free 🚀</button>
+                  </div>
+                </div>`;
+            }
+
+            // ==================== DASHBOARD ====================
+            function renderDashboard() {
+                const u = State.user;
+                const overall = Math.round((u.htmlProgress + u.cssProgress) / 2);
+                return `
+                <h1>Welcome back, ${u.name} 👋</h1>
+                <p style="color:var(--muted)">Level ${u.level} · ${u.xp.toLocaleString()} XP</p>
+                <div class="card-grid mt-lg">
+                  <div class="card">
+                    <h3>🟠 HTML Progress</h3>
+                    <div class="progress-bar mt-md"><div class="progress-fill html-fill" style="width:${u.htmlProgress}%"></div></div>
+                    <p style="margin-top:8px;font-weight:700;color:var(--html)">${u.htmlProgress}%</p>
+                  </div>
+                  <div class="card">
+                    <h3>🔵 CSS Progress</h3>
+                    <div class="progress-bar mt-md"><div class="progress-fill css-fill" style="width:${u.cssProgress}%"></div></div>
+                    <p style="margin-top:8px;font-weight:700;color:var(--css)">${u.cssProgress}%</p>
+                  </div>
+                  <div class="card">
+                    <h3>📊 Overall</h3>
+                    <div class="progress-bar mt-md"><div class="progress-fill" style="width:${overall}%"></div></div>
+                    <p style="margin-top:8px;font-weight:700;color:var(--success)">${overall}%</p>
+                  </div>
+                  <div class="card text-center">
+                    <h3>🔥 Streak</h3>
+                    <p style="font-size:2rem;font-weight:800;color:var(--html)">${u.streak} days</p>
+                    <p style="color:var(--muted);font-size:.85rem">Keep it going!</p>
+                  </div>
+                </div>
+                <div class="card-grid mt-lg">
+                  <div class="card text-center"><h3>📚 Lessons</h3><p style="font-size:1.5rem;font-weight:700">${u.lessonsCompleted.length}</p></div>
+                  <div class="card text-center"><h3>🏆 Challenges</h3><p style="font-size:1.5rem;font-weight:700">${u.challengesCompleted.length}</p></div>
+                  <div class="card text-center"><h3>📝 Quizzes</h3><p style="font-size:1.5rem;font-weight:700">${u.quizScores.length}</p></div>
+                  <div class="card text-center"><h3>🚀 Projects</h3><p style="font-size:1.5rem;font-weight:700">${u.projectsCompleted.length}</p></div>
+                </div>
+                <div class="card mt-lg">
+                  <h3>🏅 Achievements (${u.achievements.length})</h3>
+                  <div class="flex-wrap gap-md mt-md">
+                    ${['firstLesson:🏆 First Lesson','7day:🔥 7 Day Streak'].map(a=>{
+                      const [id,label]=a.split(':');
+                      const earned=u.achievements.includes(id);
+                      return `<span class="badge-icon ${earned?'earned':''}" title="${label}" style="width:44px;height:44px;font-size:1.2rem">${earned?label.split(' ')[0]:'🔒'}</span>`;
+                    }).join('')}
+                  </div>
+                </div>
+                <div style="text-align:center;margin-top:24px">
+                  <button class="btn btn-primary" onclick="navigate('/learn/html')">Continue Learning</button>
+                </div>`;
+            }
+
+            // ==================== COURSE & LESSONS ====================
+            const htmlModules = [
+                { id: 'html-intro', title: 'Module 1: Introduction to HTML', lessons: ['What is HTML?', 'How Websites Work', 'HTML Document Structure', 'Your First Webpage'], slugs: ['html-intro-1','html-intro-2','html-intro-3','html-intro-4'] },
+                { id: 'html-elements', title: 'Module 2: HTML Elements', lessons: ['Headings & Paragraphs', 'Links & Images', 'Buttons & Breaks', 'Comments'], slugs: ['html-elem-1','html-elem-2','html-elem-3','html-elem-4'] },
+                { id: 'html-forms', title: 'Module 3: Forms', lessons: ['Form Basics', 'Input Types', 'Validation', 'Building a Registration Form'], slugs: ['html-form-1','html-form-2','html-form-3','html-form-4'] },
+            ];
+            const cssModules = [
+                { id: 'css-intro', title: 'Module 1: CSS Introduction', lessons: ['What is CSS?', 'CSS Syntax', 'Inline vs Internal vs External', 'Your First Styles'], slugs: ['css-intro-1','css-intro-2','css-intro-3','css-intro-4'] },
+                { id: 'css-flexbox', title: 'Module 2: Flexbox', lessons: ['Flex Container', 'Justify & Align', 'Flex Wrap & Gap', 'Flex Grow & Shrink'], slugs: ['css-flex-1','css-flex-2','css-flex-3','css-flex-4'] },
+            ];
+
+            function renderCoursePage(type) {
+                const modules = type === 'html' ? htmlModules : cssModules;
+                const color = type === 'html' ? 'var(--html)' : 'var(--css)';
+                const progressKey = type === 'html' ? 'htmlProgress' : 'cssProgress';
+                return `
+                <h1>${type.toUpperCase()} Course</h1>
+                <p style="color:var(--muted)">Progress: ${State.user[progressKey]}%</p>
+                <div class="progress-bar mt-md" style="max-width:400px"><div class="progress-fill" style="width:${State.user[progressKey]}%;background:${color}"></div></div>
+                <div style="margin-top:24px;display:flex;flex-direction:column;gap:16px">
+                  ${modules.map((m,i)=>`
+                  <div class="card">
+                    <h3 style="color:${color}">${m.title}</h3>
+                    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+                      ${m.lessons.map((l,j)=>{
+                        const slug=m.slugs[j];
+                        const completed=State.user.lessonsCompleted.includes(slug);
+                        const locked=j>0&&!State.user.lessonsCompleted.includes(m.slugs[j-1])&&!completed&&!(i===0&&j===0);
+                        return `
+                        <div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:${completed?'rgba(34,197,94,.08)':'var(--bg-secondary)'};border:1px solid ${completed?'rgba(34,197,94,.3)':'var(--border)'};${locked?'opacity:.5':''}">
+                          <span>${completed?'✅':locked?'🔒':'📝'}</span>
+                          <span style="flex:1;font-weight:${completed?'600':'400'}">${l}</span>
+                          ${!locked?`<button class="btn btn-sm btn-secondary" onclick="navigate('/learn/${type}/${slug}')">${completed?'Review':'Start'}</button>`:''}
+                        </div>`;
+                      }).join('')}
+                    </div>
+                  </div>`).join('')}
+                </div>`;
+            }
+
+            function getLessonData(type, slug) {
+                const data = {
+                    'html-intro-1': {
+                        title: 'What is HTML?',
+                        moduleTitle: 'Module 1: Introduction to HTML',
+                        content: `<p>HTML stands for <strong>HyperText Markup Language</strong>. It is the standard language for creating web pages.</p><p>HTML uses <span class="highlight-tag">tags</span> to structure content.</p><pre>&lt;h1&gt;This is a heading&lt;/h1&gt;<br>&lt;p&gt;This is a paragraph.&lt;/p&gt;</pre>`,
+                        startHTML: '<h1>My First HTML</h1>\n<p>HTML is awesome!</p>',
+                        startCSS: 'h1 { color: #ff6b35; }\np { color: #555; }',
+                        hasChallenge: true, challengeDesc: 'Add a second paragraph with "I am learning HTML."',
+                        hasQuiz: true, quiz: { question: 'What does HTML stand for?', options: ['HyperText Markup Language','High Tech Modern Language','Hyper Transfer Markup Logic','Home Tool Markup Language'], correct: 0 }
+                    },
+                    'html-intro-4': {
+                        title: 'Your First Webpage',
+                        moduleTitle: 'Module 1: Introduction to HTML',
+                        content: `<p>Every HTML document has a basic structure with <code>&lt;!DOCTYPE&gt;</code>, <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code>, and <code>&lt;body&gt;</code>.</p>`,
+                        startHTML: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <title>My Page</title>\n</head>\n<body>\n  <h1>Hello World!</h1>\n</body>\n</html>',
+                        startCSS: 'body { font-family: sans-serif; background: #f8fafc; }\nh1 { color: #3b82f6; }',
+                        hasChallenge: true, challengeDesc: 'Add a <title> with "My Awesome Page".',
+                        hasQuiz: true, quiz: { question: 'Which element contains visible content?', options: ['<head>','<body>','<html>','<title>'], correct: 1 }
+                    },
+                    'css-intro-1': {
+                        title: 'What is CSS?',
+                        moduleTitle: 'Module 1: CSS Introduction',
+                        content: `<p>CSS (Cascading Style Sheets) styles HTML elements. It controls colors, fonts, and layout.</p>`,
+                        startHTML: '<h1>Hello, CSS!</h1>\n<p>This paragraph will be styled.</p>',
+                        startCSS: 'h1 {\n  color: #3b82f6;\n  font-size: 2rem;\n}\n\np {\n  color: #555;\n}',
+                        hasChallenge: true, challengeDesc: 'Change the h1 color to orange (#ff6b35).',
+                        hasQuiz: true, quiz: { question: 'What does CSS control?', options: ['Content structure','Visual presentation','Database','Server'], correct: 1 }
+                    },
+                    'css-flex-1': {
+                        title: 'Flex Container',
+                        moduleTitle: 'Module 2: Flexbox',
+                        content: `<p>Set <code>display: flex</code> on a container to enable flexbox layout.</p>`,
+                        startHTML: '<div class="container">\n  <div class="box">Box 1</div>\n  <div class="box">Box 2</div>\n  <div class="box">Box 3</div>\n</div>',
+                        startCSS: '.container {\n  display: flex;\n  justify-content: center;\n  gap: 16px;\n  background: #f0f0f0;\n  border-radius: 8px;\n  padding: 20px;\n}\n.box {\n  background: #3b82f6;\n  color: white;\n  padding: 20px;\n  border-radius: 6px;\n}',
+                        hasChallenge: true, challengeDesc: 'Change justify-content to "space-between".',
+                        hasQuiz: true, quiz: { question: 'Which property makes an element a flex container?', options: ['display: flex','flex: container','layout: flexbox','flex-mode: on'], correct: 0 }
+                    },
+                };
+                if (!data[slug]) {
+                    data[slug] = {
+                        title: slug.replace(/-/g, ' ').replace(/\b\w/g, l=>l.toUpperCase()),
+                        moduleTitle: `${type.toUpperCase()} Course`,
+                        content: `<p>Practice editing the code on the right. Experiment with HTML and CSS.</p>`,
+                        startHTML: type==='html'?'<h1>Practice Area</h1>\n<p>Edit me.</p>':'<h1>Styled Area</h1>\n<p>Edit me.</p>',
+                        startCSS: 'h1 { color: #3b82f6; }\np { color: #555; }',
+                        hasChallenge: true, challengeDesc: 'Modify the code to complete the task.',
+                        hasQuiz: true, quiz: { question: 'Is this a quiz?', options: ['Yes','No'], correct: 0 }
+                    };
+                }
+                return data[slug];
+            }
+
+            function renderLessonPage(type, slug) {
+                const lessonData = getLessonData(type, slug);
+                if (!lessonData) { document.getElementById('pageContent').innerHTML = '<p>Lesson not found.</p>'; return; }
+                State.currentLesson = { type, slug, ...lessonData };
+                State.editorHTML = lessonData.startHTML;
+                State.editorCSS = lessonData.startCSS;
+                document.getElementById('pageContent').innerHTML = `
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+                  <button class="btn btn-ghost btn-sm" onclick="navigate('/learn/${type}')">← Back to ${type.toUpperCase()} Course</button>
+                  <span style="color:var(--muted)">${lessonData.moduleTitle}</span>
+                </div>
+                <h1>${lessonData.title}</h1>
+                <div class="lesson-layout">
+                  <div class="lesson-content">
+                    ${lessonData.content}
+                    ${lessonData.hasChallenge?`
+                    <div class="card mt-lg" style="border-color:var(--warning)">
+                      <h3>🏆 Challenge</h3>
+                      <p>${lessonData.challengeDesc}</p>
+                      <div id="challengeFeedback" style="margin-top:8px"></div>
+                      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+                        <button class="btn btn-primary btn-sm" onclick="checkChallenge('${slug}')">✅ Check Solution</button>
+                        <button class="btn btn-secondary btn-sm" onclick="showHint('${slug}')">💡 Hint</button>
+                        <button class="btn btn-ghost btn-sm" onclick="resetChallenge('${slug}')">🔄 Reset</button>
+                      </div>
+                    </div>`:''}
+                    ${lessonData.hasQuiz?`
+                    <div class="card mt-lg" style="border-color:var(--css)">
+                      <h3>📝 Quick Quiz</h3>
+                      <div id="quizContainer">${renderQuiz(lessonData.quiz)}</div>
+                    </div>`:''}
+                    <button class="btn btn-primary mt-lg" onclick="completeLesson('${slug}')">✅ Complete Lesson</button>
+                  </div>
+                  <div class="lesson-editor">
+                    <div class="editor-tabs">
+                      <button class="editor-tab active" onclick="switchEditorTab('html',this)">HTML</button>
+                      <button class="editor-tab" onclick="switchEditorTab('css',this)">CSS</button>
+                      <button class="editor-tab" onclick="switchEditorTab('preview',this)">👁 Preview</button>
+                    </div>
+                    <div class="editor-area" id="htmlEditorArea">
+                      <textarea id="htmlEditor" oninput="updatePreview()" spellcheck="false">${escapeHTML(State.editorHTML)}</textarea>
+                    </div>
+                    <div class="editor-area hidden" id="cssEditorArea">
+                      <textarea id="cssEditor" oninput="updatePreview()" spellcheck="false">${escapeHTML(State.editorCSS)}</textarea>
+                    </div>
+                    <div class="editor-area hidden" id="previewArea">
+                      <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts" title="Live Preview"></iframe>
+                    </div>
+                    <div class="editor-actions">
+                      <button class="btn btn-sm btn-primary" onclick="updatePreview()">▶ Run</button>
+                      <button class="btn btn-sm btn-secondary" onclick="resetEditor()">🔄 Reset</button>
+                      <button class="btn btn-sm btn-ghost" onclick="copyCode()">📋 Copy</button>
+                    </div>
+                  </div>
+                </div>`;
+                setTimeout(() => { updatePreview(); bindPageEvents(); }, 100);
+            }
+
+            function renderQuiz(quiz) {
+                return `
+                <p style="font-weight:600;margin-bottom:12px">${quiz.question}</p>
+                ${quiz.options.map((opt,i)=>`
+                  <button class="quiz-option" onclick="answerQuiz(${i},${quiz.correct},this)">${String.fromCharCode(65+i)}. ${opt}</button>
+                `).join('')}
+                <div id="quizResult" style="margin-top:8px;font-weight:600"></div>`;
+            }
+
+            function answerQuiz(chosen, correct, btn) {
+                if (State.quizAnswered) return;
+                State.quizAnswered = true;
+                const allBtns = btn.parentElement.querySelectorAll('.quiz-option');
+                allBtns.forEach(b => b.style.pointerEvents = 'none');
+                allBtns[correct].classList.add('correct');
+                if (chosen === correct) {
+                    btn.classList.add('correct');
+                    document.getElementById('quizResult').innerHTML = '<span style="color:var(--success)">✅ Correct! +25 XP</span>';
+                    updateXP(25);
+                } else {
+                    btn.classList.add('wrong');
+                    document.getElementById('quizResult').innerHTML = '<span style="color:var(--error)">❌ Not quite.</span>';
+                }
+                saveState();
+            }
+
+            function checkChallenge(slug) {
+                const html = document.getElementById('htmlEditor')?.value || '';
+                const css = document.getElementById('cssEditor')?.value || '';
+                let passed = false, feedback = '';
+                if (slug==='html-intro-1') { passed = html.includes('I am learning HTML'); feedback = passed?'✅ Great job!':'🤔 Add a paragraph with "I am learning HTML".'; }
+                else if (slug==='html-intro-4') { passed = html.includes('<title>') && html.includes('My Awesome Page'); feedback = passed?'✅ Perfect!':'🤔 Check your <title> tag.'; }
+                else if (slug==='css-intro-1') { passed = css.toLowerCase().includes('#ff6b35') || css.toLowerCase().includes('orange'); feedback = passed?'✅ Excellent!':'🤔 Use color: #ff6b35; in the h1 rule.'; }
+                else if (slug==='css-flex-1') { passed = css.includes('space-between'); feedback = passed?'✅ Nice!':'🤔 Change justify-content to space-between.'; }
+                else { passed = html.length>20 || css.length>10; feedback = passed?'✅ Good effort!':'🤔 Modify the code first.'; }
+                document.getElementById('challengeFeedback').innerHTML = `<p style="font-weight:600;color:${passed?'var(--success)':'var(--warning)'}">${feedback}</p>`;
+                if (passed && !State.user.challengesCompleted.includes(slug)) {
+                    State.user.challengesCompleted.push(slug);
+                    updateXP(30);
+                    showToast('Challenge passed! +30 XP', '🏆');
+                    saveState();
+                }
+            }
+
+            function showHint(slug) {
+                const hints = { 'html-intro-1':'Add a <p> tag with the text.','html-intro-4':'Look for the <title> inside <head>.','css-intro-1':'Use color: #ff6b35;','css-flex-1':'Set justify-content: space-between;' };
+                showToast(hints[slug]||'Check the lesson content.', '💡');
+            }
+
+            function resetChallenge(slug) {
+                if (State.currentLesson) {
+                    document.getElementById('htmlEditor').value = State.currentLesson.startHTML;
+                    document.getElementById('cssEditor').value = State.currentLesson.startCSS;
+                    updatePreview();
+                    showToast('Code reset', '🔄');
+                }
+            }
+
+            function switchEditorTab(tab, btn) {
+                document.querySelectorAll('.editor-tab').forEach(t => t.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('htmlEditorArea').classList.toggle('hidden', tab!=='html');
+                document.getElementById('cssEditorArea').classList.toggle('hidden', tab!=='css');
+                document.getElementById('previewArea').classList.toggle('hidden', tab!=='preview');
+                if (tab==='preview') updatePreview();
+            }
+
+            function updatePreview() {
+                const html = document.getElementById('htmlEditor')?.value || State.editorHTML;
+                const css = document.getElementById('cssEditor')?.value || State.editorCSS;
+                State.editorHTML = html; State.editorCSS = css;
+                const frame = document.getElementById('previewFrame');
+                if (frame) {
+                    const doc = frame.contentDocument || frame.contentWindow?.document;
+                    if (doc) {
+                        doc.open();
+                        doc.write(`<!DOCTYPE html><html><head><style>${css}</style></head><body>${html}</body></html>`);
+                        doc.close();
+                    }
+                }
+            }
+
+            function resetEditor() {
+                if (State.currentLesson) {
+                    document.getElementById('htmlEditor').value = State.currentLesson.startHTML;
+                    document.getElementById('cssEditor').value = State.currentLesson.startCSS;
+                } else {
+                    document.getElementById('htmlEditor').value = '<h1>Hello</h1>';
+                    document.getElementById('cssEditor').value = 'h1 { color: blue; }';
+                }
+                updatePreview();
+                showToast('Editor reset', '🔄');
+            }
+
+            function copyCode() {
+                const html = document.getElementById('htmlEditor')?.value || '';
+                const css = document.getElementById('cssEditor')?.value || '';
+                navigator.clipboard.writeText(`HTML:\n${html}\n\nCSS:\n${css}`).then(() => showToast('Code copied!', '📋'));
+            }
+
+            // ==================== PLAYGROUNDS ====================
+            function renderPlayground() {
+                return `
+                <h1>⚡ Interactive Playground</h1>
+                <div class="lesson-layout mt-lg">
+                  <div class="lesson-editor">
+                    <div class="editor-tabs">
+                      <button class="editor-tab active" onclick="switchEditorTab('html',this)">HTML</button>
+                      <button class="editor-tab" onclick="switchEditorTab('css',this)">CSS</button>
+                      <button class="editor-tab" onclick="switchEditorTab('preview',this)">👁 Preview</button>
+                    </div>
+                    <div class="editor-area" id="htmlEditorArea"><textarea id="htmlEditor" oninput="updatePreview()" spellcheck="false">${escapeHTML(State.editorHTML)}</textarea></div>
+                    <div class="editor-area hidden" id="cssEditorArea"><textarea id="cssEditor" oninput="updatePreview()" spellcheck="false">${escapeHTML(State.editorCSS)}</textarea></div>
+                    <div class="editor-area hidden" id="previewArea"><iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts"></iframe></div>
+                    <div class="editor-actions">
+                      <button class="btn btn-sm btn-primary" onclick="updatePreview()">▶ Run</button>
+                      <button class="btn btn-sm btn-secondary" onclick="resetEditor()">🔄 Reset</button>
+                      <button class="btn btn-sm btn-ghost" onclick="copyCode()">📋 Copy</button>
+                      <button class="btn btn-sm btn-ghost" onclick="downloadCode()">💾 Download</button>
+                    </div>
+                  </div>
+                </div>`;
+            }
+
+            function renderFlexboxPlayground() {
+                return `
+                <h1>🔲 Flexbox Playground</h1>
+                <div class="playground-controls">
+                  <div class="control-group"><label>flex-direction</label><select id="flexDirection" onchange="updateFlexbox()"><option>row</option><option>column</option></select></div>
+                  <div class="control-group"><label>justify-content</label><select id="flexJustify" onchange="updateFlexbox()"><option>flex-start</option><option>center</option><option>space-between</option></select></div>
+                  <div class="control-group"><label>gap</label><input type="range" id="flexGap" min="0" max="30" value="16" oninput="updateFlexbox()"><span id="flexGapVal">16px</span></div>
+                </div>
+                <div class="flex-playground-container" id="flexContainer" style="display:flex;flex-direction:row;justify-content:flex-start;gap:16px;min-height:200px">
+                  <div class="flex-item">Box 1</div><div class="flex-item">Box 2</div><div class="flex-item">Box 3</div>
+                </div>
+                <pre id="flexGeneratedCSS" style="margin-top:16px"></pre>`;
+            }
+
+            function updateFlexbox() {
+                const container = document.getElementById('flexContainer');
+                if (container) {
+                    container.style.flexDirection = document.getElementById('flexDirection')?.value || 'row';
+                    container.style.justifyContent = document.getElementById('flexJustify')?.value || 'flex-start';
+                    container.style.gap = (document.getElementById('flexGap')?.value||16)+'px';
+                }
+                document.getElementById('flexGapVal').textContent = (document.getElementById('flexGap')?.value||16)+'px';
+                document.getElementById('flexGeneratedCSS').textContent = `.container {\n  display: flex;\n  flex-direction: ${document.getElementById('flexDirection')?.value};\n  justify-content: ${document.getElementById('flexJustify')?.value};\n  gap: ${document.getElementById('flexGap')?.value}px;\n}`;
+            }
+
+            function renderGridPlayground() {
+                return `
+                <h1>🔳 Grid Playground</h1>
+                <div class="playground-controls">
+                  <div class="control-group"><label>Columns</label><select id="gridCols" onchange="updateGrid()"><option value="1fr 1fr 1fr">3 equal</option><option value="1fr 2fr 1fr">1-2-1</option></select></div>
+                  <div class="control-group"><label>gap</label><input type="range" id="gridGap" min="0" max="20" value="12" oninput="updateGrid()"><span id="gridGapVal">12px</span></div>
+                </div>
+                <div id="gridContainer" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;background:var(--bg-secondary);padding:16px;border-radius:8px;min-height:200px">
+                  ${[1,2,3,4,5,6].map(i=>`<div style="background:var(--css);color:#fff;padding:20px;border-radius:6px;text-align:center">Item ${i}</div>`).join('')}
+                </div>
+                <pre id="gridGeneratedCSS" style="margin-top:16px"></pre>`;
+            }
+
+            function updateGrid() {
+                const container = document.getElementById('gridContainer');
+                if (container) {
+                    container.style.gridTemplateColumns = document.getElementById('gridCols')?.value || '1fr 1fr 1fr';
+                    container.style.gap = (document.getElementById('gridGap')?.value||12)+'px';
+                }
+                document.getElementById('gridGapVal').textContent = (document.getElementById('gridGap')?.value||12)+'px';
+                document.getElementById('gridGeneratedCSS').textContent = `.container {\n  display: grid;\n  grid-template-columns: ${document.getElementById('gridCols')?.value};\n  gap: ${document.getElementById('gridGap')?.value}px;\n}`;
+            }
+
+            function renderBoxModelPlayground() {
+                return `
+                <h1>📦 Box Model Visualizer</h1>
+                <div class="playground-controls">
+                  <div class="control-group"><label>Padding</label><input type="range" id="bmPadding" min="0" max="40" value="16" oninput="updateBoxModel()"><span id="bmPaddingVal">16px</span></div>
+                  <div class="control-group"><label>Margin</label><input type="range" id="bmMargin" min="0" max="40" value="20" oninput="updateBoxModel()"><span id="bmMarginVal">20px</span></div>
+                </div>
+                <div class="box-model-demo">
+                  <div class="box-model-margin" id="bmMarginLayer">Margin
+                    <div class="box-model-border">Border
+                      <div class="box-model-padding" id="bmPaddingLayer">Padding
+                        <div class="box-model-content">Content</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <pre id="bmGeneratedCSS" style="margin-top:16px;text-align:center"></pre>`;
+            }
+
+            function updateBoxModel() {
+                const p = document.getElementById('bmPadding')?.value||16;
+                const m = document.getElementById('bmMargin')?.value||20;
+                document.getElementById('bmPaddingLayer').style.padding = p+'px';
+                document.getElementById('bmMarginLayer').style.padding = m+'px';
+                document.getElementById('bmPaddingVal').textContent = p+'px';
+                document.getElementById('bmMarginVal').textContent = m+'px';
+                document.getElementById('bmGeneratedCSS').textContent = `.element {\n  padding: ${p}px;\n  margin: ${m}px;\n}`;
+            }
+
+            function renderColorPlayground() {
+                return `
+                <h1>🎨 Color Playground</h1>
+                <div class="playground-controls">
+                  <div class="control-group"><label>Background</label><input type="color" id="colorBg" value="#3b82f6" oninput="updateColorPlayground()"></div>
+                </div>
+                <div id="colorDemo" style="padding:40px;text-align:center;border-radius:12px;background:#3b82f6;color:#fff;font-size:1.3rem;font-weight:700">Color Demo</div>
+                <pre id="colorGeneratedCSS" style="margin-top:16px;text-align:center"></pre>`;
+            }
+
+            function updateColorPlayground() {
+                const bg = document.getElementById('colorBg')?.value||'#3b82f6';
+                document.getElementById('colorDemo').style.background = bg;
+                document.getElementById('colorGeneratedCSS').textContent = `.element {\n  background: ${bg};\n}`;
+            }
+
+            // ==================== OTHER PAGES ====================
+            function renderChallengesPage() {
+                return `<h1>🏆 Challenges</h1><p>Complete challenges in lessons.</p>`;
+            }
+            function renderQuizzesPage() {
+                return `<h1>📝 Quizzes</h1><p>Quizzes are inside lessons. Quizzes taken: ${State.user.quizScores.length}</p>`;
+            }
+            function renderProjectsPage() {
+                return `<h1>🚀 Projects</h1><p>Build projects in the playground.</p>`;
+            }
+            function renderHTMLReference() {
+                return `<h1>📖 HTML Reference</h1><p>Common elements: h1-h6, p, a, img, div, span.</p>`;
+            }
+            function renderCSSReference() {
+                return `<h1>📖 CSS Reference</h1><p>Common properties: color, background, font-size, margin, padding.</p>`;
+            }
+            function renderSettingsPage() {
+                return `
+                <h1>⚙️ Settings</h1>
+                <div class="card mt-lg"><button class="btn btn-secondary" onclick="toggleTheme()">🌓 Toggle Theme</button></div>
+                <div class="card mt-lg"><button class="btn btn-secondary" onclick="resetProgress()">🔄 Reset Progress</button></div>`;
+            }
+
+            function resetProgress() {
+                if (confirm('Reset all progress?')) {
+                    State.user = { name:'Student',xp:0,streak:0,lastActiveDate:'',level:1,achievements:[],htmlProgress:0,cssProgress:0,lessonsCompleted:[],challengesCompleted:[],quizScores:[],projectsCompleted:[],dailyGoal:5,dailyActivities:0 };
+                    saveState(); updateTopbar(); updateProgress(); showToast('Progress reset','🔄'); navigate('/dashboard');
+                }
+            }
+
+            function toggleTheme() {
+                State.theme = State.theme==='dark'?'light':'dark';
+                document.documentElement.setAttribute('data-theme', State.theme);
+                saveState();
+            }
+
+            function showToast(msg, icon='') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div'); toast.className='toast'; toast.innerHTML=`${icon} ${msg}`;
+                container.appendChild(toast);
+                setTimeout(()=>{toast.style.opacity='0'; toast.style.transition='opacity .3s';},2500);
+                setTimeout(()=>toast.remove(),2900);
+            }
+
+            function showAchievement(title,desc,xp) {
+                document.getElementById('achievementIcon').textContent=title.split(' ')[0];
+                document.getElementById('achievementTitle').textContent=title;
+                document.getElementById('achievementDesc').textContent=desc;
+                document.getElementById('achievementXP').textContent=`+${xp} XP`;
+                document.getElementById('achievementModal').classList.remove('hidden');
+                updateXP(xp);
+            }
+
+            function closeAchievementModal() { document.getElementById('achievementModal').classList.add('hidden'); }
+            function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+            function showSearchModal() { document.getElementById('searchModal').classList.remove('hidden'); document.getElementById('searchModalInput').focus(); }
+            function closeSearchModal() { document.getElementById('searchModal').classList.add('hidden'); }
+            function performSearch() { showSearchModal(); performLiveSearch(); }
+            function performLiveSearch() {
+                const q = (document.getElementById('searchModalInput')?.value||'').toLowerCase();
+                const results = [
+                    {title:'Dashboard',route:'/dashboard'},{title:'HTML Course',route:'/learn/html'},{title:'CSS Course',route:'/learn/css'},
+                    {title:'Flexbox Lab',route:'/playground/flexbox'},{title:'Grid Lab',route:'/playground/grid'},{title:'Box Model',route:'/playground/boxmodel'},
+                ].filter(r=>r.title.toLowerCase().includes(q));
+                document.getElementById('searchResults').innerHTML = results.map(r=>`<div class="card" style="margin-bottom:8px;cursor:pointer" onclick="closeSearchModal();navigate('${r.route}')"><strong>${r.title}</strong></div>`).join('');
+            }
+            function downloadCode() {
+                const html = State.editorHTML, css = State.editorCSS;
+                const blob = new Blob([`<!DOCTYPE html><html><head><style>${css}</style></head><body>${html}</body></html>`],{type:'text/html'});
+                const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='project.html'; a.click();
+                URL.revokeObjectURL(a.href); showToast('Downloaded! 💾','');
+            }
+
+            function bindPageEvents() {}
+
+            document.addEventListener('keydown', e => {
+                if ((e.ctrlKey||e.metaKey) && e.key==='k') { e.preventDefault(); showSearchModal(); }
+                if ((e.ctrlKey||e.metaKey) && e.key==='Enter') { e.preventDefault(); updatePreview(); showToast('Code executed','▶'); }
+                if (e.key==='Escape') { closeSearchModal(); closeAchievementModal(); }
+            });
+
+            function init() {
+                loadState();
+                updateTopbar();
+                updateProgress();
+                updateStreak();
+                const hash = window.location.hash.replace('#','') || '/';
+                State.currentRoute = hash;
+                navigate(hash);
+                updateActiveNav(hash);
+            }
+
+            window.addEventListener('hashchange', () => {
+                const hash = window.location.hash.replace('#','') || '/';
+                State.currentRoute = hash;
+                navigate(hash);
+            });
+
+            window.navigate = navigate;
+            window.toggleSidebar = toggleSidebar;
+            window.toggleTheme = toggleTheme;
+            window.showSearchModal = showSearchModal;
+            window.closeSearchModal = closeSearchModal;
+            window.performSearch = performSearch;
+            window.performLiveSearch = performLiveSearch;
+            window.switchEditorTab = switchEditorTab;
+            window.updatePreview = updatePreview;
+            window.resetEditor = resetEditor;
+            window.copyCode = copyCode;
+            window.downloadCode = downloadCode;
+            window.checkChallenge = checkChallenge;
+            window.showHint = showHint;
+            window.resetChallenge = resetChallenge;
+            window.answerQuiz = answerQuiz;
+            window.completeLesson = completeLesson;
+            window.updateFlexbox = updateFlexbox;
+            window.updateGrid = updateGrid;
+            window.updateBoxModel = updateBoxModel;
+            window.updateColorPlayground = updateColorPlayground;
+            window.closeAchievementModal = closeAchievementModal;
+            window.resetProgress = resetProgress;
+
+            init();
+        } catch (err) {
+            document.getElementById('pageContent').innerHTML = `<div class="page"><h2>⚠️ Something went wrong</h2><p>${err.message}</p><p>Please try refreshing the page.</p></div>`;
+            console.error(err);
+        }
+    </script>
+</body>
+</html>
